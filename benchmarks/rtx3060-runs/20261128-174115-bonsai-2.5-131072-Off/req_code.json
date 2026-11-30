@@ -1,0 +1,12 @@
+{
+    "max_tokens":  384,
+    "messages":  [
+                     {
+                         "content":  "Write a Python function merge_intervals(intervals) that merges overlapping or touching intervals, and include comprehensive assert statements testing edge cases.",
+                         "role":  "user"
+                     }
+                 ],
+    "stream":  false,
+    "model":  "c:\\InferenceLab-Handoff\\models\\bonsai-2.5\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "temperature":  0
+}

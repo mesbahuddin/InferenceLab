@@ -1,0 +1,18 @@
+ninfer-serve: CUDA 13 backend
+2026-11-25 22:41:09.390  INFO  build 2026-11-25.3+5fe3107 (nvcc 13.4.92, 75 80 86 89 120a)
+2026-11-25 22:41:09.401  INFO  starting engine
+2026-11-25 22:41:09.682  INFO  engine | device profile nvidia-geforce-rtx-3060-sm86: 160 routed keys (built in: RTX 3060 at 170 W, 2026-11-23; MoE vector columns at 170 W, 2026-11-24)
+2026-11-25 22:41:10.697  INFO  loading weights | 12.7 GiB
+2026-11-25 22:41:20.709  INFO    loading weights 92.3% | 11.8 GiB/12.7 GiB | 1.69 GiB/s | ETA 579 ms
+2026-11-25 22:41:21.555  INFO  weights ready | 12.7 GiB | 10.9s | 1.17 GiB/s
+2026-11-25 22:41:23.763  INFO  CUDA graphs ready | 1.5s
+2026-11-25 22:41:23.764  INFO  engine | Inkling 2: 1 sequence(s), prompt chunks of 2048 tokens, mxfp8 KV 1754 MiB at most, growing with the sequences beside an elastic expert cache, workspace 1329 MiB
+2026-11-25 22:41:23.764  INFO  engine | Inkling 2: experts in pinned host memory and artifact files, cache 5474 MiB (1443 slots), 2 layer bank(s) 1094 MiB, metadata 0.4 MiB, pinned delivery 136.6 MiB, pinned expert sources 11203 MiB, expert sources in the files 430 MiB (pinned up to what the GPU's shared memory segment can still lock, 15500 MiB, less 4096 MiB for later pins)
+2026-11-25 22:41:23.764  INFO  engine | Inkling 2: missing experts split between copies and 6 pinned threads (by measured speeds); cache seeded from the built-in profile
+2026-11-25 22:41:23.764  INFO  engine | Inkling 2: DSpark drafter, 3 layers over a block of 8, up to 7 drafts a round for one decoding request; its contexts 0.6 MiB
+2026-11-25 22:41:24.037  INFO  engine ready | Inkling-2-Mini-UD-Q3_K_XL | total 14.6s | weights 1.79 GiB | CUDA sync auto
+2026-11-25 22:41:24.038  INFO  capacity | KV 65,536 tokens, mxfp8, explicit | pages 0/0 | runtime 9.43 GiB | free 308.6 MiB
+2026-11-25 22:41:24.038  INFO  context cache | host images 512.0 MiB | disk tier off | prefix cache file off | slots 1
+2026-11-25 22:41:24.526  INFO  warmup complete | 488 ms
+2026-11-25 22:41:24.526  INFO  listening on http://127.0.0.1:8080 | model Inkling-2-Mini-UD-Q3_K_XL | auth disabled
+2026-11-25 22:41:24.527  INFO  api base http://127.0.0.1:8080/v1

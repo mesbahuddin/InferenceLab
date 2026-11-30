@@ -1,0 +1,46 @@
+﻿[
+    {
+        "name":  "smoke",
+        "wall_s":  3.6,
+        "finish_reason":  "stop",
+        "prompt_tokens":  30,
+        "completion_tokens":  19,
+        "cached_tokens":  0,
+        "prompt_tps":  14.384722274167054,
+        "decode_tps":  12.088073705014738,
+        "vram_mib":  11893
+    },
+    {
+        "name":  "prose",
+        "wall_s":  41.28,
+        "finish_reason":  "length",
+        "prompt_tokens":  36,
+        "completion_tokens":  384,
+        "cached_tokens":  0,
+        "prompt_tps":  58.805080758977574,
+        "decode_tps":  9.424694500865472,
+        "vram_mib":  11899
+    },
+    {
+        "name":  "code",
+        "wall_s":  32.67,
+        "finish_reason":  "length",
+        "prompt_tokens":  37,
+        "completion_tokens":  384,
+        "cached_tokens":  0,
+        "prompt_tps":  53.36594906292278,
+        "decode_tps":  11.984590632668729,
+        "vram_mib":  11924
+    },
+    {
+        "name":  "long_115000",
+        "wall_s":  367.1,
+        "finish_reason":  "stop",
+        "prompt_tokens":  107457,
+        "completion_tokens":  14,
+        "cached_tokens":  0,
+        "prompt_tps":  296.79381068031654,
+        "decode_tps":  2.7237349194130642,
+        "vram_mib":  11934
+    }
+]

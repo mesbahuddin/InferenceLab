@@ -1,0 +1,175 @@
+using System.IO;
+using System.Text.Json;
+
+namespace InferenceLab;
+
+internal enum ThinkingLevel { Default, Off, Low, Medium, High }
+
+internal sealed record Profile(string Id, string Title, string Engine, string Description, string ModelId)
+{
+    internal bool HasBrowserChat => Id is "inkling-q4" or "qwen-gyro" or "bonsai-2.5";
+    internal bool SupportsThinkingOff => Id is "qwen-gyro" or "bonsai-2.5";
+
+    internal static IReadOnlyList<Profile> All { get; } =
+    [
+        new("inkling-q4", "Inkling 2 Mini · Q4", "Unsloth CUDA", "Balanced for prose and code", "Inkling-2-Mini-UD-Q4_K_XL"),
+        new("inkling-q3", "Inkling 2 Mini · Q3", "NInfer + DSpark", "Highest coding throughput", "Inkling-2-Mini-UD-Q3_K_XL"),
+        new("qwen-gyro", "Qwen 3.8 Flash-Next · Gyro-S", "Strata + DFlash2", "General work and long documents", "qwen3.8-flash-next-gyro-gyro-s"),
+        new("bonsai-2.5", "Ternary Bonsai 2.5 · 27B", "PrismML CUDA + MTP", "Agentic coding, tool calling & vision (full VRAM)", "bonsai-2.5-27b"),
+    ];
+
+    internal EngineLaunch Prepare(string lab, SystemProfile system, int context, ThinkingLevel thinking, string runDirectory)
+    {
+        if (context is not (65536 or 131072))
+            throw new ArgumentOutOfRangeException(nameof(context));
+        if (thinking == ThinkingLevel.Off && !SupportsThinkingOff)
+            throw new ArgumentException("This Inkling profile requires a thinking budget. Select Low for a short budget.", nameof(thinking));
+
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        var models = Path.Combine(lab, "models");
+        var engines = Path.Combine(lab, "engines");
+        var size = context.ToString(invariant);
+        var address = new[] { "--host", "127.0.0.1", "--port", "8080" };
+        var effort = thinking switch
+        {
+            ThinkingLevel.Default => null,
+            ThinkingLevel.Off => "none",
+            ThinkingLevel.Low => "low",
+            ThinkingLevel.Medium => "medium",
+            ThinkingLevel.High => "high",
+            _ => throw new ArgumentOutOfRangeException(nameof(thinking)),
+        };
+        var budget = thinking switch
+        {
+            ThinkingLevel.Medium => "512",
+            ThinkingLevel.High => "2048",
+            _ => "64",
+        };
+
+        if (Id == "inkling-q4")
+        {
+            var t = system.InklingQ4;
+            var exe = ResolveEngineFile(engines, Path.Combine("unsloth-b12675-mix-d14fe45", "llama-server.exe"), "unsloth-*", "llama-server.exe");
+            var model = RequiredFile(Path.Combine(models, "inkling-mainline", "Inkling-2-Mini-UD-Q4_K_XL.gguf"));
+            var kvType = context >= 131072 ? t.KvType128k : t.KvType64k;
+            string[] reasoning = effort == null ? [] : ["--reasoning", "on", "--reasoning-effort", effort];
+            return new(exe, Path.GetDirectoryName(exe)!, [
+                "--model", model, "--alias", ModelId, "--ctx-size", size, "--parallel", "1",
+                "--fit", "on", "--fit-target", t.FitTarget.ToString(invariant),
+                "--flash-attn", "on", "--cache-type-k", kvType, "--cache-type-v", kvType,
+                "--ubatch-size", t.UbatchSize.ToString(invariant), "--batch-size", t.BatchSize.ToString(invariant),
+                "--cache-ram", "0", "--jinja",
+                "--reasoning-budget", budget, ..reasoning, "--spec-type", "none", "--no-reasoning-preserve",
+                ..t.ExtraArgs, ..address
+            ]);
+        }
+
+        if (Id == "inkling-q3")
+        {
+            var t = system.InklingQ3;
+            var exe = ResolveEngineFile(engines, Path.Combine("ninfer-2026-11-25.3",
+                "ninfer-windows-x64-cuda13.4-sm75-80-86-89-120a-5fe3107796c0", "ninfer-serve.exe"), "ninfer-*", "ninfer-serve.exe");
+            var model = RequiredFile(Path.Combine(models, "ninfer", "Inkling-2-Mini-UD-Q3_K_XL-ninfer-v3.ninfer"));
+            string[] reasoning = effort == null ? [] : ["--default-reasoning-effort", effort];
+            string[] specArgs = string.IsNullOrWhiteSpace(t.Spec) ? [] : ["--spec", t.Spec];
+            return new(exe, Path.GetDirectoryName(exe)!, [
+                model, "--max-context", size, "--kv-capacity", size, "--kv-dtype", t.KvDtype,
+                "--default-thinking-budget", budget, ..reasoning, "--expert-residency", t.ExpertResidency,
+                "--prefill-chunk", t.PrefillChunk.ToString(invariant), "--host-cache-mib", t.HostCacheMib.ToString(invariant),
+                ..specArgs, ..t.ExtraArgs, ..address
+            ]);
+        }
+
+        if (Id == "bonsai-2.5")
+        {
+            var t = system.Bonsai25;
+            var exe = ResolveEngineFile(engines, Path.Combine("prism-b12232-f702476", "llama-server.exe"), "prism-*", "llama-server.exe");
+            var model = RequiredFile(Path.Combine(models, "bonsai-2.5", "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"));
+            var mmproj = RequiredFile(Path.Combine(models, "bonsai-2.5", "Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf"));
+            const string budgetMsg = "I have finished planning. Now I will write the complete response and tool calls.";
+            string[] reasoning = thinking switch
+            {
+                ThinkingLevel.Default => ["--reasoning-budget", "8192", "--reasoning-budget-message", budgetMsg, "--reasoning-max-tokens-floor", "8192"],
+                ThinkingLevel.Off => ["--reasoning", "off"],
+                ThinkingLevel.Low => ["--reasoning", "on", "--reasoning-effort", "medium", "--reasoning-budget", "256", "--reasoning-budget-message", budgetMsg, "--reasoning-max-tokens-floor", "1024"],
+                ThinkingLevel.Medium => ["--reasoning", "on", "--reasoning-effort", "medium", "--reasoning-budget", "4096", "--reasoning-budget-message", budgetMsg, "--reasoning-max-tokens-floor", "4096"],
+                ThinkingLevel.High => ["--reasoning", "on", "--reasoning-effort", "xhigh", "--reasoning-budget", "8192", "--reasoning-budget-message", budgetMsg, "--reasoning-max-tokens-floor", "8192"],
+                _ => throw new ArgumentOutOfRangeException(nameof(thinking)),
+            };
+            var kvType = context >= 131072 ? t.KvType128k : t.KvType64k;
+            return new(exe, Path.GetDirectoryName(exe)!, [
+                "--model", model, "--mmproj", mmproj, "--alias", ModelId, "--ctx-size", size, "--parallel", "1",
+                "--fit", "on", "--fit-target", t.FitTarget.ToString(invariant),
+                "--flash-attn", "on", "--cache-type-k", kvType, "--cache-type-v", kvType,
+                "--cache-ram", "0", "--jinja", "--min-p", "0",
+                "--spec-type", "draft-mtp", "--spec-draft-n-min", "0", "--spec-draft-n-max", "3", "--spec-draft-p-min", "0",
+                ..reasoning, "--no-reasoning-preserve", ..t.ExtraArgs, ..address
+            ]);
+        }
+
+        var g = system.QwenGyro;
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var installed = Path.Combine(local, "Programs", "Strata", "control");
+        var components = Path.Combine(local, "Strata", "components");
+        var python = RequiredFile(Path.Combine(installed, "python", "python.exe"));
+        var server = RequiredFile(Path.Combine(components, "control", "0.1.67", "serve", "server.py"));
+        var strata = RequiredFile(Path.Combine(components, "engine", "0.1.67-windows-x86_64-cuda-cuda13", "strata.exe"));
+        var gyro = RequiredFile(Path.Combine(models, "gyro-Gyro-S", "Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf"));
+        var pack = Path.Combine(lab, "packs", "gyro-gyro-s");
+        var tokenizer = Path.Combine(pack, "tokenizer");
+        if (!Directory.Exists(tokenizer))
+            throw new DirectoryNotFoundException($"Missing Strata tokenizer folder\n{tokenizer}");
+        var expertProfile = RequiredFile(Path.Combine(installed, "data", "expert-profile.bin"));
+        RequiredFile(Path.Combine(lab, "dflash2", "qwen3.8-flash-next-dflash2.q4_0-selq4.pack"));
+
+        string[] poolArgs = g.PoolWorkers is > 0 ? ["--pool-workers", g.PoolWorkers.Value.ToString(invariant)] : [];
+        string[] baseline = [
+            "--pack", pack, "--native", gyro, "--ple-gguf", gyro, "--expert-profile", expertProfile,
+            "--expert-cache", "auto", "--prefill", "auto", "--max-context", size, "--kv", g.Kv,
+            "--resident-experts", ..poolArgs, "--prompt-cache-spread", ..g.ExtraArgs
+        ];
+        var config = Path.Combine(runDirectory, "strata.json");
+        File.WriteAllText(config, JsonSerializer.Serialize(new
+        {
+            exe = strata, args = baseline, args_written = baseline, args_derived = baseline, cwd = installed,
+            tokenizer, model_name = ModelId, lib_dirs = Array.Empty<string>(), gpu = 0, gpus_asked = true,
+            parallel = 1, port = 8080, host = "127.0.0.1", drafting = "dflash2", open_browser = false,
+            reasoning_effort = effort,
+            log = Path.Combine(runDirectory, "engine.log"),
+            user_args = new[] { "--spec", g.Spec.ToString(invariant), "--draft-conf", g.DraftConf, "--kv-resident", g.KvResident.ToString(invariant) },
+        }, new JsonSerializerOptions { WriteIndented = true }));
+
+        return new(python, installed, [
+            "-u", server, "--engine", "strata", "--config", config, "--parallel", "1",
+            "--shutdown-timeout", "3", ..address
+        ]);
+    }
+
+    private static string ResolveEngineFile(string enginesRoot, string preferredRelativePath, string dirPattern, string exeName)
+    {
+        var preferred = Path.Combine(enginesRoot, preferredRelativePath);
+        if (File.Exists(preferred))
+            return preferred;
+
+        if (Directory.Exists(enginesRoot))
+        {
+            var match = Directory.EnumerateDirectories(enginesRoot, dirPattern)
+                .OrderByDescending(d => d, StringComparer.OrdinalIgnoreCase)
+                .SelectMany(d => Directory.EnumerateFiles(d, exeName, SearchOption.AllDirectories))
+                .FirstOrDefault();
+            if (match != null)
+                return match;
+        }
+
+        return RequiredFile(preferred);
+    }
+
+    private static string RequiredFile(string path)
+    {
+        if (!File.Exists(path))
+            throw new FileNotFoundException($"Required file is missing\n{path}", path);
+        return path;
+    }
+}
+
+internal sealed record EngineLaunch(string Executable, string WorkingDirectory, IReadOnlyList<string> Arguments);

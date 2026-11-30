@@ -1,0 +1,65 @@
+ninfer-serve: CUDA 13 backend
+2026-11-25 23:11:21.824  INFO  build 2026-11-25.3+5fe3107 (nvcc 13.4.92, 75 80 86 89 120a)
+2026-11-25 23:11:21.833  INFO  starting engine
+2026-11-25 23:11:22.105  INFO  engine | device profile nvidia-geforce-rtx-3060-sm86: 160 routed keys (built in: RTX 3060 at 170 W, 2026-11-23; MoE vector columns at 170 W, 2026-11-24)
+2026-11-25 23:11:22.970  INFO  loading weights | 12.7 GiB
+2026-11-25 23:11:32.977  INFO    loading weights 92.8% | 11.8 GiB/12.7 GiB | 1.67 GiB/s | ETA 548 ms
+2026-11-25 23:11:33.754  INFO  weights ready | 12.7 GiB | 10.8s | 1.18 GiB/s
+2026-11-25 23:11:35.920  INFO  CUDA graphs ready | 1.4s
+2026-11-25 23:11:35.922  INFO  engine | Inkling 2: 1 sequence(s), prompt chunks of 2048 tokens, mxfp8 KV 3066 MiB at most, growing with the sequences beside an elastic expert cache, workspace 1329 MiB
+2026-11-25 23:11:35.923  INFO  engine | Inkling 2: experts in pinned host memory and artifact files, cache 5488 MiB (1448 slots), 2 layer bank(s) 1094 MiB, metadata 0.4 MiB, pinned delivery 136.6 MiB, pinned expert sources 11203 MiB, expert sources in the files 430 MiB (pinned up to what the GPU's shared memory segment can still lock, 15500 MiB, less 4096 MiB for later pins)
+2026-11-25 23:11:35.923  INFO  engine | Inkling 2: missing experts split between copies and 6 pinned threads (by measured speeds); cache seeded from the built-in profile
+2026-11-25 23:11:35.923  INFO  engine | Inkling 2: DSpark drafter, 3 layers over a block of 8, up to 7 drafts a round for one decoding request; its contexts 0.6 MiB
+2026-11-25 23:11:35.983  INFO  engine ready | Inkling-2-Mini-UD-Q3_K_XL | total 14.2s | weights 1.79 GiB | CUDA sync auto
+2026-11-25 23:11:35.984  INFO  capacity | KV 131,072 tokens, mxfp8, explicit | pages 0/0 | runtime 10.7 GiB | free 244.8 MiB
+2026-11-25 23:11:35.984  INFO  context cache | host images 512.0 MiB | disk tier off | prefix cache file off | slots 1
+2026-11-25 23:11:36.449  INFO  warmup complete | 465 ms
+2026-11-25 23:11:36.450  INFO  listening on http://127.0.0.1:8080 | model Inkling-2-Mini-UD-Q3_K_XL | auth disabled
+2026-11-25 23:11:36.450  INFO  api base http://127.0.0.1:8080/v1
+2026-11-25 23:11:37.445  INFO  req#1 started | openai-chat non-stream | 1 message | max output 256 | thinking template default, budget 64
+2026-11-25 23:11:39.904  INFO  req#1 done | openai-chat | stop token | prompt 31 | output 108 | cache 0 (0.0%) | TTFT 434 ms | total 2.5s | prefill 72.1 tok/s | decode 52.8 tok/s | dspark accepted 60/136 (44.1%) | thinking 64/64, control 27
+2026-11-25 23:11:40.019  INFO  req#2 started | openai-chat non-stream | 1 message | max output 384 | thinking template default, budget 64
+2026-11-25 23:11:41.460  INFO  throughput | 5.0s | prefill 15.2 tok/s (76 tok) | decode 24.4 tok/s (122 tok) | running 1 (decode-ready 1) | batch 1.00 | host 0.0% (0 us)
+2026-11-25 23:11:46.465  INFO  throughput | 5.0s | decode 21.4 tok/s (107 tok) | running 1 (decode-ready 1) | batch 1.00 | host 0.0% (0 us)
+2026-11-25 23:11:51.454  INFO  throughput | 5.0s | decode 23.7 tok/s (118 tok) | running 1 (decode-ready 1) | batch 1.00 | host 0.0% (0 us)
+2026-11-25 23:11:54.103  INFO  req#2 done | openai-chat | stop token | prompt 45 | output 353 | cache 0 (0.0%) | TTFT 732 ms | total 14.1s | prefill 61.8 tok/s | decode 26.4 tok/s | dspark accepted 148/1,228 (12.1%) | thinking 64/64, control 27
+2026-11-25 23:11:54.187  INFO  req#3 started | openai-chat non-stream | 1 message | max output 384 | thinking template default, budget 64
+2026-11-25 23:11:56.459  INFO  throughput | 5.0s | prefill 8.8 tok/s (44 tok) | decode 20.0 tok/s (100 tok) | running 1 (decode-ready 1) | batch 1.00 | host 0.0% (0 us)
+2026-11-25 23:12:01.465  INFO  throughput | 5.0s | decode 35.2 tok/s (176 tok) | running 1 (decode-ready 1) | batch 1.00 | host 0.0% (0 us)
+2026-11-25 23:12:04.273  INFO  req#3 done | openai-chat | output limit | prompt 44 | output 384 | cache 0 (0.0%) | TTFT 1.2s | total 10.1s | prefill 37.1 tok/s | decode 43.0 tok/s | dspark accepted 260/650 (40.0%) | thinking 64/64, control 27
+2026-11-25 23:12:04.524  INFO  req#4 started | openai-chat non-stream | 1 message | max output 192 | thinking template default, budget 64
+2026-11-25 23:12:06.456  INFO  throughput | 5.0s | prefill 410.3 tok/s (2,048 tok) | decode 28.2 tok/s (141 tok) | running 1 (prefill 1) | batch 1.00 | host 0.0% (0 us)
+2026-11-25 23:12:11.453  INFO  throughput | 5.0s | prefill 819.7 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:12:16.451  INFO  throughput | 5.0s | prefill 819.4 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:12:21.452  INFO  throughput | 5.0s | prefill 1.23k tok/s (6,144 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:12:26.453  INFO  throughput | 5.0s | prefill 819.1 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:12:31.451  INFO  throughput | 5.0s | prefill 819.5 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:12:36.466  INFO  throughput | 5.0s | prefill 816.8 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:12:41.452  INFO  throughput | 5.0s | prefill 821.4 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:12:46.456  INFO  throughput | 5.0s | prefill 1.23k tok/s (6,144 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:12:51.461  INFO  throughput | 5.0s | prefill 818.4 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:12:56.450  INFO  throughput | 5.0s | prefill 821.0 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:13:01.451  INFO  throughput | 5.0s | prefill 819.1 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:13:06.451  INFO  throughput | 5.0s | prefill 409.6 tok/s (2,048 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:13:11.465  INFO  throughput | 5.0s | prefill 816.8 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:13:16.454  INFO  throughput | 5.0s | prefill 821.0 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:13:21.455  INFO  throughput | 5.0s | prefill 819.0 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:13:26.456  INFO  throughput | 5.0s | prefill 819.0 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:13:31.454  INFO  throughput | 5.0s | prefill 819.5 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:13:36.453  INFO  throughput | 5.0s | prefill 409.7 tok/s (2,048 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:13:41.452  INFO  throughput | 5.0s | prefill 819.5 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:13:46.455  INFO  throughput | 5.0s | prefill 818.7 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:13:51.457  INFO  throughput | 5.0s | prefill 409.4 tok/s (2,048 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:13:56.458  INFO  throughput | 5.0s | prefill 819.1 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:14:01.458  INFO  throughput | 5.0s | prefill 819.1 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:14:06.459  INFO  throughput | 5.0s | prefill 409.5 tok/s (2,048 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:14:11.463  INFO  throughput | 5.0s | prefill 818.6 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:14:16.452  INFO  throughput | 5.0s | prefill 410.5 tok/s (2,048 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:14:21.452  INFO  throughput | 5.0s | prefill 819.3 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:14:26.454  INFO  throughput | 5.0s | prefill 818.9 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:14:31.454  INFO  throughput | 5.0s | prefill 409.6 tok/s (2,048 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:14:36.454  INFO  throughput | 5.0s | prefill 819.2 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:14:41.453  INFO  throughput | 5.0s | prefill 409.7 tok/s (2,048 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:14:46.454  INFO  throughput | 5.0s | prefill 819.1 tok/s (4,096 tok) | running 1 (prefill 1) | host 0.0% (0 us)
+2026-11-25 23:14:51.464  INFO  throughput | 5.0s | prefill 272.8 tok/s (1,367 tok) | decode 7.0 tok/s (35 tok) | running 1 (decode-ready 1) | batch 1.00 | host 0.0% (0 us)
+2026-11-25 23:14:53.966  INFO  req#4 done | openai-chat | stop token | prompt 124,247 | output 111 | cache 0 (0.0%) | TTFT 2m 45.0s | total 2m 49.6s | prefill 753.4 tok/s | decode 24.3 tok/s | dspark accepted 61/151 (40.4%) | thinking 64/64, control 27

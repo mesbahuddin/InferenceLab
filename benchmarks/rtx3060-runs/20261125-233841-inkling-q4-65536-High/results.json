@@ -1,0 +1,11 @@
+﻿{
+    "name":  "smoke",
+    "wall_s":  7.68,
+    "finish_reason":  "stop",
+    "prompt_tokens":  31,
+    "completion_tokens":  125,
+    "cached_tokens":  0,
+    "prompt_tps":  18.368955280482094,
+    "decode_tps":  20.791153699442077,
+    "vram_mib":  11094
+}

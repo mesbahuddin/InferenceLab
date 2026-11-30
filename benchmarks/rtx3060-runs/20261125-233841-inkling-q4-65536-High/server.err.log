@@ -1,0 +1,20 @@
+0.00.005.555 I srv  llama_server: initializing ...
+0.00.584.565 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.589.843 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.602.620 I srv    load_model: loading model 'c:\InferenceLab-Handoff\models\inkling-mainline\Inkling-2-Mini-UD-Q4_K_XL.gguf'
+0.05.433.546 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.19.634.440 I cmn          init: llama threadpool init, n_threads = 6
+0.20.367.131 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 65536, kv_unified = 'false'
+0.20.368.471 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+0.20.383.333 I srv          init: chat template supports preserving reasoning, consider enabling it via --reasoning-preserve
+0.20.383.855 I srv  server_run_i: model loaded
+0.20.384.442 I srv  server_on_li: listening on http://127.0.0.1:8080
+0.21.162.184 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.21.162.679 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.27.715.156 I slot print_timing: id  0 | task 0 | n_gen =    100, tg =  20.35 t/s, tg_3s =  20.56 t/s
+0.28.814.559 I slot print_timing: id  0 | task 0 | prompt eval time =    1687.63 ms /    31 tokens (   54.44 ms per token,    18.37 tokens per second)
+0.28.814.567 I slot print_timing: id  0 | task 0 |        eval time =    5964.07 ms /   125 tokens (   48.10 ms per token,    20.79 tokens per second)
+0.28.814.568 I slot print_timing: id  0 | task 0 |       total time =    7651.70 ms /   156 tokens
+0.28.814.569 I slot print_timing: id  0 | task 0 |    graphs reused =        123
+0.28.814.570 I slot print_timing: id  0 | task 0 |   graph reallocs =          3    /     0        (same size) / (changed size)
+0.28.814.608 I slot      release: id  0 | task 0 | stop processing: n_tokens = 155, truncated = 0

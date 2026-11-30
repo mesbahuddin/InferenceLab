@@ -1,0 +1,12 @@
+{
+    "max_tokens":  384,
+    "messages":  [
+                     {
+                         "content":  "Write a concise beginner\u0027s guide to amateur astronomy covering binoculars, telescopes, dark skies, and starter targets.",
+                         "role":  "user"
+                     }
+                 ],
+    "stream":  false,
+    "model":  "c:\\InferenceLab-Handoff\\models\\bonsai-2.5\\Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
+    "temperature":  0
+}

@@ -1,0 +1,128 @@
+<Window x:Class="InferenceLab.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="InferenceLab" Width="590" Height="735" MinWidth="535" MinHeight="695"
+        WindowStartupLocation="CenterScreen" Background="#10151E" Foreground="#ECF2FA"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" Closing="OnClosing">
+    <Window.Resources>
+        <Style x:Key="Action" TargetType="Button">
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="MinHeight" Value="39"/>
+            <Setter Property="Foreground" Value="#ECF2FA"/>
+            <Setter Property="Background" Value="#253244"/>
+            <Setter Property="BorderBrush" Value="#3A4D63"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#80B8F0"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="White"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.78"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.40"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="ModelRow">
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" Foreground="#ECF2FA" FontWeight="SemiBold" FontSize="15"/>
+                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                    <TextBlock Text="{Binding Engine}" Foreground="#9EB9D4" FontSize="12"/>
+                    <TextBlock Text="  ·  " Foreground="#6D88A5" FontSize="12"/>
+                    <TextBlock Text="{Binding Description}" Foreground="#B8C6D6" FontSize="12"/>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+            <Setter Property="Margin" Value="0,0,0,7"/>
+            <Setter Property="Padding" Value="13,10"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" CornerRadius="7" BorderThickness="1" BorderBrush="#2B3A4C"
+                                Background="#192231" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#597EA4"/></Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#213950"/>
+                                <Setter TargetName="Row" Property="BorderBrush" Value="#77B7F0"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="White"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Row" Property="Opacity" Value="0.6"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="27,22,27,20">
+            <TextBlock Text="InferenceLab" FontSize="29" FontWeight="SemiBold"/>
+            <DockPanel Margin="0,16,0,6">
+                <TextBlock Text="Target system" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock x:Name="DetectedGpuText" Text="Detecting GPU..." Foreground="#8EB2D6" FontSize="12"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </DockPanel>
+            <ComboBox x:Name="SystemPicker" AutomationProperties.Name="Target system" DisplayMemberPath="Name"
+                      Height="33" SelectionChanged="OnSystemChanged"/>
+            <TextBlock x:Name="SystemDescriptionText" Foreground="#9EB9D4" FontSize="12" Margin="2,4,0,0" TextWrapping="Wrap"/>
+            <TextBlock Text="Model" FontWeight="SemiBold" Margin="0,16,0,7"/>
+            <ListBox x:Name="ModelPicker" AutomationProperties.Name="Model" ItemTemplate="{StaticResource ModelRow}"
+                     Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                     SelectionChanged="OnModelChanged"/>
+            <StackPanel Orientation="Horizontal" Margin="0,7,0,14" VerticalAlignment="Center">
+                <TextBlock Text="Context window" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,12,0"/>
+                <ComboBox x:Name="ContextPicker" AutomationProperties.Name="Context window" Width="89" Height="33" SelectedIndex="0">
+                    <ComboBoxItem Content="64K" Tag="65536"/>
+                    <ComboBoxItem Content="128K" Tag="131072"/>
+                </ComboBox>
+                <TextBlock Text="Thinking" VerticalAlignment="Center" FontWeight="SemiBold" Margin="25,0,12,0"/>
+                <ComboBox x:Name="ThinkingPicker" AutomationProperties.Name="Thinking level" Width="111" Height="33" SelectedIndex="0"
+                          ToolTip="Sets the engine default when it starts. Chat or API settings can override it.">
+                    <ComboBoxItem Content="Default" Tag="Default"/>
+                    <ComboBoxItem x:Name="ThinkingOff" Content="Off" Tag="Off" ToolTipService.ShowOnDisabled="True"/>
+                    <ComboBoxItem x:Name="ThinkingLow" Content="Low" Tag="Low"/>
+                    <ComboBoxItem Content="Medium" Tag="Medium"/>
+                    <ComboBoxItem Content="High" Tag="High"/>
+                </ComboBox>
+            </StackPanel>
+            <Border Background="#192231" BorderBrush="#2B3A4C" BorderThickness="1" CornerRadius="7" Padding="13,10" Margin="0,0,0,13">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="#7C8DA5" Margin="0,0,9,0"/>
+                        <TextBlock x:Name="StatusTitle" Text="Idle" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <TextBlock x:Name="StatusDetails" Text="Select a model to start the local server." Foreground="#B8C6D6"
+                               TextWrapping="Wrap" Margin="17,3,0,0" FontSize="12" AutomationProperties.LiveSetting="Polite"/>
+                </StackPanel>
+            </Border>
+            <WrapPanel>
+                <Button x:Name="StartButton" Content="_Start" Style="{StaticResource Action}" Background="#A7D6FF" BorderBrush="#A7D6FF"
+                        Foreground="#13243B" FontWeight="SemiBold" MinWidth="79" Margin="0,0,8,7" Click="OnStart"/>
+                <Button x:Name="StopButton" Content="S_top &amp; unload" Style="{StaticResource Action}" IsEnabled="False"
+                        Margin="0,0,8,7" Click="OnStop"/>
+                <Button x:Name="ChatButton" Content="Open _chat" Style="{StaticResource Action}" IsEnabled="False"
+                        Margin="0,0,8,7" Click="OnChat"/>
+                <Button x:Name="LogButton" Content="View _logs" Style="{StaticResource Action}" IsEnabled="False"
+                        Margin="0,0,0,7" Click="OnLogs"/>
+            </WrapPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                <TextBlock Text="API endpoint" Foreground="#B8C6D6" VerticalAlignment="Center" Margin="0,0,10,0" FontSize="12"/>
+                <TextBox x:Name="ApiAddress" Text="http://127.0.0.1:8080/v1" IsReadOnly="True" IsReadOnlyCaretVisible="True" MinWidth="164"
+                         AutomationProperties.Name="API endpoint" FontFamily="Consolas" FontSize="12" Padding="4,2"
+                         Foreground="#CEE6FF" Background="#10151E" BorderBrush="#344558" SelectionBrush="#4879A4"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

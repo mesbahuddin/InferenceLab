@@ -1,0 +1,21 @@
+# Models, model packs, and draft models
+models/
+packs/
+dflash2/
+*.gguf
+*.ggml
+*.safetensors
+*.pack
+*.bin
+*.pt
+*.pth
+*.onnx
+
+# Inference engines
+engines/
+
+# Build artifacts & temporary files
+runscript/**/bin/
+runscript/**/obj/
+conversation-spill/
+*.bak
