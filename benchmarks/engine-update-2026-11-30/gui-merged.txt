@@ -1,0 +1,13 @@
+﻿Detected: Auto: RTX 4070 Ti SUPER · 16 GB | System: SystemProfile { Id = office-rtx4070tis, 
+Profiles listed: Inkling 2 Mini · Q4 Inkling 2 Mini · Q3 Qwen 3.8 Flash-Next · Gyro-S Ternary Bonsai 2.5 · 27B
+Inkling*Q3 64K Low: PASS ready=12.2s chat=False offEnabled= tokens=108 finish=stop correct=True peakVRAM=15272 | stop='Idle | Model unloaded. Select a model to start again.' port=False engines='' vram 1080->1045
+Inkling*Q4 64K Low: PASS ready=18.4s chat=True offEnabled= tokens=82 finish=stop correct=True peakVRAM=15455 | stop='Idle | Model unloaded. Select a model to start again.' port=False engines='' vram 1045->967
+Qwen*Gyro-S 64K Off: PASS ready=23.9s chat=True offEnabled= tokens=13 finish=stop correct=True peakVRAM=14225 | stop='Idle | Model unloaded. Select a model to start again.' port=False engines='' vram 967->967
+Inkling*Q3 128K Medium: PASS ready=12.1s chat=False offEnabled= tokens=141 finish=stop correct=True peakVRAM=15215 | stop='Idle | Model unloaded. Select a model to start again.' port=False engines='' vram 967->967
+Inkling*Q4 128K High: PASS ready=17.4s chat=True offEnabled= tokens=121 finish=stop correct=True peakVRAM=15403 | stop='Idle | Model unloaded. Select a model to start again.' port=False engines='' vram 967->967
+Qwen*Gyro-S 128K Low: PASS ready=23.8s chat=True offEnabled= tokens=55 finish=stop correct=True peakVRAM=14285 | stop='Idle | Model unloaded. Select a model to start again.' port=False engines='' vram 1026->1025
+Ternary*Bonsai* 64K Off: PASS ready=13.2s chat=True offEnabled= tokens=19 finish=stop correct=True peakVRAM=13014 | stop='Idle | Model unloaded. Select a model to start again.' port=False engines='' vram 1025->1032
+Ternary*Bonsai* 128K Default: PASS ready=6.3s chat=True offEnabled= tokens=89 finish=stop correct=True peakVRAM=15423 | stop='Idle | Model unloaded. Select a model to start again.' port=False engines='' vram 1043->1047
+Ternary*Bonsai* 128K High: PASS ready=7.3s chat=True offEnabled= tokens=89 finish=stop correct=True peakVRAM=15460 | stop='Idle | Model unloaded. Select a model to start again.' port=False engines='' vram 1047->1047
+Stop while starting: mid='Starting | Loading Strata + DFlash2 (Office · RTX 4070 Ti SUPER (16 GB)) at 64K context. You can stop while it loads.' -> 'Idle | Model unloaded. Select a model to start again.' port=False engines=''
+Close while running: guiExited=False port=True engines='ninfer-serve' vram=15252

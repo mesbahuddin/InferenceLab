@@ -1,0 +1,40 @@
+0.00.003.327 I srv  llama_server: initializing ...
+0.00.117.214 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.117.459 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.123.765 I srv    load_model: loading model 'F:\InferenceLab\models\bonsai\Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf'
+0.03.139.219 I cmn          init: llama threadpool init, n_threads = 24
+0.03.218.535 I common_speculative_init_result: creating MTP draft context against the target model 'F:\InferenceLab\models\bonsai\Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf'
+0.03.237.437 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function correctly on grounding tasks
+0.03.237.440 W load_hparams: if you encounter problems with accuracy, try adding --image-min-tokens 1024
+0.03.237.440 W load_hparams: more info: https://github.com/ggml-org/llama.cpp/issues/16842
+
+0.03.921.566 I srv    load_model: loaded multimodal model, 'F:\InferenceLab\models\bonsai\Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf'
+0.03.921.573 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 65536, kv_unified = 'false'
+0.03.921.643 I spec common_specu: MTP chained drafts off: off by default (LLAMA_MTP_CHAIN=1 turns it on)
+0.03.921.647 I srv    load_model: speculative decoding enabled: draft-mtp
+0.03.921.674 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+0.03.926.575 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.03.926.594 I srv  server_run_i: model loaded
+0.03.926.596 I srv  server_on_li: listening on http://127.0.0.1:8080
+0.04.496.605 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.04.496.645 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.05.455.289 I slot print_timing: id  0 | task 0 | prompt eval time =     321.58 ms /    70 tokens (    4.59 ms per token,   217.67 tokens per second)
+0.05.455.293 I slot print_timing: id  0 | task 0 |        eval time =     636.97 ms /    93 tokens (    6.92 ms per token,   144.43 tokens per second)
+0.05.455.293 I slot print_timing: id  0 | task 0 |       total time =     958.56 ms /   163 tokens
+0.05.455.294 I slot print_timing: id  0 | task 0 |    graphs reused =         26
+0.05.455.294 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+0.05.455.297 I slot print_timing: id  0 | task 0 | draft acceptance = 0.81481 (   66 accepted /    81 generated), mean len =  3.44
+0.05.455.339 I slot      release: id  0 | task 0 | stop processing: n_tokens = 163, truncated = 0
+0.05.458.604 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.299 (> 0.100 thold), f_keep = 0.282
+0.05.458.644 I slot launch_slot_: id  0 | task 31 | processing task, is_child = 0
+0.05.636.448 W find_slot: non-consecutive token position 66 after 65 for sequence 0 with 80 new tokens
+0.05.636.513 W find_slot: non-consecutive token position 66 after 65 for sequence 0 with 80 new tokens
+0.05.700.772 W find_slot: non-consecutive token position 79 after 66 for sequence 0 with 4 new tokens
+0.05.700.811 W find_slot: non-consecutive token position 79 after 66 for sequence 0 with 4 new tokens
+0.06.438.959 I slot print_timing: id  0 | task 31 | prompt eval time =     334.12 ms /   112 tokens (    2.98 ms per token,   335.21 tokens per second)
+0.06.438.965 I slot print_timing: id  0 | task 31 |        eval time =     646.11 ms /    94 tokens (    6.95 ms per token,   143.94 tokens per second)
+0.06.438.965 I slot print_timing: id  0 | task 31 |       total time =     980.23 ms /   206 tokens
+0.06.438.966 I slot print_timing: id  0 | task 31 |    graphs reused =         53
+0.06.438.967 I slot print_timing: id  0 | task 31 |   graph reallocs =          2    /     0        (same size) / (changed size)
+0.06.438.970 I slot print_timing: id  0 | task 31 | draft acceptance = 0.77381 (   65 accepted /    84 generated), mean len =  3.32
+0.06.438.998 I slot      release: id  0 | task 31 | stop processing: n_tokens = 247, truncated = 0

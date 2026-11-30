@@ -1,0 +1,19 @@
+0.00.002.368 I srv  llama_server: initializing ...
+0.00.760.311 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.776.996 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.804.813 I srv    load_model: loading model 'F:\InferenceLab\models\inkling-mainline\Inkling-2-Mini-UD-Q4_K_XL.gguf'
+0.03.932.301 W llama_model_loader: tensor overrides to CPU are used with mmap enabled - consider using --load-mode none for better performance
+0.14.388.918 I cmn          init: llama threadpool init, n_threads = 24
+0.15.396.002 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 131072, kv_unified = 'false'
+0.15.400.160 W srv          init: --cache-idle-slots requires --cache-ram, disabling
+0.15.445.660 I srv          init: chat template supports preserving reasoning, consider enabling it via --reasoning-preserve
+0.15.447.501 I srv  server_run_i: model loaded
+0.15.449.912 I srv  server_on_li: listening on http://127.0.0.1:8080
+0.15.618.874 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.15.620.447 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.20.472.818 I slot print_timing: id  0 | task 0 | prompt eval time =    2230.97 ms /    31 tokens (   71.97 ms per token,    13.90 tokens per second)
+0.20.472.825 I slot print_timing: id  0 | task 0 |        eval time =    2620.25 ms /    82 tokens (   32.35 ms per token,    30.91 tokens per second)
+0.20.472.826 I slot print_timing: id  0 | task 0 |       total time =    4851.23 ms /   113 tokens
+0.20.472.827 I slot print_timing: id  0 | task 0 |    graphs reused =         80
+0.20.472.827 I slot print_timing: id  0 | task 0 |   graph reallocs =          1    /     0        (same size) / (changed size)
+0.20.472.851 I slot      release: id  0 | task 0 | stop processing: n_tokens = 112, truncated = 0

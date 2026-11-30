@@ -89,6 +89,10 @@ internal sealed record Bonsai25Tuning
     public int FitTarget { get; init; } = 768;
     public string KvType64k { get; init; } = "q8_0";
     public string KvType128k { get; init; } = "q4_0";
+    // File names under models\bonsai-2.5. The 12 GB card uses the smaller PTQ1_0 weights and Q8_0 projector;
+    // the 16 GB card uses the largest Q2_0 weights and the BF16 projector.
+    public string Model { get; init; } = "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf";
+    public string Mmproj { get; init; } = "Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf";
     public string[] ExtraArgs { get; init; } = [];
 }
 
@@ -137,7 +141,11 @@ internal sealed record SystemProfile
             InklingQ4 = new(),
             InklingQ3 = new(),
             QwenGyro = new() { PoolWorkers = 15 },
-            Bonsai25 = new() { KvType64k = "q8_0", KvType128k = "q8_0" },
+            Bonsai25 = new()
+            {
+                KvType64k = "q8_0", KvType128k = "q8_0",
+                Model = "Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf", Mmproj = "Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf",
+            },
         },
     ];
 

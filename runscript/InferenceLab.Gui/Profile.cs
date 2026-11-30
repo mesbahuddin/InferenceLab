@@ -15,7 +15,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         new("inkling-q4", "Inkling 2 Mini · Q4", "Unsloth CUDA", "Balanced for prose and code", "Inkling-2-Mini-UD-Q4_K_XL"),
         new("inkling-q3", "Inkling 2 Mini · Q3", "NInfer + DSpark", "Highest coding throughput", "Inkling-2-Mini-UD-Q3_K_XL"),
         new("qwen-gyro", "Qwen 3.8 Flash-Next · Gyro-S", "Strata + DFlash2", "General work and long documents", "qwen3.8-flash-next-gyro-gyro-s"),
-        new("bonsai-2.5", "Ternary Bonsai 2.5 · 27B", "PrismML CUDA + MTP", "Agentic coding, tool calling & vision (full VRAM)", "bonsai-2.5-27b"),
+        new("bonsai-2.5", "Ternary Bonsai 2.5 · 27B", "PrismML CUDA + MTP", "Agents, tool calling and image input", "bonsai-2.5-27b"),
     ];
 
     internal EngineLaunch Prepare(string lab, SystemProfile system, int context, ThinkingLevel thinking, string runDirectory)
@@ -49,7 +49,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         if (Id == "inkling-q4")
         {
             var t = system.InklingQ4;
-            var exe = ResolveEngineFile(engines, Path.Combine("unsloth-b12675-mix-d14fe45", "llama-server.exe"), "unsloth-*", "llama-server.exe");
+            var exe = ResolveEngineFile(engines, Path.Combine("unsloth-b12827-mix-034de92", "llama-server.exe"), "unsloth-*", "llama-server.exe");
             var model = RequiredFile(Path.Combine(models, "inkling-mainline", "Inkling-2-Mini-UD-Q4_K_XL.gguf"));
             var kvType = context >= 131072 ? t.KvType128k : t.KvType64k;
             string[] reasoning = effort == null ? [] : ["--reasoning", "on", "--reasoning-effort", effort];
@@ -67,8 +67,8 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         if (Id == "inkling-q3")
         {
             var t = system.InklingQ3;
-            var exe = ResolveEngineFile(engines, Path.Combine("ninfer-2026-11-25.3",
-                "ninfer-windows-x64-cuda13.4-sm75-80-86-89-120a-5fe3107796c0", "ninfer-serve.exe"), "ninfer-*", "ninfer-serve.exe");
+            var exe = ResolveEngineFile(engines, Path.Combine("ninfer-2026-11-30.1",
+                "ninfer-windows-x64-cuda13.4-sm75-80-86-89-120a-ea419b06f8ac", "ninfer-serve.exe"), "ninfer-*", "ninfer-serve.exe");
             var model = RequiredFile(Path.Combine(models, "ninfer", "Inkling-2-Mini-UD-Q3_K_XL-ninfer-v3.ninfer"));
             string[] reasoning = effort == null ? [] : ["--default-reasoning-effort", effort];
             string[] specArgs = string.IsNullOrWhiteSpace(t.Spec) ? [] : ["--spec", t.Spec];
@@ -84,8 +84,9 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         {
             var t = system.Bonsai25;
             var exe = ResolveEngineFile(engines, Path.Combine("prism-b12232-f702476", "llama-server.exe"), "prism-*", "llama-server.exe");
-            var model = RequiredFile(Path.Combine(models, "bonsai-2.5", "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"));
-            var mmproj = RequiredFile(Path.Combine(models, "bonsai-2.5", "Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf"));
+            var model = RequiredFile(Path.Combine(models, "bonsai-2.5", t.Model));
+            var mmproj = RequiredFile(Path.Combine(models, "bonsai-2.5", t.Mmproj));
+            // The model supports xhigh (its default) and medium effort only; the card says low behaves like xhigh.
             const string budgetMsg = "I have finished planning. Now I will write the complete response and tool calls.";
             string[] reasoning = thinking switch
             {
@@ -101,7 +102,8 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
                 "--model", model, "--mmproj", mmproj, "--alias", ModelId, "--ctx-size", size, "--parallel", "1",
                 "--fit", "on", "--fit-target", t.FitTarget.ToString(invariant),
                 "--flash-attn", "on", "--cache-type-k", kvType, "--cache-type-v", kvType,
-                "--cache-ram", "0", "--jinja", "--min-p", "0",
+                "--cache-ram", "0", "--jinja",
+                "--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0",
                 "--spec-type", "draft-mtp", "--spec-draft-n-min", "0", "--spec-draft-n-max", "3", "--spec-draft-p-min", "0",
                 ..reasoning, "--no-reasoning-preserve", ..t.ExtraArgs, ..address
             ]);
@@ -109,11 +111,9 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
 
         var g = system.QwenGyro;
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var installed = Path.Combine(local, "Programs", "Strata", "control");
         var components = Path.Combine(local, "Strata", "components");
+        var (installed, server, strata) = ResolveStrata(local, components);
         var python = RequiredFile(Path.Combine(installed, "python", "python.exe"));
-        var server = RequiredFile(Path.Combine(components, "control", "0.1.67", "serve", "server.py"));
-        var strata = RequiredFile(Path.Combine(components, "engine", "0.1.67-windows-x86_64-cuda-cuda13", "strata.exe"));
         var gyro = RequiredFile(Path.Combine(models, "gyro-Gyro-S", "Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf"));
         var pack = Path.Combine(lab, "packs", "gyro-gyro-s");
         var tokenizer = Path.Combine(pack, "tokenizer");
@@ -143,6 +143,28 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             "-u", server, "--engine", "strata", "--config", config, "--parallel", "1",
             "--shutdown-timeout", "3", ..address
         ]);
+    }
+
+    // Prefers Strata 0.1.70, whose control component bundles Python. Falls back to 0.1.67, which used the
+    // desktop app's control folder for Python and data, so a PC that hasn't updated Strata yet still starts.
+    private static (string Installed, string Server, string Strata) ResolveStrata(string local, string components)
+    {
+        foreach (var version in new[] { "0.1.70", "0.1.67" })
+        {
+            var control = Path.Combine(components, "control", version);
+            var server = Path.Combine(control, "serve", "server.py");
+            var strata = Path.Combine(components, "engine", $"{version}-windows-x86_64-cuda-cuda13", "strata.exe");
+            if (!File.Exists(server) || !File.Exists(strata))
+                continue;
+            var installed = File.Exists(Path.Combine(control, "python", "python.exe"))
+                ? control
+                : Path.Combine(local, "Programs", "Strata", "control");
+            return (installed, server, strata);
+        }
+
+        var preferred = Path.Combine(components, "control", "0.1.70");
+        return (preferred, RequiredFile(Path.Combine(preferred, "serve", "server.py")),
+            RequiredFile(Path.Combine(components, "engine", "0.1.70-windows-x86_64-cuda-cuda13", "strata.exe")));
     }
 
     private static string ResolveEngineFile(string enginesRoot, string preferredRelativePath, string dirPattern, string exeName)

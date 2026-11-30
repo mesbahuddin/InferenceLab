@@ -30,7 +30,9 @@ public partial class MainWindow : Window
         ModelPicker.SelectedIndex = 0;
         if (warning != null)
             StatusDetails.Text = warning;
-        _ = DetectGpuAsync();
+        // Detect after Loaded: the window is built before App.Run starts the dispatcher, so awaiting here
+        // would resume off the UI thread and the selection update would fail silently.
+        Loaded += async (_, _) => await DetectGpuAsync();
     }
 
     private async Task DetectGpuAsync()
