@@ -1,6 +1,8 @@
 # InferenceLab handoff for the RTX 3060 PC
 
-Updated 2026-11-30 for the engine update (Unsloth `b12827`, NInfer `2026-11-30.1`, Strata 0.1.70) and the new Ternary Bonsai 2.5 27B profile (PrismML llama.cpp `prism-b12232`). Merged the same day with the RTX 3060 PC's version from `github.com/mesbahuddin/InferenceLab` (target-system picker, per-GPU tuning, measured 3060 results). Use this guide to install and verify InferenceLab on the second PC.
+Updated 2026-11-30 for the engine update (Unsloth `b12827`, NInfer `2026-11-30.1`, Strata 0.1.70) and the new Ternary Bonsai 2.5 27B profile (PrismML llama.cpp `prism-b12232`). Merged the same day with the RTX 3060 PC's version from `github.com/mesbahuddin/InferenceLab` (target-system picker, per-GPU tuning, measured 3060 results). Use this guide to install and verify InferenceLab on the second PC. Updated 2026-12-01 with the Pi coding agent setup.
+
+**Getting the files.** `main` on `github.com/mesbahuddin/InferenceLab` is current as of 2026-12-01 and holds this guide, `systems.json`, the launcher source, the Pi config, and the benchmark notes. On the 3060 PC, `git pull` is enough. `InferenceLab-Handoff.zip` carries the same guide, `systems.json`, launcher source, and Pi config for a PC without the repo. Neither includes engines or models; get those from steps 2 and 3.
 
 > **Status of the RTX 3060 PC.** It was set up from the 2026-11-25 handoff and fully measured (`benchmarks\RTX3060-RESULTS.md`, logs in `benchmarks\rtx3060-runs\`). It still runs the older engines: Unsloth `b12675`, NInfer `2026-11-25.3`, Strata 0.1.67. To bring it up to date, download the new engines from step 2, keep its existing models and packs, rebuild the launcher from this source, and re-run the validation. The merged launcher still finds the older engines and Strata 0.1.67 if the new ones are missing, so it can be rebuilt first.
 
@@ -201,6 +203,7 @@ Q3's high source code speed was prompt-dependent, and the 128K code run hit its 
 Source evidence retained on the original PC for reference. The clean setup can proceed with the timings and profile settings above.
 
 - `benchmarks\engine-update-2026-11-30\NOTES.md` covers the engine update, the NInfer pin bug, the GUI test matrix, and the Bonsai smoke and image results, with the test scripts beside it.
+- `benchmarks\pi-integration-2026-11-30\` holds the Pi config, the test scripts that drive the launcher and Pi together, and their results (tool use, image input, and `reasoning_effort` handling per model).
 - `benchmarks\decode-64k-128k-2026-11-25\results.jsonl` has per-request timings and draft counters. The selected rows are `ninfer-dspark`, `unsloth-plain`, and `strata-0.70-32`. Per-run directories contain engine logs with actual settings and memory.
 - `benchmarks\32k-2026-11-25\results.jsonl` covers the earlier 32K engine sweep. `benchmarks\kv-cache-2026-11-25\results.jsonl` and companion logs cover cache experiments, including TurboQuant `turbo3` and KIVI-style packing work. The GUI uses the cache modes listed in the profile table.
 - The active lab was renamed from `F:\Strata` to `F:\InferenceLab`. Some old scripts, installations, and the user's PATH still mention `F:\Strata`. The earlier Qwen3.6 experiments, discarded Inkling SQ-10, and slow Maya run are outside this clean setup. Official Basalt v0.5.7 failed the GPU check on the source's Ada GPU because it requires a Blackwell main card. That release also excludes the Ampere 3060 as the main GPU. [Basalt platform requirements](https://github.com/jesdga95/basalt/blob/main/docs/platforms.md)
