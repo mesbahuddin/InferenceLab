@@ -1,0 +1,11 @@
+﻿models in picker: Inkling 2 Mini · Q4 / Caveling 2 Mini · Q4 / Qwen 3.8 Flash-Next · Gyro-S / Ternary Bonsai 2.5 · 27B
+=== Caveling-2-Mini-Q4_K_M: Running | Caveling 2 Mini · Q4 is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default. (load 10 s)
+    /v1/models: Caveling-2-Mini-Q4_K_M
+caveling lru#0: 33.6 s, 2720 out (thinking 923, answer 1790), 84.6 tok/s, draft 1906/2439, stop
+caveling bug#0: 8.4 s, 511 out (thinking 342, answer 162), 64.3 tok/s, draft 299/636, stop
+caveling sand#0: 425.5 s, 28509 out (thinking 8686, answer 19816), 68.5 tok/s, draft 18536/29916, stop
+    Idle | Model unloaded. Select a model to start again.
+=== Inkling-2-Mini-UD-Q4_K_XL: Running | Inkling 2 Mini · Q4 is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default. (load 16 s)
+    /v1/models: Inkling-2-Mini-UD-Q4_K_XL
+inkling lru#0: 55.1 s, 4232 out (thinking 2465, answer 1760), 83.3 tok/s, draft 2807/4272, stop
+inkling bug#0: 14.0 s, 1054 out (thinking 867, answer 180), 77.1 tok/s, draft 629/1272, stop

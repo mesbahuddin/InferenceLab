@@ -16,12 +16,13 @@
         "dsparkDraft": 0,
         "extraArgs": []
       },
-      "inklingQ3": {
-        "kvDtype": "mxfp8",
-        "expertResidency": "host",
-        "prefillChunk": 512,
-        "hostCacheMib": 512,
-        "spec": "dspark",
+      "caveling": {
+        "fitTarget": 768,
+        "kvType64k": "q4_0",
+        "kvType128k": "q4_0",
+        "batchSize": 512,
+        "ubatchSize": 128,
+        "dsparkDraft": 0,
         "extraArgs": []
       },
       "qwenGyro": {
@@ -55,12 +56,13 @@
         "dsparkDraft": 3,
         "extraArgs": []
       },
-      "inklingQ3": {
-        "kvDtype": "mxfp8",
-        "expertResidency": "host",
-        "prefillChunk": 512,
-        "hostCacheMib": 512,
-        "spec": "dspark",
+      "caveling": {
+        "fitTarget": 768,
+        "kvType64k": "q4_0",
+        "kvType128k": "q4_0",
+        "batchSize": 512,
+        "ubatchSize": 128,
+        "dsparkDraft": 3,
         "extraArgs": []
       },
       "qwenGyro": {

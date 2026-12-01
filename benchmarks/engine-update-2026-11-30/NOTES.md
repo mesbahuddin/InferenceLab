@@ -83,3 +83,5 @@ solved 38/55 hard Python tasks at a 16K cap, 46 at 25K, and 49 at 48K. **Max** p
 `test-thinking-max.ps1` / `thinking-max.txt`: Max is disabled for Qwen and Bonsai and enabled for both Inkling rows; NInfer
 got `--default-thinking-budget 24576` and Unsloth `--reasoning-budget 24576`. A combinatorics prompt thought 5,343 tokens
 on Q3 (56 s) and about 4K on Q4 (66 s), both past the old 2,048 cap, and both answered 432 (correct).
+
+**Cleanup 2026-12-01.** The raw run logs (`runs\`), the Q3-era scripts (`test-gui.ps1`, `test-profiles.ps1`, `test-thinking-max.ps1`), `smoke-old-engines.jsonl` and the download scripts (`download-engines.ps1`, `download-bonsai.ps1`) were removed from the repo after Caveling replaced Q3. They remain in git history; HANDOFF has every download URL and hash.

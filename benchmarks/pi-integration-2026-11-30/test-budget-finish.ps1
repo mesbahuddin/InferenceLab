@@ -30,7 +30,7 @@ Remove-Item $sand -Recurse -Force -EA SilentlyContinue; New-Item -ItemType Direc
 Copy-Item 'F:\InferenceLab\benchmarks\prompts\falling-sand-prompt\falling-sand-prompt.md' $sand
 
 $p = Start-Process 'F:\InferenceLab\InferenceLab.exe' -PassThru; Start-Sleep 6; $p.Refresh(); $win = $A::FromHandle($p.MainWindowHandle)
-foreach ($c in @(@('Inkling*Q3', 'Inkling-2-Mini-UD-Q3_K_XL', $false), @('Inkling*Q4', 'Inkling-2-Mini-UD-Q4_K_XL', $true))) {
+foreach ($c in @(@('Caveling*', 'Caveling-2-Mini-Q4_K_M', $false), @('Inkling*Q4', 'Inkling-2-Mini-UD-Q4_K_XL', $true))) {
     $row, $id, $build = $c
     SelectItem (Row $win $row); Start-Sleep -Milliseconds 300
     PickCombo $win 'ContextPicker' '64K'; PickCombo $win 'ThinkingPicker' 'Default'

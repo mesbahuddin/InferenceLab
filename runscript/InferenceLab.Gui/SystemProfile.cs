@@ -67,16 +67,6 @@ internal sealed record InklingQ4Tuning
     public string[] ExtraArgs { get; init; } = [];
 }
 
-internal sealed record InklingQ3Tuning
-{
-    public string KvDtype { get; init; } = "mxfp8";
-    public string ExpertResidency { get; init; } = "host";
-    public int PrefillChunk { get; init; } = 512;
-    public int HostCacheMib { get; init; } = 512;
-    public string Spec { get; init; } = "dspark";
-    public string[] ExtraArgs { get; init; } = [];
-}
-
 internal sealed record QwenGyroTuning
 {
     public int? PoolWorkers { get; init; }
@@ -106,7 +96,8 @@ internal sealed record SystemProfile
     public string[] GpuMatch { get; init; } = [];
     public string Description { get; init; } = "";
     public InklingQ4Tuning InklingQ4 { get; init; } = new();
-    public InklingQ3Tuning InklingQ3 { get; init; } = new();
+    // Caveling runs on the same engine and flags as Inkling Q4, with its own model and DSpark drafter.
+    public InklingQ4Tuning Caveling { get; init; } = new();
     public QwenGyroTuning QwenGyro { get; init; } = new();
     public Bonsai25Tuning Bonsai25 { get; init; } = new();
 
@@ -135,7 +126,7 @@ internal sealed record SystemProfile
             GpuMatch = ["RTX 3060"],
             Description = "12 GB VRAM · 6-core Ryzen 5 3600 · 32 GB DDR4",
             InklingQ4 = new(),
-            InklingQ3 = new(),
+            Caveling = new(),
             QwenGyro = new() { PoolWorkers = null },
             Bonsai25 = new() { KvType64k = "q8_0", KvType128k = "q4_0" },
         },
@@ -146,7 +137,7 @@ internal sealed record SystemProfile
             GpuMatch = ["4070 Ti SUPER", "4070 Ti"],
             Description = "16 GB VRAM · i9-14900KF · 32 GB DDR5",
             InklingQ4 = new() { DsparkDraft = 3 },
-            InklingQ3 = new(),
+            Caveling = new() { DsparkDraft = 3 },
             QwenGyro = new() { PoolWorkers = 15 },
             Bonsai25 = new()
             {

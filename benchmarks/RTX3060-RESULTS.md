@@ -61,7 +61,7 @@ Workloads: `smoke` (17×19, max 256), `prose` (amateur astronomy guide, max 384)
 
 - **Thinking levels**: Verified `Medium` (512 budget) on NInfer Q3 / 64K (50.9 tok/s, 153 output tokens) and `High` (2,048 budget) on Unsloth Q4 / 64K (20.8 tok/s, 125 output tokens); `Off` remains restricted to Qwen Gyro-S in `Profile.cs`.
 - **Launcher binary**: `InferenceLab.exe` starts and exits cleanly using `DOTNET_ROOT=%LOCALAPPDATA%\Microsoft\dotnet`.
-- **Unload cleanup**: Every run released port `8080` and returned VRAM to baseline (~527–646 MiB). All raw per-run logs and `results.json` files are saved under `benchmarks\rtx3060-runs\`.
+- **Unload cleanup**: Every run released port `8080` and returned VRAM to baseline (~527–646 MiB). The raw per-run logs and `results.json` files were in `benchmarks\rtx3060-runs\` until the 2026-12-01 repo cleanup; they remain in git history.
 
 ## Added Profile (2026-11-28): Ternary Bonsai 2.5 · 27B (`PTQ1_0 + MTP`)
 

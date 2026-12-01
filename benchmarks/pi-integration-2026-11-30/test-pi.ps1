@@ -35,7 +35,7 @@ function Effort([string]$id, [string]$effort) {
 }
 
 $p = Start-Process 'F:\InferenceLab\InferenceLab.exe' -PassThru; Start-Sleep 6; $p.Refresh(); $win = $A::FromHandle($p.MainWindowHandle)
-$cases = @(@('Inkling*Q3','Inkling-2-Mini-UD-Q3_K_XL','Low'), @('Inkling*Q4','Inkling-2-Mini-UD-Q4_K_XL','Low'),
+$cases = @(@('Caveling*','Caveling-2-Mini-Q4_K_M','Low'), @('Inkling*Q4','Inkling-2-Mini-UD-Q4_K_XL','Low'),
            @('Qwen*Gyro-S','qwen3.8-flash-next-gyro-gyro-s','Default'), @('Ternary*Bonsai*','bonsai-2.5-27b','Default'))
 foreach ($c in $cases) {
     $row, $id, $think = $c

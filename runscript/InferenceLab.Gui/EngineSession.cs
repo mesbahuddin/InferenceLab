@@ -106,7 +106,7 @@ internal sealed class EngineSession : IDisposable
         EngineStats?.Dispose();
         Hardware.Dispose();
         Requests?.Dispose();
-        await Task.Run(() => engine.StopAsync(profile.Id == "inkling-q3")).ConfigureAwait(false);
+        await Task.Run(() => engine.StopAsync()).ConfigureAwait(false);
         var elapsed = Stopwatch.StartNew();
         foreach (var port in new[] { RequestMonitor.PublicPort, enginePort }.Distinct())
             while (IsPortListening(port))

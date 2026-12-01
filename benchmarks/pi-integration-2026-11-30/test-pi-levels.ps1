@@ -29,7 +29,7 @@ $pi = Join-Path $env:USERPROFILE '.pi\agent\bin\pi.cmd'
 $work = Join-Path $PSScriptRoot 'work'; New-Item -ItemType Directory $work -Force | Out-Null
 $prompt = 'How many ordered triples (a, b, c) of positive integers satisfy a*b*c = 2^6 * 3^4 * 5^2 with a <= b <= c? Work it out carefully and give only the final number.'
 $p = Start-Process 'F:\InferenceLab\InferenceLab.exe' -PassThru; Start-Sleep 6; $p.Refresh(); $win = $A::FromHandle($p.MainWindowHandle)
-$cases = @(@('Inkling*Q3', 'Inkling-2-Mini-UD-Q3_K_XL', @('minimal', 'low', 'high')),
+$cases = @(@('Caveling*', 'Caveling-2-Mini-Q4_K_M', @('minimal', 'low', 'high')),
            @('Inkling*Q4', 'Inkling-2-Mini-UD-Q4_K_XL', @('minimal', 'low', 'high')),
            @('Ternary*Bonsai*', 'bonsai-2.5-27b', @('low', 'high')))
 foreach ($c in $cases) {

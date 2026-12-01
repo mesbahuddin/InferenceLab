@@ -1,6 +1,6 @@
 """Give Pi's thinking levels real thinking budgets for Inkling and Bonsai (start the launcher on Default).
 
-NInfer reads `thinking_budget`, llama-server forks read `thinking_budget_tokens`; each ignores the other, so both are sent.
+llama-server forks read `thinking_budget_tokens` (NInfer, used until 2026-12-01, read `thinking_budget`); both are sent.
 """
 import json
 import sys
@@ -15,7 +15,7 @@ for path in map(Path, sys.argv[1:]):
     for provider in cfg["providers"].values():
         for model in provider["models"]:
             mid = model["id"]
-            if mid.startswith("Inkling"):
+            if mid.startswith(("Inkling", "Caveling")):
                 # Off isn't possible on Inkling; minimal is sent as "low" effort (the template has no minimal).
                 model["thinkingLevelMap"] = {"off": None, "minimal": "low"}
             elif mid == "bonsai-2.5-27b":

@@ -19,3 +19,5 @@ pi image: 1.9s | 42, red, circle
 reasoning_effort=low: ok tokens=105 reasoningChars=246
 reasoning_effort=high: ERROR The remote server returned an error: (500) Internal Server Error.
 pi --thinking high: 14.5s | 500: {"code":500,"message":"\n------------\nWhile executing CallExpression at line 49, column 28 in source:\n...', 'low') %}↵ {{- raise_exception('Unexpected reasoning effort ' ~ reason...\n ^\nError:
+
+2026-12-01: probe_budget.py (the NInfer vs llama.cpp budget-field probe) was removed with the Q3 profile; its output stays in probe-budget.txt. The test scripts now use Caveling in place of Q3.

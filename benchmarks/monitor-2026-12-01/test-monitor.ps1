@@ -30,7 +30,7 @@ $pi = Join-Path $env:USERPROFILE '.pi\agent\bin\pi.cmd'
 $work = Join-Path $PSScriptRoot 'work'
 $engines = @(
     [pscustomobject]@{ Row = 'Inkling*Q4'; Id = 'Inkling-2-Mini-UD-Q4_K_XL' },
-    [pscustomobject]@{ Row = 'Inkling*Q3'; Id = 'Inkling-2-Mini-UD-Q3_K_XL' },
+    [pscustomobject]@{ Row = 'Caveling*'; Id = 'Caveling-2-Mini-Q4_K_M' },
     [pscustomobject]@{ Row = 'Qwen*'; Id = 'qwen3.8-flash-next-gyro-gyro-s' },
     [pscustomobject]@{ Row = '*Bonsai*'; Id = 'bonsai-2.5-27b' }) | ? { -not $Only -or $_.Id -in $Only }
 

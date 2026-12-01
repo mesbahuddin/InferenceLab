@@ -22,8 +22,8 @@ $p, $win = OpenGui
 Start-Sleep 5; "Detected: " + (ById $win 'DetectedGpuText').Current.Name + " | System: " + (ById $win 'SystemPicker').GetCurrentPattern([System.Windows.Automation.SelectionPattern]::Pattern).Current.GetSelection()[0].Current.Name.Substring(0, 40)
 "Profiles listed: " + ((ById $win 'ModelPicker').FindAll($TS::Children, [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name }) -join ' / '
 
-$cases = @(@('Inkling*Q3','64K','Low'), @('Inkling*Q4','64K','Low'), @('Qwen*Gyro-S','64K','Off'),
-           @('Inkling*Q3','128K','Medium'), @('Inkling*Q4','128K','High'), @('Qwen*Gyro-S','128K','Low'),
+$cases = @(@('Caveling*','64K','Low'), @('Inkling*Q4','64K','Low'), @('Qwen*Gyro-S','64K','Off'),
+           @('Caveling*','128K','Medium'), @('Inkling*Q4','128K','High'), @('Qwen*Gyro-S','128K','Low'),
            @('Ternary*Bonsai*','64K','Off'), @('Ternary*Bonsai*','128K','Default'), @('Ternary*Bonsai*','128K','High'))
 foreach ($c in $cases) {
     $name, $ctx, $think = $c
@@ -54,7 +54,7 @@ Invoke (ById $win 'StopButton'); $st = WaitStatus $win '^(Idle|Engine error)' 30
 "Stop while starting: mid='$mid' -> '$st' port=$(Listening) engines='$(Engines)'"
 
 # Close window with a running engine
-SelectItem (Row $win 'Inkling*Q3'); PickCombo $win 'ContextPicker' '64K'; PickCombo $win 'ThinkingPicker' 'Low'
+SelectItem (Row $win 'Caveling*'); PickCombo $win 'ContextPicker' '64K'; PickCombo $win 'ThinkingPicker' 'Low'
 Invoke (ById $win 'StartButton'); $null = WaitStatus $win '^Running' 200
 $win.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
 $sw = [Diagnostics.Stopwatch]::StartNew(); while (-not $p.HasExited -and $sw.Elapsed.TotalSeconds -lt 30) { Start-Sleep -Milliseconds 300 }; Start-Sleep 2

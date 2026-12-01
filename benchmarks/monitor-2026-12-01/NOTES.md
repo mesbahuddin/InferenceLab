@@ -72,3 +72,5 @@ What each engine exposes (probed on its internal port 18181):
 The overlay showed "No model", then "Loading… · VRAM", then live tok/s with the phase (for example "69 tok/s · Answering · VRAM 14.9 / 16 GB"). After a request it showed the last request's decode, and "Unloaded" after unloading.
 
 In the four-engine run the overlay window was gone from Q3 onward. A rerun of Q4 → Q3, and two Bonsai load/unload cycles, kept it open, so the first loss was most likely a manual close on the desktop during the test. It was not reproduced.
+
+**Cleanup 2026-12-01.** The two `*-q4-vs-q3.csv` example exports were removed from the repo (they remain in git history). `test-monitor.ps1` and `test-extras.ps1` now test Caveling in place of Q3.

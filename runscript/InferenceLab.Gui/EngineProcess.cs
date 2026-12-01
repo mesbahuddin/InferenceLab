@@ -83,12 +83,10 @@ internal sealed class EngineProcess(Process process, SafeFileHandle job) : IDisp
         }
     }
 
-    internal async Task StopAsync(bool secondSignal)
+    internal async Task StopAsync()
     {
         if (!Process.HasExited && TryInterrupt())
         {
-            if (secondSignal && !await WaitForEmptyJobAsync(TimeSpan.FromMilliseconds(900)))
-                TryInterrupt();
             if (await WaitForEmptyJobAsync(TimeSpan.FromSeconds(5)))
                 return;
         }

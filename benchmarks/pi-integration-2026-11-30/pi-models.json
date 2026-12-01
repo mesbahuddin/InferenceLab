@@ -37,8 +37,8 @@
           }
         },
         {
-          "id": "Inkling-2-Mini-UD-Q3_K_XL",
-          "name": "Inkling 2 Mini Q3 (NInfer) 64K",
+          "id": "Caveling-2-Mini-Q4_K_M",
+          "name": "Caveling 2 Mini Q4 (Unsloth) 64K",
           "reasoning": true,
           "thinkingLevelMap": {
             "off": null,
@@ -144,8 +144,8 @@
           }
         },
         {
-          "id": "Inkling-2-Mini-UD-Q3_K_XL",
-          "name": "Inkling 2 Mini Q3 (NInfer) 128K",
+          "id": "Caveling-2-Mini-Q4_K_M",
+          "name": "Caveling 2 Mini Q4 (Unsloth) 128K",
           "reasoning": true,
           "thinkingLevelMap": {
             "off": null,

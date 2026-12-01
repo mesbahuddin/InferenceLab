@@ -7,12 +7,12 @@ namespace InferenceLab;
 internal sealed record EngineDetails(string Title, IReadOnlyList<(string Label, string Value, string Note)> Items, DateTime Time);
 
 // Polls the engine's own statistics endpoint on its internal port every two seconds, for the Monitor's engine line:
-// llama-server /slots (KV cache use), NInfer /stats and /metrics (expert cache, KV, DSpark), Strata /metrics
+// llama-server /slots (KV cache use) and Strata /metrics
 // (expert cache hit rate, PCIe and disk traffic, DFlash2). These requests go straight to the engine, never through
 // the 8080 pass-through, so they never appear as requests.
 internal sealed class EngineStats : IDisposable
 {
-    private enum Kind { Llama, NInfer, Strata }
+    private enum Kind { Llama, Strata }
 
     private static readonly HttpClient Http = new(new SocketsHttpHandler { UseProxy = false }) { Timeout = TimeSpan.FromSeconds(2) };
     private readonly Kind kind;
@@ -21,8 +21,6 @@ internal sealed class EngineStats : IDisposable
     private readonly CancellationTokenSource stopping = new();
     private int polling;
     private EngineDetails? latest;
-    private (double Hits, double Routes)? lastExperts;
-    private double? recentHitRate;
 
     private EngineStats(Kind kind, int port)
     {
@@ -33,8 +31,7 @@ internal sealed class EngineStats : IDisposable
 
     internal static EngineStats? Start(Profile profile, int enginePort) => profile.Id switch
     {
-        "inkling-q4" or "bonsai-2.5" => new EngineStats(Kind.Llama, enginePort),
-        "inkling-q3" => new EngineStats(Kind.NInfer, enginePort),
+        "inkling-q4" or "caveling-q4" or "bonsai-2.5" => new EngineStats(Kind.Llama, enginePort),
         "qwen-gyro" => new EngineStats(Kind.Strata, enginePort),
         _ => null,
     };
@@ -50,7 +47,6 @@ internal sealed class EngineStats : IDisposable
             var details = kind switch
             {
                 Kind.Llama => await LlamaAsync().ConfigureAwait(false),
-                Kind.NInfer => await NInferAsync().ConfigureAwait(false),
                 _ => await StrataAsync().ConfigureAwait(false),
             };
             if (details != null)
@@ -101,44 +97,6 @@ internal sealed class EngineStats : IDisposable
         return new EngineDetails("llama-server", items, DateTime.Now);
     }
 
-    // NInfer: the expert cache (hits among expert routes), KV occupancy and DSpark totals.
-    private async Task<EngineDetails?> NInferAsync()
-    {
-        using var doc = await GetJsonAsync("/stats").ConfigureAwait(false);
-        var root = doc.RootElement;
-        var items = new List<(string, string, string)>();
-        if (root.TryGetProperty("experts", out var experts))
-        {
-            var hits = Num(experts, "hits") ?? 0;
-            var routes = Num(experts, "routes") ?? 0;
-            if (lastExperts is { } last && routes > last.Routes)
-                recentHitRate = (hits - last.Hits) / (routes - last.Routes) * 100;
-            lastExperts = (hits, routes);
-            if (routes > 0)
-                items.Add(("Expert cache hit rate", $"{100 * hits / routes:0.0}%",
-                    recentHitRate is { } recent ? $"latest {recent:0.0}% · {Num(experts, "slots") ?? 0:N0} slots" : $"{Num(experts, "slots") ?? 0:N0} slots"));
-            if (Num(experts, "transferred_bytes") is { } bytes)
-                items.Add(("Experts copied to GPU", $"{bytes / 1073741824:0.0} GB", $"{Num(experts, "admitted") ?? 0:N0} experts since load"));
-            if (Num(experts, "cpu_routes") is { } cpu && routes > 0)
-                items.Add(("Routed on CPU", $"{100 * cpu / routes:0.0}%", "expert work on the CPU"));
-        }
-        if (root.TryGetProperty("capacity", out var capacity) && root.TryGetProperty("occupancy", out var occupancy) &&
-            Num(capacity, "kv_capacity_tokens") is { } kvCapacity && Num(occupancy, "device_main_kv_tokens") is { } kvTokens)
-            items.Add(("KV cache in use", $"{kvTokens:N0} / {kvCapacity:N0}", $"tokens · {(kvCapacity > 0 ? 100 * kvTokens / kvCapacity : 0):0.0}% of context"));
-
-        try
-        {
-            using var response = await Http.GetAsync(baseUrl + "/metrics", stopping.Token).ConfigureAwait(false);
-            var text = await response.Content.ReadAsStringAsync(stopping.Token).ConfigureAwait(false);
-            var drafted = Metric(text, "ninfer:draft_tokens_total");
-            var accepted = Metric(text, "ninfer:draft_accepted_tokens_total");
-            if (drafted is > 0 && accepted is { } a)
-                items.Add(("DSpark accepted", $"{100 * a / drafted.Value:0}%", $"{a:N0} of {drafted.Value:N0} since load"));
-        }
-        catch (Exception) { }
-        return items.Count > 0 ? new EngineDetails("NInfer", items, DateTime.Now) : null;
-    }
-
     // Strata: the last request's expert cache hit rate, PCIe share and disk reads, the cache size, and DFlash2 totals.
     private async Task<EngineDetails?> StrataAsync()
     {
@@ -167,16 +125,6 @@ internal sealed class EngineStats : IDisposable
 
     private static double? Num(JsonElement e, string name) =>
         e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : null;
-
-    // A Prometheus counter without labels: "name value".
-    private static double? Metric(string text, string name)
-    {
-        foreach (var line in text.Split('\n'))
-            if (line.StartsWith(name + " ", StringComparison.Ordinal) &&
-                double.TryParse(line[(name.Length + 1)..].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
-                return value;
-        return null;
-    }
 
     public void Dispose()
     {

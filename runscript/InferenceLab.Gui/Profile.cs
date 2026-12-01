@@ -7,11 +7,11 @@ internal enum ThinkingLevel { Default, Off, Low, Medium, High, Max }
 
 internal sealed record Profile(string Id, string Title, string Engine, string Description, string ModelId)
 {
-    internal bool HasBrowserChat => Id is "inkling-q4" or "qwen-gyro" or "bonsai-2.5";
+    internal bool HasBrowserChat => Id is "inkling-q4" or "caveling-q4" or "qwen-gyro" or "bonsai-2.5";
     internal bool SupportsThinkingOff => Id is "qwen-gyro" or "bonsai-2.5";
-    // Max is the long-reasoning budget for hard coding. It exists only for Inkling, whose other levels cap
+    // Max is the long-reasoning budget for hard coding. It exists only for Inkling and Caveling, whose other levels cap
     // thinking at 64-2048 tokens; Qwen and Bonsai already reach 8K+ at High.
-    internal bool SupportsThinkingMax => Id is "inkling-q4" or "inkling-q3";
+    internal bool SupportsThinkingMax => Id is "inkling-q4" or "caveling-q4";
     internal const int InklingMaxThinkingBudget = 24576;
     // Injected when thinking hits its budget (launcher or per-request), so the model writes its answer or tool call
     // instead of ending the turn empty. Without it, Inkling stopped silently after 8K tokens of drafting in its thinking.
@@ -20,7 +20,9 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
     internal static IReadOnlyList<Profile> All { get; } =
     [
         new("inkling-q4", "Inkling 2 Mini · Q4", "Unsloth CUDA", "Balanced for prose and code", "Inkling-2-Mini-UD-Q4_K_XL"),
-        new("inkling-q3", "Inkling 2 Mini · Q3", "NInfer + DSpark", "Highest coding throughput", "Inkling-2-Mini-UD-Q3_K_XL"),
+        // Caveling is Inkling 2 Mini with only its attention layers retrained to think less (about 40% fewer output
+        // tokens at the same accuracy, per caveman-so). It replaced the NInfer Q3 profile on 2026-12-01.
+        new("caveling-q4", "Caveling 2 Mini · Q4", "Unsloth CUDA", "Inkling that thinks less: faster finished answers", "Caveling-2-Mini-Q4_K_M"),
         new("qwen-gyro", "Qwen 3.8 Flash-Next · Gyro-S", "Strata + DFlash2", "General work and long documents", "qwen3.8-flash-next-gyro-gyro-s"),
         new("bonsai-2.5", "Ternary Bonsai 2.5 · 27B", "PrismML CUDA + MTP", "Agents, tool calling and image input", "bonsai-2.5-27b"),
     ];
@@ -56,17 +58,19 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             _ => "64",
         };
 
-        if (Id == "inkling-q4")
+        if (Id is "inkling-q4" or "caveling-q4")
         {
-            var t = system.InklingQ4;
+            var caveling = Id == "caveling-q4";
+            var t = caveling ? system.Caveling : system.InklingQ4;
+            var folder = caveling ? "caveling" : "inkling-mainline";
             var exe = ResolveEngineFile(engines, Path.Combine("unsloth-b12827-mix-034de92", "llama-server.exe"), "unsloth-*", "llama-server.exe");
-            var model = RequiredFile(Path.Combine(models, "inkling-mainline", "Inkling-2-Mini-UD-Q4_K_XL.gguf"));
+            var model = RequiredFile(Path.Combine(models, folder, caveling ? "Caveling-2-Mini-Q4_K_M.gguf" : "Inkling-2-Mini-UD-Q4_K_XL.gguf"));
             var kvType = context >= 131072 ? t.KvType128k : t.KvType64k;
             string[] reasoning = effort == null ? [] : ["--reasoning", "on", "--reasoning-effort", effort];
             string[] spec = t.DsparkDraft <= 0 ? ["--spec-type", "none"] :
             [
                 "--spec-type", "draft-dspark",
-                "--model-draft", RequiredFile(Path.Combine(models, "inkling-mainline", "dspark-Inkling-2-Mini-Q8_0.gguf")),
+                "--model-draft", RequiredFile(Path.Combine(models, folder, caveling ? "dspark-Caveling-2-Mini-Q8_0.gguf" : "dspark-Inkling-2-Mini-Q8_0.gguf")),
                 "--n-gpu-layers-draft", "99", "--spec-draft-n-max", t.DsparkDraft.ToString(invariant),
             ];
             return new(exe, Path.GetDirectoryName(exe)!, [
@@ -77,22 +81,6 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
                 "--cache-ram", "0", "--jinja",
                 "--reasoning-budget", budget, "--reasoning-budget-message", BudgetMessage, ..reasoning, ..spec, "--no-reasoning-preserve",
                 ..t.ExtraArgs, ..address
-            ]);
-        }
-
-        if (Id == "inkling-q3")
-        {
-            var t = system.InklingQ3;
-            var exe = ResolveEngineFile(engines, Path.Combine("ninfer-2026-11-30.1",
-                "ninfer-windows-x64-cuda13.4-sm75-80-86-89-120a-ea419b06f8ac", "ninfer-serve.exe"), "ninfer-*", "ninfer-serve.exe");
-            var model = RequiredFile(Path.Combine(models, "ninfer", "Inkling-2-Mini-UD-Q3_K_XL-ninfer-v3.ninfer"));
-            string[] reasoning = effort == null ? [] : ["--default-reasoning-effort", effort];
-            string[] specArgs = string.IsNullOrWhiteSpace(t.Spec) ? [] : ["--spec", t.Spec];
-            return new(exe, Path.GetDirectoryName(exe)!, [
-                model, "--max-context", size, "--kv-capacity", size, "--kv-dtype", t.KvDtype,
-                "--default-thinking-budget", budget, "--thinking-budget-message", BudgetMessage, ..reasoning, "--expert-residency", t.ExpertResidency,
-                "--prefill-chunk", t.PrefillChunk.ToString(invariant), "--host-cache-mib", t.HostCacheMib.ToString(invariant),
-                ..specArgs, ..t.ExtraArgs, ..address
             ]);
         }
 
