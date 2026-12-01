@@ -3,12 +3,16 @@ using System.Text.Json;
 
 namespace InferenceLab;
 
-internal enum ThinkingLevel { Default, Off, Low, Medium, High }
+internal enum ThinkingLevel { Default, Off, Low, Medium, High, Max }
 
 internal sealed record Profile(string Id, string Title, string Engine, string Description, string ModelId)
 {
     internal bool HasBrowserChat => Id is "inkling-q4" or "qwen-gyro" or "bonsai-2.5";
     internal bool SupportsThinkingOff => Id is "qwen-gyro" or "bonsai-2.5";
+    // Max is the long-reasoning budget for hard coding. It exists only for Inkling, whose other levels cap
+    // thinking at 64-2048 tokens; Qwen and Bonsai already reach 8K+ at High.
+    internal bool SupportsThinkingMax => Id is "inkling-q4" or "inkling-q3";
+    internal const int InklingMaxThinkingBudget = 24576;
 
     internal static IReadOnlyList<Profile> All { get; } =
     [
@@ -24,6 +28,8 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             throw new ArgumentOutOfRangeException(nameof(context));
         if (thinking == ThinkingLevel.Off && !SupportsThinkingOff)
             throw new ArgumentException("This Inkling profile requires a thinking budget. Select Low for a short budget.", nameof(thinking));
+        if (thinking == ThinkingLevel.Max && !SupportsThinkingMax)
+            throw new ArgumentException("Max thinking is only for the Inkling profiles. Use High for this model.", nameof(thinking));
 
         var invariant = System.Globalization.CultureInfo.InvariantCulture;
         var models = Path.Combine(lab, "models");
@@ -36,13 +42,14 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             ThinkingLevel.Off => "none",
             ThinkingLevel.Low => "low",
             ThinkingLevel.Medium => "medium",
-            ThinkingLevel.High => "high",
+            ThinkingLevel.High or ThinkingLevel.Max => "high",
             _ => throw new ArgumentOutOfRangeException(nameof(thinking)),
         };
         var budget = thinking switch
         {
             ThinkingLevel.Medium => "512",
             ThinkingLevel.High => "2048",
+            ThinkingLevel.Max => InklingMaxThinkingBudget.ToString(invariant),
             _ => "64",
         };
 
@@ -53,13 +60,19 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             var model = RequiredFile(Path.Combine(models, "inkling-mainline", "Inkling-2-Mini-UD-Q4_K_XL.gguf"));
             var kvType = context >= 131072 ? t.KvType128k : t.KvType64k;
             string[] reasoning = effort == null ? [] : ["--reasoning", "on", "--reasoning-effort", effort];
+            string[] spec = t.DsparkDraft <= 0 ? ["--spec-type", "none"] :
+            [
+                "--spec-type", "draft-dspark",
+                "--model-draft", RequiredFile(Path.Combine(models, "inkling-mainline", "dspark-Inkling-2-Mini-Q8_0.gguf")),
+                "--n-gpu-layers-draft", "99", "--spec-draft-n-max", t.DsparkDraft.ToString(invariant),
+            ];
             return new(exe, Path.GetDirectoryName(exe)!, [
                 "--model", model, "--alias", ModelId, "--ctx-size", size, "--parallel", "1",
                 "--fit", "on", "--fit-target", t.FitTarget.ToString(invariant),
                 "--flash-attn", "on", "--cache-type-k", kvType, "--cache-type-v", kvType,
                 "--ubatch-size", t.UbatchSize.ToString(invariant), "--batch-size", t.BatchSize.ToString(invariant),
                 "--cache-ram", "0", "--jinja",
-                "--reasoning-budget", budget, ..reasoning, "--spec-type", "none", "--no-reasoning-preserve",
+                "--reasoning-budget", budget, ..reasoning, ..spec, "--no-reasoning-preserve",
                 ..t.ExtraArgs, ..address
             ]);
         }

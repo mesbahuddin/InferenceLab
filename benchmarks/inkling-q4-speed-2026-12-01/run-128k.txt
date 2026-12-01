@@ -1,0 +1,16 @@
+﻿READY plain-128k in 7.6 s, n_ctx 131072, GPU 15449 MiB
+  plain-128k t=1.0 prose: 47 in, 757 out, prefill 75.5, decode 58.83 tok/s
+  plain-128k t=1.0 code: 59 in, 800 out, prefill 209.4, decode 59.64 tok/s
+  plain-128k t=1.0 long: 13153 in, 800 out, prefill 429.4, decode 57.44 tok/s
+  plain-128k t=0.0 prose: 35 in, 800 out, prefill 229.7, decode 62.71 tok/s
+  plain-128k t=0.0 code: 59 in, 800 out, prefill 225.7, decode 62.73 tok/s
+  plain-128k t=0.0 long: 13153 in, 603 out, prefill 445.4, decode 60.17 tok/s
+DONE plain-128k; peak GPU 15563 MiB
+READY dspark3-128k in 8.5 s, n_ctx 131072, GPU 15533 MiB
+  dspark3-128k t=1.0 prose: 47 in, 800 out, prefill 53.6, decode 49.16 tok/s draft 293/1514
+  dspark3-128k t=1.0 code: 59 in, 800 out, prefill 166.4, decode 90.99 tok/s draft 547/753
+  dspark3-128k t=1.0 long: 13153 in, 800 out, prefill 375.7, decode 61.17 tok/s draft 433/1092
+  dspark3-128k t=0.0 prose: 35 in, 763 out, prefill 190.0, decode 56.75 tok/s draft 322/1320
+  dspark3-128k t=0.0 code: 59 in, 800 out, prefill 198.0, decode 100.47 tok/s draft 551/744
+  dspark3-128k t=0.0 long: 13153 in, 766 out, prefill 380.2, decode 76.19 tok/s draft 472/882
+DONE dspark3-128k; peak GPU 15704 MiB

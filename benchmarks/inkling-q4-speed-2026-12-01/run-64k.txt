@@ -1,0 +1,40 @@
+﻿READY plain-64k in 7.6 s, n_ctx 65536, GPU 15484 MiB
+  plain-64k t=1.0 prose: 47 in, 769 out, prefill 79.7, decode 60.83 tok/s
+  plain-64k t=1.0 code: 59 in, 800 out, prefill 219.7, decode 61.31 tok/s
+  plain-64k t=1.0 long: 13153 in, 800 out, prefill 492.4, decode 59.29 tok/s
+  plain-64k t=0.0 prose: 35 in, 800 out, prefill 241.5, decode 64.93 tok/s
+  plain-64k t=0.0 code: 59 in, 800 out, prefill 249.9, decode 65.01 tok/s
+  plain-64k t=0.0 long: 13153 in, 603 out, prefill 503.9, decode 62.18 tok/s
+DONE plain-64k; peak GPU 15599 MiB
+READY moe-64k in 3.5 s, n_ctx 65536, GPU 15517 MiB
+  moe-64k t=1.0 prose: 47 in, 686 out, prefill 23.1, decode 60.61 tok/s
+  moe-64k t=1.0 code: 59 in, 800 out, prefill 113.1, decode 61.13 tok/s
+  moe-64k t=1.0 long: 13153 in, 800 out, prefill 327.8, decode 61.53 tok/s
+  moe-64k t=0.0 prose: 35 in, 800 out, prefill 102.6, decode 70.73 tok/s
+  moe-64k t=0.0 code: 59 in, 800 out, prefill 158.4, decode 66.73 tok/s
+  moe-64k t=0.0 long: 13153 in, 603 out, prefill 311.6, decode 62.64 tok/s
+DONE moe-64k; peak GPU 15651 MiB
+READY dspark3-64k in 8.5 s, n_ctx 65536, GPU 15100 MiB
+  dspark3-64k t=1.0 prose: 47 in, 800 out, prefill 54.8, decode 50.57 tok/s draft 292/1518
+  dspark3-64k t=1.0 code: 59 in, 800 out, prefill 177.6, decode 92.63 tok/s draft 544/763
+  dspark3-64k t=1.0 long: 13153 in, 800 out, prefill 416.8, decode 69.97 tok/s draft 474/970
+  dspark3-64k t=0.0 prose: 35 in, 800 out, prefill 206.5, decode 58.65 tok/s draft 348/1350
+  dspark3-64k t=0.0 code: 59 in, 800 out, prefill 194.0, decode 102.98 tok/s draft 556/729
+  dspark3-64k t=0.0 long: 13153 in, 800 out, prefill 393.9, decode 84.49 tok/s draft 520/834
+DONE dspark3-64k; peak GPU 15473 MiB
+READY dspark3-moe-64k in 5.5 s, n_ctx 65536, GPU 15559 MiB
+  dspark3-moe-64k t=1.0 prose: 47 in, 775 out, prefill 11.2, decode 44.27 tok/s draft 278/1488
+  dspark3-moe-64k t=1.0 code: 59 in, 800 out, prefill 60.5, decode 65.3 tok/s draft 543/767
+  dspark3-moe-64k t=1.0 long: 13153 in, 800 out, prefill 279.7, decode 66.88 tok/s draft 454/1033
+  dspark3-moe-64k t=0.0 prose: 35 in, 800 out, prefill 110.2, decode 67.49 tok/s draft 351/1341
+  dspark3-moe-64k t=0.0 code: 59 in, 800 out, prefill 107.1, decode 94.36 tok/s draft 552/739
+  dspark3-moe-64k t=0.0 long: 13153 in, 800 out, prefill 276.2, decode 78.12 tok/s draft 521/831
+DONE dspark3-moe-64k; peak GPU 15855 MiB
+READY dspark5-moe-64k in 5.5 s, n_ctx 65536, GPU 15594 MiB
+  dspark5-moe-64k t=1.0 prose: 47 in, 800 out, prefill 12.4, decode 46.15 tok/s draft 292/2520
+  dspark5-moe-64k t=1.0 code: 59 in, 800 out, prefill 113.9, decode 80.23 tok/s draft 577/1103
+  dspark5-moe-64k t=1.0 long: 13153 in, 800 out, prefill 280.7, decode 58.34 tok/s draft 477/1604
+  dspark5-moe-64k t=0.0 prose: 35 in, 800 out, prefill 88.5, decode 60.74 tok/s draft 397/1997
+  dspark5-moe-64k t=0.0 code: 59 in, 800 out, prefill 97.8, decode 91.47 tok/s draft 601/984
+  dspark5-moe-64k t=0.0 long: 13153 in, 800 out, prefill 269.1, decode 72.67 tok/s draft 552/1232
+DONE dspark5-moe-64k; peak GPU 15757 MiB

@@ -1,0 +1,24 @@
+﻿READY dspark2-64k in 8.6 s, n_ctx 65536, GPU 15219 MiB
+  dspark2-64k t=1.0 prose: 47 in, 745 out, prefill 59.7, decode 54.3 tok/s draft 245/998
+  dspark2-64k t=1.0 code: 59 in, 800 out, prefill 180.7, decode 90.49 tok/s draft 500/598
+  dspark2-64k t=1.0 long: 13153 in, 800 out, prefill 405.7, decode 61.08 tok/s draft 370/856
+  dspark2-64k t=0.0 prose: 35 in, 667 out, prefill 208.6, decode 63.36 tok/s draft 260/812
+  dspark2-64k t=0.0 code: 59 in, 800 out, prefill 219.4, decode 93.56 tok/s draft 488/621
+  dspark2-64k t=0.0 long: 13153 in, 800 out, prefill 413.7, decode 79.92 tok/s draft 464/669
+DONE dspark2-64k; peak GPU 15382 MiB
+READY dspark3-p50-64k in 8.5 s, n_ctx 65536, GPU 14354 MiB
+  dspark3-p50-64k t=1.0 prose: 47 in, 682 out, prefill 63.9, decode 56.43 tok/s
+  dspark3-p50-64k t=1.0 code: 59 in, 800 out, prefill 182.5, decode 57.35 tok/s
+  dspark3-p50-64k t=1.0 long: 13153 in, 800 out, prefill 413.6, decode 55.48 tok/s
+  dspark3-p50-64k t=0.0 prose: 35 in, 800 out, prefill 213.7, decode 60.22 tok/s
+  dspark3-p50-64k t=0.0 code: 59 in, 800 out, prefill 207.0, decode 60.09 tok/s
+  dspark3-p50-64k t=0.0 long: 13153 in, 575 out, prefill 394.0, decode 58.22 tok/s
+DONE dspark3-p50-64k; peak GPU 14496 MiB
+READY dspark3-p75-64k in 8.5 s, n_ctx 65536, GPU 14364 MiB
+  dspark3-p75-64k t=1.0 prose: 47 in, 682 out, prefill 67.1, decode 56.56 tok/s
+  dspark3-p75-64k t=1.0 code: 59 in, 800 out, prefill 177.6, decode 57.41 tok/s
+  dspark3-p75-64k t=1.0 long: 13153 in, 800 out, prefill 411.0, decode 55.52 tok/s
+  dspark3-p75-64k t=0.0 prose: 35 in, 800 out, prefill 210.6, decode 60.28 tok/s
+  dspark3-p75-64k t=0.0 code: 59 in, 800 out, prefill 202.0, decode 60.27 tok/s
+  dspark3-p75-64k t=0.0 long: 13153 in, 575 out, prefill 412.4, decode 58.09 tok/s
+DONE dspark3-p75-64k; peak GPU 14434 MiB

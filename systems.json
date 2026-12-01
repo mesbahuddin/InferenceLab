@@ -11,6 +11,7 @@
         "kvType128k": "q4_0",
         "batchSize": 512,
         "ubatchSize": 128,
+        "dsparkDraft": 0,
         "extraArgs": []
       },
       "inklingQ3": {
@@ -49,6 +50,7 @@
         "kvType128k": "q4_0",
         "batchSize": 512,
         "ubatchSize": 128,
+        "dsparkDraft": 3,
         "extraArgs": []
       },
       "inklingQ3": {

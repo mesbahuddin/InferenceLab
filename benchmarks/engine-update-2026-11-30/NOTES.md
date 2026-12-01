@@ -74,3 +74,12 @@ Merged result:
 - Backups: `runscript\InferenceLab.Gui.pre-merge-2026-11-30\` and `InferenceLab.previous-2026-11-30-4profiles.exe`.
 
 GUI test of the merged build on this PC (`test-gui-merged.ps1`, output in `gui-merged.txt`): the GPU was auto-detected and **Office** was selected. All 9 profile/context/thinking cases passed. Every Stop & unload freed the port and the engine, and stopping during a start worked. Bonsai loaded `Q2_0-mtp` from `models\bonsai-2.5`; peak VRAM was 13.0 GB at 64K and 15.4 GB at 128K. Closing the window with Q3 running: the UI Automation `Close()` call didn't reach the window in this run, but a WM_CLOSE closed it in 7 s with the engine stopped, the port free, and VRAM back to idle.
+
+## Max thinking level for Inkling (2026-12-01)
+
+The launcher's Inkling budgets (64 / 512 / 2,048 tokens) are far below what hard coding needs: a public RTX 3060 study
+solved 38/55 hard Python tasks at a 16K cap, 46 at 25K, and 49 at 48K. **Max** passes a 24,576-token budget with effort
+`high` and is enabled only for the Inkling rows. The Pi config now allows Inkling 32,768 output tokens so the budget fits.
+`test-thinking-max.ps1` / `thinking-max.txt`: Max is disabled for Qwen and Bonsai and enabled for both Inkling rows; NInfer
+got `--default-thinking-budget 24576` and Unsloth `--reasoning-budget 24576`. A combinatorics prompt thought 5,343 tokens
+on Q3 (56 s) and about 4K on Q4 (66 s), both past the old 2,048 cap, and both answered 432 (correct).

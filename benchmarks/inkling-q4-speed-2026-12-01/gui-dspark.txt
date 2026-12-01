@@ -1,0 +1,8 @@
+﻿=== *4070* : Running | Inkling 2 Mini · Q4 is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default.
+has 'draft-dspark': True | n-max 3: True
+code request: 399 tokens at 92.4 tok/s | draft 275/369
+port free: True | llama-server gone: True
+=== *3060* : Running | Inkling 2 Mini · Q4 is ready on Home · RTX 3060 (12 GB) at 64K. Thinking default is Default.
+has 'spec-type none': True | n-max 3: False
+code request: 358 tokens at 60.2 tok/s | draft /
+port free: True | llama-server gone: True

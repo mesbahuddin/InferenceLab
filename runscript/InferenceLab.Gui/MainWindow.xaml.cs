@@ -72,6 +72,12 @@ public partial class MainWindow : Window
         ThinkingOff.ToolTip = profile.SupportsThinkingOff ? null : "This Inkling profile requires a thinking budget. Use Low for a short budget.";
         if (!profile.SupportsThinkingOff && ThinkingPicker.SelectedItem == ThinkingOff)
             ThinkingPicker.SelectedItem = ThinkingLow;
+        ThinkingMax.IsEnabled = profile.SupportsThinkingMax;
+        ThinkingMax.ToolTip = profile.SupportsThinkingMax
+            ? $"Up to {Profile.InklingMaxThinkingBudget / 1024}K thinking tokens, for hard coding and long reasoning. Clients must allow that many output tokens."
+            : "Max is only for the Inkling profiles. This model already thinks up to 8K tokens at High.";
+        if (!profile.SupportsThinkingMax && ThinkingPicker.SelectedItem == ThinkingMax)
+            ThinkingPicker.SelectedItem = ThinkingHigh;
     }
 
     private async void OnStart(object sender, RoutedEventArgs args)

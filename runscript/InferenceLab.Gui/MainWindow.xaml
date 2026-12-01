@@ -94,7 +94,8 @@
                     <ComboBoxItem x:Name="ThinkingOff" Content="Off" Tag="Off" ToolTipService.ShowOnDisabled="True"/>
                     <ComboBoxItem x:Name="ThinkingLow" Content="Low" Tag="Low"/>
                     <ComboBoxItem Content="Medium" Tag="Medium"/>
-                    <ComboBoxItem Content="High" Tag="High"/>
+                    <ComboBoxItem x:Name="ThinkingHigh" Content="High" Tag="High"/>
+                    <ComboBoxItem x:Name="ThinkingMax" Content="Max" Tag="Max" ToolTipService.ShowOnDisabled="True"/>
                 </ComboBox>
             </StackPanel>
             <Border Background="#192231" BorderBrush="#2B3A4C" BorderThickness="1" CornerRadius="7" Padding="13,10" Margin="0,0,0,13">

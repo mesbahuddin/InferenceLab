@@ -61,6 +61,9 @@ internal sealed record InklingQ4Tuning
     public string KvType128k { get; init; } = "q4_0";
     public int BatchSize { get; init; } = 512;
     public int UbatchSize { get; init; } = 128;
+    // DSpark draft tokens per step (models\inkling-mainline\dspark-Inkling-2-Mini-Q8_0.gguf); 0 is plain decoding.
+    // On the 4070 Ti SUPER, 3 gave code +51% and prose -17% (benchmarks\inkling-q4-speed-2026-12-01).
+    public int DsparkDraft { get; init; }
     public string[] ExtraArgs { get; init; } = [];
 }
 
@@ -138,7 +141,7 @@ internal sealed record SystemProfile
             Name = "Office · RTX 4070 Ti SUPER (16 GB)",
             GpuMatch = ["4070 Ti SUPER", "4070 Ti"],
             Description = "16 GB VRAM · i9-14900KF · 32 GB DDR5",
-            InklingQ4 = new(),
+            InklingQ4 = new() { DsparkDraft = 3 },
             InklingQ3 = new(),
             QwenGyro = new() { PoolWorkers = 15 },
             Bonsai25 = new()
