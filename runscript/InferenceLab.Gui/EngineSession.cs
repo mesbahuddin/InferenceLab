@@ -21,6 +21,8 @@ internal sealed class EngineSession : IDisposable
     // Per-request statistics (null when "requestMonitor" is off) and hardware sampling for the Monitor window.
     internal RequestMonitor? Requests { get; }
     internal HardwareMonitor Hardware { get; }
+    // The engine's own statistics (KV cache, expert cache, drafting), polled on its internal port.
+    internal EngineStats? EngineStats { get; }
 
     private EngineSession(EngineProcess engine, Profile profile, int enginePort, RequestMonitor? requests, string runDirectory)
     {
@@ -29,6 +31,7 @@ internal sealed class EngineSession : IDisposable
         this.enginePort = enginePort;
         Requests = requests;
         Hardware = new HardwareMonitor(engine, Path.Combine(runDirectory, "hardware.csv"));
+        EngineStats = EngineStats.Start(profile, enginePort);
     }
 
     internal static string CreateRunDirectory(Profile profile, SystemProfile system)
@@ -100,6 +103,7 @@ internal sealed class EngineSession : IDisposable
 
     internal async Task StopAsync()
     {
+        EngineStats?.Dispose();
         Hardware.Dispose();
         Requests?.Dispose();
         await Task.Run(() => engine.StopAsync(profile.Id == "inkling-q3")).ConfigureAwait(false);
@@ -120,6 +124,7 @@ internal sealed class EngineSession : IDisposable
 
     public void Dispose()
     {
+        EngineStats?.Dispose();
         Hardware.Dispose();
         Requests?.Dispose();
         engine.Dispose();

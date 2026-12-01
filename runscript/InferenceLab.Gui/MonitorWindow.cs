@@ -64,6 +64,11 @@ internal sealed class MonitorWindow : Window
     private readonly TextBlock subheader = new() { Foreground = Muted, FontSize = 12, Margin = new Thickness(0, 3, 0, 0), TextWrapping = TextWrapping.Wrap };
     private readonly Tile vram = new("VRAM"), load = new("GPU load"), power = new("Power"),
         temperature = new("GPU temperature"), ram = new("Engine RAM"), cpu = new("Engine CPU");
+    private readonly TextBlock engineCaption = Caption("Engine");
+    private readonly WrapPanel engineItems = new();
+    private readonly TextBlock engineEmpty = new() { Foreground = Muted, FontSize = 12, Margin = new Thickness(0, 4, 0, 0), TextWrapping = TextWrapping.Wrap };
+    private string engineLabels = "";
+    private readonly List<(TextBlock Value, TextBlock Note)> engineBlocks = [];
     private readonly TextBlock phase = new() { FontSize = 15, FontWeight = FontWeights.SemiBold };
     private readonly TextBlock liveRate = new() { FontSize = 26, FontWeight = FontWeights.SemiBold, Foreground = Accent, HorizontalAlignment = HorizontalAlignment.Right };
     private readonly TextBlock liveDetail = new() { Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
@@ -77,12 +82,12 @@ internal sealed class MonitorWindow : Window
     private readonly Button liveTab = new() { Content = "_Live" }, runsTab = new() { Content = "_Runs" };
     private UIElement liveView = null!;
 
-    internal MonitorWindow(Func<MonitorContext?> source, IReadOnlyList<SystemProfile> systems)
+    internal MonitorWindow(Func<MonitorContext?> source, IReadOnlyList<SystemProfile> systems, Action openMonitor)
     {
         this.source = source;
         Title = "InferenceLab Monitor";
         Width = 940;
-        Height = 820;
+        Height = 900;
         MinWidth = 640;
         MinHeight = 560;
         Background = Page;
@@ -101,6 +106,9 @@ internal sealed class MonitorWindow : Window
         liveTop.Children.Add(new StackPanel { Children = { Caption("Current request"), phase } });
         var live = CardOf(new StackPanel { Children = { liveTop, liveDetail, lastDetail } });
         AutomationProperties.SetName(live, "Current request");
+
+        var engineCard = CardOf(new StackPanel { Children = { engineCaption, engineEmpty, engineItems } });
+        AutomationProperties.SetName(engineCard, "Engine details");
 
         var stats = new UniformGrid { Columns = 5 };
         stats.Children.Add(StatBlock("Requests", statRequests));
@@ -130,6 +138,7 @@ internal sealed class MonitorWindow : Window
             Children =
             {
                 header, subheader, tiles,
+                new Grid { Margin = new Thickness(0, 2, 0, 0), Children = { engineCard } },
                 new Grid { Margin = new Thickness(0, 12, 0, 0), Children = { live } },
                 new Grid { Margin = new Thickness(0, 12, 0, 0), Children = { session } },
                 new TextBlock { Text = "Recent requests (newest first, last 50)", Foreground = Label, FontSize = 12, Margin = new Thickness(0, 14, 0, 6) },
@@ -138,7 +147,16 @@ internal sealed class MonitorWindow : Window
         DockPanel.SetDock(top, Dock.Top);
         layout.Children.Add(top);
         layout.Children.Add(history);
-        liveView = layout;
+        // The live view scrolls as a whole when the window is short; the wheel over the table scrolls the page.
+        var liveScroll = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = layout };
+        history.PreviewMouseWheel += (_, e) =>
+        {
+            if (e.Handled)
+                return;
+            e.Handled = true;
+            liveScroll.RaiseEvent(new System.Windows.Input.MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent });
+        };
+        liveView = liveScroll;
         layout.Margin = new Thickness(18, 10, 18, 18);
 
         Resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Parse(DarkStyles));
@@ -147,11 +165,15 @@ internal sealed class MonitorWindow : Window
         AutomationProperties.SetAutomationId(runsTab, "RunsTab");
         liveTab.Click += (_, _) => ShowView(runs: false);
         runsTab.Click += async (_, _) => { ShowView(runs: true); await runsView.ReloadAsync(); };
-        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(18, 12, 18, 0), Children = { liveTab, runsTab } };
+        var overlay = new Button { Content = "_Overlay", Margin = new Thickness(0), ToolTip = "Small always-on-top tok/s and VRAM readout" };
+        AutomationProperties.SetAutomationId(overlay, "OverlayButton");
+        overlay.Click += (_, _) => OverlayWindow.Toggle(source, openMonitor);
+        DockPanel.SetDock(overlay, Dock.Right);
+        var tabs = new DockPanel { Margin = new Thickness(18, 12, 18, 0), LastChildFill = false, Children = { overlay, liveTab, runsTab } };
         var root = new DockPanel();
         DockPanel.SetDock(tabs, Dock.Top);
         root.Children.Add(tabs);
-        root.Children.Add(new Grid { Children = { layout, runsView } });
+        root.Children.Add(new Grid { Children = { liveScroll, runsView } });
         Content = root;
         ShowView(runs: false);
 
@@ -269,6 +291,8 @@ internal sealed class MonitorWindow : Window
             samples.Select(s => s.EngineRamMib), 0);
         cpu.Show(latest?.EngineCpu is { } c ? $"{c:0}%" : "–", $"of {Environment.ProcessorCount} logical cores", samples.Select(s => s.EngineCpu), 100);
 
+        ShowEngine(context);
+
         if (context.Session.Requests is not { } requests)
         {
             phase.Text = "Request statistics are off";
@@ -297,6 +321,45 @@ internal sealed class MonitorWindow : Window
         {
             history.ItemsSource = snapshot.Recent;
             shownHistory = (snapshot.Recent.Count, snapshot.Recent.Count > 0 ? snapshot.Recent[0].Id : -1);
+        }
+    }
+
+    private void ShowEngine(MonitorContext context)
+    {
+        var details = context.Session.EngineStats?.Latest;
+        if (details == null || context.Stopped != null && details.Items.Count == 0)
+        {
+            engineCaption.Text = $"Engine · {context.Engine}";
+            engineEmpty.Text = context.Session.EngineStats == null ? "This engine reports no statistics of its own."
+                : context.Ready == null ? "Statistics appear once the engine is ready." : "Waiting for the engine's statistics…";
+            engineEmpty.Visibility = Visibility.Visible;
+            return;
+        }
+        engineEmpty.Visibility = Visibility.Collapsed;
+        var age = DateTime.Now - details.Time;
+        engineCaption.Text = $"Engine · {context.Engine} · from {details.Title}" +
+                             (context.Stopped != null ? " · last reading before unload" : age > TimeSpan.FromSeconds(6) ? $" · {age.TotalSeconds:0} s old" : "");
+        var labels = string.Join("|", details.Items.Select(i => i.Label));
+        if (labels != engineLabels)
+        {
+            engineItems.Children.Clear();
+            engineBlocks.Clear();
+            foreach (var item in details.Items)
+            {
+                var value = new TextBlock { FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 2, 0, 0) };
+                var note = new TextBlock { Foreground = Muted, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis };
+                var label = Caption(item.Label);
+                label.TextTrimming = TextTrimming.CharacterEllipsis;
+                engineItems.Children.Add(new StackPanel { Width = 155, Margin = new Thickness(0, 6, 12, 0), Children = { label, value, note } });
+                engineBlocks.Add((value, note));
+            }
+            engineLabels = labels;
+        }
+        for (var i = 0; i < details.Items.Count; i++)
+        {
+            engineBlocks[i].Value.Text = details.Items[i].Value;
+            engineBlocks[i].Note.Text = details.Items[i].Note;
+            engineBlocks[i].Note.ToolTip = details.Items[i].Note.Length > 0 ? details.Items[i].Note : null;
         }
     }
 

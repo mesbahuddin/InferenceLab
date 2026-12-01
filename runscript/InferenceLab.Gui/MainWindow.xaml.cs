@@ -35,7 +35,7 @@ public partial class MainWindow : Window
         // Detect after Loaded: the window is built before App.Run starts the dispatcher, so awaiting here
         // would resume off the UI thread and the selection update would fail silently.
         Loaded += async (_, _) => await DetectGpuAsync();
-        Closed += (_, _) => monitorWindow?.Close();
+        Closed += (_, _) => { OverlayWindow.CloseIfOpen(); monitorWindow?.Close(); };
     }
 
     private async Task DetectGpuAsync()
@@ -165,6 +165,8 @@ public partial class MainWindow : Window
         try
         {
             await active.StopAsync();
+            if (monitored?.Session == active)
+                monitored.Stopped = DateTime.Now; // Before the status changes, so the Monitor and overlay never lag it.
             SetState(State.Idle, "Model unloaded. Select a model to start again.");
         }
         catch (Exception error)
@@ -173,7 +175,7 @@ public partial class MainWindow : Window
         }
         finally
         {
-            if (monitored?.Session == active)
+            if (monitored?.Session == active && monitored.Stopped == null)
                 monitored.Stopped = DateTime.Now;
             active.Dispose();
             session = null;
@@ -196,11 +198,13 @@ public partial class MainWindow : Window
         Close();
     }
 
-    private void OnMonitor(object sender, RoutedEventArgs args)
+    private void OnMonitor(object sender, RoutedEventArgs args) => ShowMonitor();
+
+    private void ShowMonitor()
     {
         if (monitorWindow == null)
         {
-            monitorWindow = new MonitorWindow(() => monitored, systems) { Owner = null };
+            monitorWindow = new MonitorWindow(() => monitored, systems, ShowMonitor) { Owner = null };
             monitorWindow.Closed += (_, _) => monitorWindow = null;
             monitorWindow.Show();
         }
