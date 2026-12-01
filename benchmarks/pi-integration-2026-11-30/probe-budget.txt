@@ -1,0 +1,22 @@
+﻿== q4 (q4)
+  none                      63.2s completion=3797 reasoning_tokens=None reasoningChars=222 finish=stop
+  effort_high               62.4s completion=3797 reasoning_tokens=None reasoningChars=222 finish=stop
+  thinking_budget_tokens    77.4s completion=4704 reasoning_tokens=None reasoningChars=10555 finish=stop
+  reasoning_budget_tokens   77.5s completion=4704 reasoning_tokens=None reasoningChars=10555 finish=stop
+  thinking_budget           62.4s completion=3797 reasoning_tokens=None reasoningChars=222 finish=stop
+  reasoning_budget          62.6s completion=3797 reasoning_tokens=None reasoningChars=222 finish=stop
+  max_thinking_tokens       62.6s completion=3797 reasoning_tokens=None reasoningChars=222 finish=stop
+  thinking_obj              62.5s completion=3797 reasoning_tokens=None reasoningChars=222 finish=stop
+  reasoning_obj             62.4s completion=3797 reasoning_tokens=None reasoningChars=222 finish=stop
+  kwargs                    62.5s completion=3797 reasoning_tokens=None reasoningChars=222 finish=stop
+== q3 (Inkling-2-Mini-UD-Q3_K_XL)
+  none                      36.7s completion=4036 reasoning_tokens=91 reasoningChars=292 finish=stop
+  effort_high               40.0s completion=4036 reasoning_tokens=91 reasoningChars=292 finish=stop
+  thinking_budget_tokens    36.8s completion=4036 reasoning_tokens=91 reasoningChars=292 finish=stop
+  reasoning_budget_tokens   36.6s completion=4036 reasoning_tokens=91 reasoningChars=292 finish=stop
+  thinking_budget           40.7s completion=4212 reasoning_tokens=3719 reasoningChars=11321 finish=stop
+  reasoning_budget          38.6s completion=4036 reasoning_tokens=91 reasoningChars=292 finish=stop
+  max_thinking_tokens       37.8s completion=4036 reasoning_tokens=91 reasoningChars=292 finish=stop
+  thinking_obj              36.2s completion=4036 reasoning_tokens=91 reasoningChars=292 finish=stop
+  reasoning_obj             35.4s completion=4036 reasoning_tokens=91 reasoningChars=292 finish=stop
+  kwargs                    35.5s completion=4036 reasoning_tokens=91 reasoningChars=292 finish=stop

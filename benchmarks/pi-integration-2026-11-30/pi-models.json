@@ -7,10 +7,105 @@
       "api": "openai-completions",
       "apiKey": "inferencelab",
       "models": [
-        { "id": "Inkling-2-Mini-UD-Q4_K_XL", "name": "Inkling 2 Mini Q4 (Unsloth) 64K", "reasoning": true, "thinkingLevelMap": { "off": null, "minimal": null }, "contextWindow": 65536, "maxTokens": 32768 },
-        { "id": "Inkling-2-Mini-UD-Q3_K_XL", "name": "Inkling 2 Mini Q3 (NInfer) 64K", "reasoning": true, "thinkingLevelMap": { "off": null, "minimal": null }, "contextWindow": 65536, "maxTokens": 32768 },
-        { "id": "qwen3.8-flash-next-gyro-gyro-s", "name": "Qwen 3.8 Flash-Next Gyro-S (Strata) 64K", "reasoning": true, "thinkingLevelMap": { "minimal": null }, "contextWindow": 65536, "maxTokens": 16384 },
-        { "id": "bonsai-2.5-27b", "name": "Ternary Bonsai 2.5 27B (PrismML) 64K", "reasoning": true, "thinkingLevelMap": { "minimal": null, "low": "medium", "medium": "medium", "high": "xhigh" }, "input": ["text", "image"], "contextWindow": 65536, "maxTokens": 16384 }
+        {
+          "id": "Inkling-2-Mini-UD-Q4_K_XL",
+          "name": "Inkling 2 Mini Q4 (Unsloth) 64K",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": "low"
+          },
+          "contextWindow": 65536,
+          "maxTokens": 32768,
+          "samplingParamsByThinkingLevel": {
+            "minimal": {
+              "thinking_budget": 64,
+              "thinking_budget_tokens": 64
+            },
+            "low": {
+              "thinking_budget": 2048,
+              "thinking_budget_tokens": 2048
+            },
+            "medium": {
+              "thinking_budget": 8192,
+              "thinking_budget_tokens": 8192
+            },
+            "high": {
+              "thinking_budget": 24576,
+              "thinking_budget_tokens": 24576
+            }
+          }
+        },
+        {
+          "id": "Inkling-2-Mini-UD-Q3_K_XL",
+          "name": "Inkling 2 Mini Q3 (NInfer) 64K",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": "low"
+          },
+          "contextWindow": 65536,
+          "maxTokens": 32768,
+          "samplingParamsByThinkingLevel": {
+            "minimal": {
+              "thinking_budget": 64,
+              "thinking_budget_tokens": 64
+            },
+            "low": {
+              "thinking_budget": 2048,
+              "thinking_budget_tokens": 2048
+            },
+            "medium": {
+              "thinking_budget": 8192,
+              "thinking_budget_tokens": 8192
+            },
+            "high": {
+              "thinking_budget": 24576,
+              "thinking_budget_tokens": 24576
+            }
+          }
+        },
+        {
+          "id": "qwen3.8-flash-next-gyro-gyro-s",
+          "name": "Qwen 3.8 Flash-Next Gyro-S (Strata) 64K",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null
+          },
+          "contextWindow": 65536,
+          "maxTokens": 16384
+        },
+        {
+          "id": "bonsai-2.5-27b",
+          "name": "Ternary Bonsai 2.5 27B (PrismML) 64K",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": "medium",
+            "medium": "medium",
+            "high": "xhigh"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 65536,
+          "maxTokens": 32768,
+          "samplingParamsByThinkingLevel": {
+            "low": {
+              "thinking_budget": 2048,
+              "thinking_budget_tokens": 2048
+            },
+            "medium": {
+              "thinking_budget": 8192,
+              "thinking_budget_tokens": 8192
+            },
+            "high": {
+              "thinking_budget": 24576,
+              "thinking_budget_tokens": 24576
+            }
+          }
+        }
       ]
     },
     "inferencelab-128k": {
@@ -19,10 +114,105 @@
       "api": "openai-completions",
       "apiKey": "inferencelab",
       "models": [
-        { "id": "Inkling-2-Mini-UD-Q4_K_XL", "name": "Inkling 2 Mini Q4 (Unsloth) 128K", "reasoning": true, "thinkingLevelMap": { "off": null, "minimal": null }, "contextWindow": 131072, "maxTokens": 32768 },
-        { "id": "Inkling-2-Mini-UD-Q3_K_XL", "name": "Inkling 2 Mini Q3 (NInfer) 128K", "reasoning": true, "thinkingLevelMap": { "off": null, "minimal": null }, "contextWindow": 131072, "maxTokens": 32768 },
-        { "id": "qwen3.8-flash-next-gyro-gyro-s", "name": "Qwen 3.8 Flash-Next Gyro-S (Strata) 128K", "reasoning": true, "thinkingLevelMap": { "minimal": null }, "contextWindow": 131072, "maxTokens": 16384 },
-        { "id": "bonsai-2.5-27b", "name": "Ternary Bonsai 2.5 27B (PrismML) 128K", "reasoning": true, "thinkingLevelMap": { "minimal": null, "low": "medium", "medium": "medium", "high": "xhigh" }, "input": ["text", "image"], "contextWindow": 131072, "maxTokens": 16384 }
+        {
+          "id": "Inkling-2-Mini-UD-Q4_K_XL",
+          "name": "Inkling 2 Mini Q4 (Unsloth) 128K",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": "low"
+          },
+          "contextWindow": 131072,
+          "maxTokens": 32768,
+          "samplingParamsByThinkingLevel": {
+            "minimal": {
+              "thinking_budget": 64,
+              "thinking_budget_tokens": 64
+            },
+            "low": {
+              "thinking_budget": 2048,
+              "thinking_budget_tokens": 2048
+            },
+            "medium": {
+              "thinking_budget": 8192,
+              "thinking_budget_tokens": 8192
+            },
+            "high": {
+              "thinking_budget": 24576,
+              "thinking_budget_tokens": 24576
+            }
+          }
+        },
+        {
+          "id": "Inkling-2-Mini-UD-Q3_K_XL",
+          "name": "Inkling 2 Mini Q3 (NInfer) 128K",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "off": null,
+            "minimal": "low"
+          },
+          "contextWindow": 131072,
+          "maxTokens": 32768,
+          "samplingParamsByThinkingLevel": {
+            "minimal": {
+              "thinking_budget": 64,
+              "thinking_budget_tokens": 64
+            },
+            "low": {
+              "thinking_budget": 2048,
+              "thinking_budget_tokens": 2048
+            },
+            "medium": {
+              "thinking_budget": 8192,
+              "thinking_budget_tokens": 8192
+            },
+            "high": {
+              "thinking_budget": 24576,
+              "thinking_budget_tokens": 24576
+            }
+          }
+        },
+        {
+          "id": "qwen3.8-flash-next-gyro-gyro-s",
+          "name": "Qwen 3.8 Flash-Next Gyro-S (Strata) 128K",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null
+          },
+          "contextWindow": 131072,
+          "maxTokens": 16384
+        },
+        {
+          "id": "bonsai-2.5-27b",
+          "name": "Ternary Bonsai 2.5 27B (PrismML) 128K",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": null,
+            "low": "medium",
+            "medium": "medium",
+            "high": "xhigh"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 131072,
+          "maxTokens": 32768,
+          "samplingParamsByThinkingLevel": {
+            "low": {
+              "thinking_budget": 2048,
+              "thinking_budget_tokens": 2048
+            },
+            "medium": {
+              "thinking_budget": 8192,
+              "thinking_budget_tokens": 8192
+            },
+            "high": {
+              "thinking_budget": 24576,
+              "thinking_budget_tokens": 24576
+            }
+          }
+        }
       ]
     }
   }

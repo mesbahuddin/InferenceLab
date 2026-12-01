@@ -1,0 +1,11 @@
+﻿=== Inkling-2-Mini-UD-Q3_K_XL : Running | Inkling 2 Mini · Q3 is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default. Connect your client to the API endpoint below.
+pi --thinking minimal: 10s | thinkingChars=329 | says 432: True | error: False
+pi --thinking low: 7s | thinkingChars=2017 | says 432: True | error: False
+pi --thinking high: 52s | thinkingChars=15150 | says 432: True | error: False
+=== Inkling-2-Mini-UD-Q4_K_XL : Running | Inkling 2 Mini · Q4 is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default.
+pi --thinking minimal: 12s | thinkingChars=1771 | says 432: False | error: False
+pi --thinking low: 26s | thinkingChars=4447 | says 432: False | error: False
+pi --thinking high: 79s | thinkingChars=14564 | says 432: True | error: False
+=== bonsai-2.5-27b : Running | Ternary Bonsai 2.5 · 27B is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default.
+pi --thinking low: 10s | thinkingChars=2044 | says 432: False | error: False
+pi --thinking high: 54s | thinkingChars=15429 | says 432: True | error: False
