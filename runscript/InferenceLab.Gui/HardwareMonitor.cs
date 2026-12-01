@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 
 namespace InferenceLab;
 
@@ -10,7 +11,7 @@ internal sealed record HardwareSnapshot(HardwareSample? Latest, IReadOnlyList<Ha
     double? PeakRamMib);
 
 // Samples the GPU (one long-running nvidia-smi) and the engine's job (CPU time and RAM of every process in it)
-// once a second, keeping two minutes of history.
+// once a second, keeping two minutes of history. Every reading is also appended to hardware.csv in the run folder.
 internal sealed class HardwareMonitor : IDisposable
 {
     internal const int HistorySeconds = 120;
@@ -24,10 +25,28 @@ internal sealed class HardwareMonitor : IDisposable
     private long lastCpuStamp;
     private double? peakVram, peakRam;
     private int sampling;
+    private StreamWriter? csv;
 
-    internal HardwareMonitor(EngineProcess engine)
+    internal const string CsvHeader = "time,vram_used_mib,vram_total_mib,gpu_load_pct,power_w,gpu_temp_c,sm_clock_mhz,engine_ram_mib,engine_cpu_pct";
+
+    internal HardwareMonitor(EngineProcess engine, string? csvPath = null)
     {
         this.engine = engine;
+        if (csvPath != null)
+        {
+            try
+            {
+                var isNew = !File.Exists(csvPath);
+                csv = new StreamWriter(new FileStream(csvPath, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete));
+                if (isNew)
+                    csv.WriteLine(CsvHeader);
+                csv.Flush();
+            }
+            catch (IOException)
+            {
+                csv = null; // History is a convenience: never block a run over it.
+            }
+        }
         try
         {
             smi = Process.Start(new ProcessStartInfo("nvidia-smi",
@@ -116,12 +135,33 @@ internal sealed class HardwareMonitor : IDisposable
                 peakVram = Math.Max(peakVram ?? 0, vram);
             if (ram is { } r)
                 peakRam = Math.Max(peakRam ?? 0, r);
+            WriteCsv(sample);
         }
+    }
+
+    private void WriteCsv(HardwareSample s)
+    {
+        if (csv == null)
+            return;
+        static string F(double? v, string format) => v is { } x ? x.ToString(format, CultureInfo.InvariantCulture) : "";
+        try
+        {
+            csv.WriteLine(string.Join(',', s.Time.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture), F(s.VramUsedMib, "0"),
+                F(s.VramTotalMib, "0"), F(s.GpuLoad, "0"), F(s.PowerWatts, "0.0"), F(s.TemperatureC, "0"), F(s.ClockMhz, "0"),
+                F(s.EngineRamMib, "0"), F(s.EngineCpu, "0.0")));
+            csv.Flush();
+        }
+        catch (IOException) { }
     }
 
     public void Dispose()
     {
         timer.Dispose();
+        lock (gate)
+        {
+            csv?.Dispose();
+            csv = null;
+        }
         if (smi != null)
         {
             try

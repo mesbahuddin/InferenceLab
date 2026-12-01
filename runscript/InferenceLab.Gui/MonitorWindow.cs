@@ -3,37 +3,60 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Data;
+using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 
 namespace InferenceLab;
 
-// What the Monitor window shows: the running (or last) engine session and how it was started.
-internal sealed class MonitorContext(EngineSession session, string model, string engine, string system, int context, string thinking)
+// What the Monitor window shows: the running (or last) engine session and how it was started. The same facts are
+// saved as run.json in the run folder (at start, when ready and when stopped) for the Runs view.
+internal sealed class MonitorContext
 {
-    internal EngineSession Session { get; } = session;
-    internal string Model { get; } = model;
-    internal string Engine { get; } = engine;
-    internal string SystemName { get; } = system;
-    internal int Context { get; } = context;
-    internal string Thinking { get; } = thinking;
+    private readonly string runDirectory;
+    private readonly string profileId, systemId;
+    private DateTime? ready, stopped;
+
+    internal MonitorContext(EngineSession session, string runDirectory, Profile profile, SystemProfile system, int context, string thinking)
+    {
+        Session = session;
+        this.runDirectory = runDirectory;
+        Model = profile.Title;
+        Engine = profile.Engine;
+        profileId = profile.Id;
+        SystemName = system.Name;
+        systemId = system.Id;
+        Context = context;
+        Thinking = thinking;
+        Save();
+    }
+
+    internal EngineSession Session { get; }
+    internal string Model { get; }
+    internal string Engine { get; }
+    internal string SystemName { get; }
+    internal int Context { get; }
+    internal string Thinking { get; }
     internal DateTime Started { get; } = DateTime.Now;
-    internal DateTime? Ready { get; set; }
-    internal DateTime? Stopped { get; set; }
+    internal DateTime? Ready { get => ready; set { ready = value; Save(); } }
+    internal DateTime? Stopped { get => stopped; set { stopped = value; Save(); } }
+
+    private void Save() => new RunInfo(Model, profileId, Engine, SystemName, systemId, Context, Thinking, Session.Requests != null,
+        Started, ready, stopped).Save(runDirectory);
 }
 
 internal sealed class MonitorWindow : Window
 {
-    private static readonly Brush Page = Frozen(0x10, 0x15, 0x1E);
-    private static readonly Brush Card = Frozen(0x19, 0x22, 0x31);
-    private static readonly Brush Edge = Frozen(0x2B, 0x3A, 0x4C);
-    private static readonly Brush Text = Frozen(0xEC, 0xF2, 0xFA);
-    private static readonly Brush Muted = Frozen(0xB8, 0xC6, 0xD6);
-    private static readonly Brush Label = Frozen(0x9E, 0xB9, 0xD4);
-    private static readonly Brush Accent = Frozen(0x80, 0xB8, 0xF0);
-    private static readonly Brush Thinking = Frozen(0xF1, 0xB7, 0x6D);
-    private static readonly Brush Good = Frozen(0x71, 0xD6, 0xA7);
+    internal static readonly Brush Page = Frozen(0x10, 0x15, 0x1E);
+    internal static readonly Brush Card = Frozen(0x19, 0x22, 0x31);
+    internal static readonly Brush Edge = Frozen(0x2B, 0x3A, 0x4C);
+    internal static readonly Brush Text = Frozen(0xEC, 0xF2, 0xFA);
+    internal static readonly Brush Muted = Frozen(0xB8, 0xC6, 0xD6);
+    internal static readonly Brush Label = Frozen(0x9E, 0xB9, 0xD4);
+    internal static readonly Brush Accent = Frozen(0x80, 0xB8, 0xF0);
+    internal static readonly Brush Thinking = Frozen(0xF1, 0xB7, 0x6D);
+    internal static readonly Brush Good = Frozen(0x71, 0xD6, 0xA7);
 
     private readonly Func<MonitorContext?> source;
     private readonly DispatcherTimer timer;
@@ -50,8 +73,11 @@ internal sealed class MonitorWindow : Window
     private readonly TextBlock contextText = new() { Foreground = Muted, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) };
     private readonly ListView history = new() { Background = Card, Foreground = Text, BorderBrush = Edge, FontSize = 12, MinHeight = 150 };
     private (int Count, int FirstId) shownHistory = (-1, -1);
+    private readonly RunsView runsView;
+    private readonly Button liveTab = new() { Content = "_Live" }, runsTab = new() { Content = "_Runs" };
+    private UIElement liveView = null!;
 
-    internal MonitorWindow(Func<MonitorContext?> source)
+    internal MonitorWindow(Func<MonitorContext?> source, IReadOnlyList<SystemProfile> systems)
     {
         this.source = source;
         Title = "InferenceLab Monitor";
@@ -98,7 +124,7 @@ internal sealed class MonitorWindow : Window
         history.View = grid;
         AutomationProperties.SetName(history, "Recent requests");
 
-        var layout = new DockPanel { Margin = new Thickness(18) };
+        var layout = new DockPanel();
         var top = new StackPanel
         {
             Children =
@@ -112,12 +138,105 @@ internal sealed class MonitorWindow : Window
         DockPanel.SetDock(top, Dock.Top);
         layout.Children.Add(top);
         layout.Children.Add(history);
-        Content = layout;
+        liveView = layout;
+        layout.Margin = new Thickness(18, 10, 18, 18);
+
+        Resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Parse(DarkStyles));
+        runsView = new RunsView(systems) { Visibility = Visibility.Collapsed };
+        AutomationProperties.SetAutomationId(liveTab, "LiveTab");
+        AutomationProperties.SetAutomationId(runsTab, "RunsTab");
+        liveTab.Click += (_, _) => ShowView(runs: false);
+        runsTab.Click += async (_, _) => { ShowView(runs: true); await runsView.ReloadAsync(); };
+        var tabs = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(18, 12, 18, 0), Children = { liveTab, runsTab } };
+        var root = new DockPanel();
+        DockPanel.SetDock(tabs, Dock.Top);
+        root.Children.Add(tabs);
+        root.Children.Add(new Grid { Children = { layout, runsView } });
+        Content = root;
+        ShowView(runs: false);
 
         timer = new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Background, (_, _) => Refresh(), Dispatcher);
         Loaded += (_, _) => { Refresh(); timer.Start(); };
         Closed += (_, _) => timer.Stop();
     }
+
+    private void ShowView(bool runs)
+    {
+        liveView.Visibility = runs ? Visibility.Collapsed : Visibility.Visible;
+        runsView.Visibility = runs ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var (tab, selected) in new[] { (liveTab, !runs), (runsTab, runs) })
+        {
+            tab.Background = selected ? SelectedTab : Card;
+            tab.Foreground = selected ? Page : Text;
+            tab.FontWeight = selected ? FontWeights.SemiBold : FontWeights.Normal;
+        }
+    }
+
+    private static readonly Brush SelectedTab = Frozen(0xA7, 0xD6, 0xFF);
+
+    // Dark look for buttons, table headers and rows (WPF's defaults are light).
+    private const string DarkStyles = """
+        <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+          <Style TargetType="Button">
+            <Setter Property="Foreground" Value="#ECF2FA"/>
+            <Setter Property="Background" Value="#253244"/>
+            <Setter Property="BorderBrush" Value="#3A4D63"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                  <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="1" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#80B8F0"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#80B8F0"/></Trigger>
+                    <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+          <Style TargetType="GridViewColumnHeader">
+            <Setter Property="Foreground" Value="#9EB9D4"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="GridViewColumnHeader">
+                  <Grid>
+                    <Border Background="#141C28" BorderBrush="#2B3A4C" BorderThickness="0,0,1,1" Padding="6,4">
+                      <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                    </Border>
+                    <Thumb x:Name="PART_HeaderGripper" HorizontalAlignment="Right" Width="8" Margin="0,0,-4,0" Cursor="SizeWE">
+                      <Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"/></ControlTemplate></Thumb.Template>
+                    </Thumb>
+                  </Grid>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+          <Style TargetType="ListViewItem">
+            <Setter Property="Foreground" Value="#ECF2FA"/>
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ListViewItem">
+                  <Border x:Name="Row" Background="Transparent" Padding="0,3">
+                    <GridViewRowPresenter Columns="{TemplateBinding GridView.ColumnCollection}" Content="{TemplateBinding Content}"/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="#1F2C3D"/></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="#2A4A6B"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </ResourceDictionary>
+        """;
 
     private void Refresh()
     {
@@ -234,14 +353,14 @@ internal sealed class MonitorWindow : Window
 
     private static TextBlock Stat() => new() { FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 2, 0, 0) };
 
-    private static TextBlock Caption(string text) => new() { Text = text, Foreground = Label, FontSize = 12 };
+    internal static TextBlock Caption(string text) => new() { Text = text, Foreground = Label, FontSize = 12 };
 
     private static StackPanel StatBlock(string caption, TextBlock value)
     {
         return new StackPanel { Margin = new Thickness(0, 6, 10, 0), Children = { Caption(caption), value } };
     }
 
-    private static Border CardOf(UIElement child) => new()
+    internal static Border CardOf(UIElement child) => new()
     {
         Background = Card, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7),
         Padding = new Thickness(14, 11, 14, 12), Child = child,

@@ -22,13 +22,13 @@ internal sealed class EngineSession : IDisposable
     internal RequestMonitor? Requests { get; }
     internal HardwareMonitor Hardware { get; }
 
-    private EngineSession(EngineProcess engine, Profile profile, int enginePort, RequestMonitor? requests)
+    private EngineSession(EngineProcess engine, Profile profile, int enginePort, RequestMonitor? requests, string runDirectory)
     {
         this.engine = engine;
         this.profile = profile;
         this.enginePort = enginePort;
         Requests = requests;
-        Hardware = new HardwareMonitor(engine);
+        Hardware = new HardwareMonitor(engine, Path.Combine(runDirectory, "hardware.csv"));
     }
 
     internal static string CreateRunDirectory(Profile profile, SystemProfile system)
@@ -53,7 +53,7 @@ internal sealed class EngineSession : IDisposable
         var requests = monitored ? RequestMonitor.Start(runDirectory) : null;
         try
         {
-            return new(EngineProcess.Start(launch, Path.Combine(runDirectory, "server.log")), profile, enginePort, requests);
+            return new(EngineProcess.Start(launch, Path.Combine(runDirectory, "server.log")), profile, enginePort, requests, runDirectory);
         }
         catch
         {

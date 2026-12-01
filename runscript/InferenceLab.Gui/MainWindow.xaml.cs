@@ -103,7 +103,7 @@ public partial class MainWindow : Window
             LogButton.IsEnabled = true;
             started = EngineSession.Start(AppContext.BaseDirectory, system, profile, context, thinking, lastRunDirectory);
             session = started;
-            monitored = new MonitorContext(started, profile.Title, profile.Engine, system.Name, context, $"{level.Content}");
+            monitored = new MonitorContext(started, lastRunDirectory, profile, system, context, $"{level.Content}");
             await started.WaitForReadyAsync(cancellation.Token);
             if (cancellation.IsCancellationRequested || session != started)
                 return;
@@ -200,7 +200,7 @@ public partial class MainWindow : Window
     {
         if (monitorWindow == null)
         {
-            monitorWindow = new MonitorWindow(() => monitored) { Owner = null };
+            monitorWindow = new MonitorWindow(() => monitored, systems) { Owner = null };
             monitorWindow.Closed += (_, _) => monitorWindow = null;
             monitorWindow.Show();
         }
