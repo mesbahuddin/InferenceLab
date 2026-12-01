@@ -122,6 +122,40 @@ internal sealed class EngineProcess(Process process, SafeFileHandle job) : IDisp
         QueryInformationJobObject(job, 1, out var stats, (uint)Marshal.SizeOf<JobAccounting>(), 0)
         && stats.ActiveProcesses == 0;
 
+    // CPU time used so far by every process in the job (100 ns units), and the RAM those processes hold now.
+    internal (long CpuTime, long WorkingSet)? TryGetUsage()
+    {
+        if (job.IsClosed || !QueryInformationJobObject(job, 1, out var stats, (uint)Marshal.SizeOf<JobAccounting>(), 0))
+            return null;
+        const int MaxIds = 256;
+        var size = 8 + MaxIds * IntPtr.Size;
+        var buffer = Marshal.AllocHGlobal(size);
+        try
+        {
+            long workingSet = 0;
+            if (QueryInformationJobObject(job, 3, buffer, (uint)size, 0))
+            {
+                var count = Marshal.ReadInt32(buffer, 4);
+                for (var i = 0; i < count; i++)
+                {
+                    var id = (int)Marshal.ReadIntPtr(buffer, 8 + i * IntPtr.Size);
+                    try
+                    {
+                        using var child = Process.GetProcessById(id);
+                        workingSet += child.WorkingSet64;
+                    }
+                    catch (ArgumentException) { } // Exited since the list was taken.
+                    catch (InvalidOperationException) { }
+                }
+            }
+            return (stats.TotalUserTime + stats.TotalKernelTime, workingSet);
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(buffer);
+        }
+    }
+
     private async Task<bool> WaitForEmptyJobAsync(TimeSpan timeout)
     {
         var elapsed = Stopwatch.StartNew();
@@ -227,6 +261,9 @@ internal sealed class EngineProcess(Process process, SafeFileHandle job) : IDisp
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool QueryInformationJobObject(SafeFileHandle job, int level, out JobAccounting info, uint length, nint returnedLength);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool QueryInformationJobObject(SafeFileHandle job, int level, nint info, uint length, nint returnedLength);
 
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool AssignProcessToJobObject(SafeFileHandle job, nint process);

@@ -16,6 +16,8 @@ public partial class MainWindow : Window
     private CancellationTokenSource? lifetime;
     private Task? stopTask;
     private string? lastRunDirectory;
+    private MonitorContext? monitored;
+    private MonitorWindow? monitorWindow;
     private bool allowClosing;
     private bool closePending;
 
@@ -33,6 +35,7 @@ public partial class MainWindow : Window
         // Detect after Loaded: the window is built before App.Run starts the dispatcher, so awaiting here
         // would resume off the UI thread and the selection update would fail silently.
         Loaded += async (_, _) => await DetectGpuAsync();
+        Closed += (_, _) => monitorWindow?.Close();
     }
 
     private async Task DetectGpuAsync()
@@ -100,9 +103,11 @@ public partial class MainWindow : Window
             LogButton.IsEnabled = true;
             started = EngineSession.Start(AppContext.BaseDirectory, system, profile, context, thinking, lastRunDirectory);
             session = started;
+            monitored = new MonitorContext(started, profile.Title, profile.Engine, system.Name, context, $"{level.Content}");
             await started.WaitForReadyAsync(cancellation.Token);
             if (cancellation.IsCancellationRequested || session != started)
                 return;
+            monitored.Ready = DateTime.Now;
             var detail = $"{profile.Title} is ready on {system.Name} at {context / 1024}K. Thinking default is {level.Content}.";
             if (!profile.HasBrowserChat)
                 detail += " Connect your client to the API endpoint below.";
@@ -168,6 +173,8 @@ public partial class MainWindow : Window
         }
         finally
         {
+            if (monitored?.Session == active)
+                monitored.Stopped = DateTime.Now;
             active.Dispose();
             session = null;
             lifetime?.Dispose();
@@ -187,6 +194,22 @@ public partial class MainWindow : Window
         await StopAsync();
         allowClosing = true;
         Close();
+    }
+
+    private void OnMonitor(object sender, RoutedEventArgs args)
+    {
+        if (monitorWindow == null)
+        {
+            monitorWindow = new MonitorWindow(() => monitored) { Owner = null };
+            monitorWindow.Closed += (_, _) => monitorWindow = null;
+            monitorWindow.Show();
+        }
+        else
+        {
+            if (monitorWindow.WindowState == WindowState.Minimized)
+                monitorWindow.WindowState = WindowState.Normal;
+            monitorWindow.Activate();
+        }
     }
 
     private void OnChat(object sender, RoutedEventArgs args) => Open("http://127.0.0.1:8080");

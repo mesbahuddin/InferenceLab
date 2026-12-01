@@ -116,7 +116,10 @@
                 <Button x:Name="ChatButton" Content="Open _chat" Style="{StaticResource Action}" IsEnabled="False"
                         Margin="0,0,8,7" Click="OnChat"/>
                 <Button x:Name="LogButton" Content="View _logs" Style="{StaticResource Action}" IsEnabled="False"
-                        Margin="0,0,0,7" Click="OnLogs"/>
+                        Margin="0,0,8,7" Click="OnLogs"/>
+                <Button x:Name="MonitorButton" Content="_Monitor" Style="{StaticResource Action}"
+                        ToolTip="Live VRAM, GPU, RAM and CPU readings, plus speed and token counts for every request"
+                        Margin="0,0,0,7" Click="OnMonitor"/>
             </WrapPanel>
             <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
                 <TextBlock Text="API endpoint" Foreground="#B8C6D6" VerticalAlignment="Center" Margin="0,0,10,0" FontSize="12"/>

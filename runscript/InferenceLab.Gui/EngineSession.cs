@@ -11,17 +11,24 @@ internal sealed class EngineSession : IDisposable
 {
     private static readonly HttpClient Http = new(new SocketsHttpHandler { UseProxy = false })
     {
-        BaseAddress = new Uri("http://127.0.0.1:8080"),
         Timeout = TimeSpan.FromSeconds(3),
     };
 
     private readonly EngineProcess engine;
     private readonly Profile profile;
+    private readonly int enginePort;
 
-    private EngineSession(EngineProcess engine, Profile profile)
+    // Per-request statistics (null when "requestMonitor" is off) and hardware sampling for the Monitor window.
+    internal RequestMonitor? Requests { get; }
+    internal HardwareMonitor Hardware { get; }
+
+    private EngineSession(EngineProcess engine, Profile profile, int enginePort, RequestMonitor? requests)
     {
         this.engine = engine;
         this.profile = profile;
+        this.enginePort = enginePort;
+        Requests = requests;
+        Hardware = new HardwareMonitor(engine);
     }
 
     internal static string CreateRunDirectory(Profile profile, SystemProfile system)
@@ -35,11 +42,24 @@ internal sealed class EngineSession : IDisposable
     internal static EngineSession Start(string labDirectory, SystemProfile system, Profile profile, int context,
         ThinkingLevel thinking, string runDirectory)
     {
-        if (IsPortListening())
-            throw new InvalidOperationException("Port 8080 is already in use. Close the server using it before starting a model.");
+        var monitored = SystemProfile.RequestMonitorEnabled;
+        var enginePort = monitored ? RequestMonitor.EnginePort : RequestMonitor.PublicPort;
+        foreach (var port in monitored ? new[] { RequestMonitor.PublicPort, enginePort } : new[] { enginePort })
+            if (IsPortListening(port))
+                throw new InvalidOperationException($"Port {port} is already in use. Close the server using it before starting a model.");
 
-        var launch = profile.Prepare(labDirectory, system, context, thinking, runDirectory);
-        return new(EngineProcess.Start(launch, Path.Combine(runDirectory, "server.log")), profile);
+        var launch = profile.Prepare(labDirectory, system, context, thinking, runDirectory, enginePort);
+        // Clients reach 8080 at once; until the engine listens they get a clear 503 instead of a refused connection.
+        var requests = monitored ? RequestMonitor.Start(runDirectory) : null;
+        try
+        {
+            return new(EngineProcess.Start(launch, Path.Combine(runDirectory, "server.log")), profile, enginePort, requests);
+        }
+        catch
+        {
+            requests?.Dispose();
+            throw;
+        }
     }
 
     internal async Task WaitForReadyAsync(CancellationToken cancellation)
@@ -53,7 +73,7 @@ internal sealed class EngineSession : IDisposable
 
             try
             {
-                using var response = await Http.GetAsync("/v1/models", cancellation).ConfigureAwait(false);
+                using var response = await Http.GetAsync($"http://127.0.0.1:{enginePort}/v1/models", cancellation).ConfigureAwait(false);
                 if (response.IsSuccessStatusCode)
                 {
                     using var stream = await response.Content.ReadAsStreamAsync(cancellation).ConfigureAwait(false);
@@ -80,20 +100,28 @@ internal sealed class EngineSession : IDisposable
 
     internal async Task StopAsync()
     {
+        Hardware.Dispose();
+        Requests?.Dispose();
         await Task.Run(() => engine.StopAsync(profile.Id == "inkling-q3")).ConfigureAwait(false);
         var elapsed = Stopwatch.StartNew();
-        while (IsPortListening())
-        {
-            if (elapsed.Elapsed >= TimeSpan.FromSeconds(3))
-                throw new InvalidOperationException("The engine exited, but port 8080 is still in use.");
-            await Task.Delay(100).ConfigureAwait(false);
-        }
+        foreach (var port in new[] { RequestMonitor.PublicPort, enginePort }.Distinct())
+            while (IsPortListening(port))
+            {
+                if (elapsed.Elapsed >= TimeSpan.FromSeconds(3))
+                    throw new InvalidOperationException($"The engine exited, but port {port} is still in use.");
+                await Task.Delay(100).ConfigureAwait(false);
+            }
     }
 
     // A connection in TIME_WAIT does not occupy the listener. Only inspect live listeners.
-    private static bool IsPortListening() => IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(endpoint =>
-        endpoint.Port == 8080 && (endpoint.Address.Equals(IPAddress.Loopback) || endpoint.Address.Equals(IPAddress.Any) ||
+    private static bool IsPortListening(int port) => IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(endpoint =>
+        endpoint.Port == port && (endpoint.Address.Equals(IPAddress.Loopback) || endpoint.Address.Equals(IPAddress.Any) ||
                                   endpoint.Address.Equals(IPAddress.IPv6Any)));
 
-    public void Dispose() => engine.Dispose();
+    public void Dispose()
+    {
+        Hardware.Dispose();
+        Requests?.Dispose();
+        engine.Dispose();
+    }
 }

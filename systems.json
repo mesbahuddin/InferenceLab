@@ -1,4 +1,6 @@
 {
+  // false: engines listen on 8080 themselves and the Monitor window shows hardware only, no per-request statistics.
+  "requestMonitor": true,
   "systems": [
     {
       "id": "home-rtx3060",

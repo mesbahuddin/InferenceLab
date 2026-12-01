@@ -25,7 +25,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         new("bonsai-2.5", "Ternary Bonsai 2.5 · 27B", "PrismML CUDA + MTP", "Agents, tool calling and image input", "bonsai-2.5-27b"),
     ];
 
-    internal EngineLaunch Prepare(string lab, SystemProfile system, int context, ThinkingLevel thinking, string runDirectory)
+    internal EngineLaunch Prepare(string lab, SystemProfile system, int context, ThinkingLevel thinking, string runDirectory, int port)
     {
         if (context is not (65536 or 131072))
             throw new ArgumentOutOfRangeException(nameof(context));
@@ -38,7 +38,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         var models = Path.Combine(lab, "models");
         var engines = Path.Combine(lab, "engines");
         var size = context.ToString(invariant);
-        var address = new[] { "--host", "127.0.0.1", "--port", "8080" };
+        var address = new[] { "--host", "127.0.0.1", "--port", port.ToString() };
         var effort = thinking switch
         {
             ThinkingLevel.Default => null,
@@ -149,7 +149,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         {
             exe = strata, args = baseline, args_written = baseline, args_derived = baseline, cwd = installed,
             tokenizer, model_name = ModelId, lib_dirs = Array.Empty<string>(), gpu = 0, gpus_asked = true,
-            parallel = 1, port = 8080, host = "127.0.0.1", drafting = "dflash2", open_browser = false,
+            parallel = 1, port, host = "127.0.0.1", drafting = "dflash2", open_browser = false,
             reasoning_effort = effort,
             log = Path.Combine(runDirectory, "engine.log"),
             user_args = new[] { "--spec", g.Spec.ToString(invariant), "--draft-conf", g.DraftConf, "--kv-resident", g.KvResident.ToString(invariant) },

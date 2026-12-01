@@ -2,7 +2,7 @@
 
 Updated 2026-11-30 for the engine update (Unsloth `b12827`, NInfer `2026-11-30.1`, Strata 0.1.70) and the new Ternary Bonsai 2.5 27B profile (PrismML llama.cpp `prism-b12232`). Merged the same day with the RTX 3060 PC's version from `github.com/mesbahuddin/InferenceLab` (target-system picker, per-GPU tuning, measured 3060 results). Use this guide to install and verify InferenceLab on the second PC. Updated 2026-12-01 with the Pi coding agent setup, the Inkling **Max** thinking level (24K budget), and the DSpark drafter for Inkling Q4 on the Office preset.
 
-**Getting the files.** `main` on `github.com/mesbahuddin/InferenceLab` is current as of 2026-12-01 and holds this guide, `systems.json`, the launcher source, the Pi config, and the benchmark notes. On the 3060 PC, `git pull` is enough. `InferenceLab-Handoff.zip` carries the same guide, `systems.json`, launcher source, Pi config, and Pi setup scripts (`set_budgets.py`, `setup-pi-desktop.ps1`) for a PC without the repo. Neither includes engines or models; get those from steps 2 and 3.
+**Getting the files.** `main` on `github.com/mesbahuddin/InferenceLab` is current as of 2026-12-01 and holds this guide, `systems.json`, the launcher source, the Pi config, and the benchmark notes. On the 3060 PC, `git pull` is enough. `InferenceLab-Handoff.zip` carries the same guide, `systems.json`, launcher source, Pi config, Pi setup scripts (`set_budgets.py`, `setup-pi-desktop.ps1`), and the Monitor test (`benchmarks\monitor-2026-12-01\`) for a PC without the repo. Neither includes engines or models; get those from steps 2 and 3.
 
 > **Status of the RTX 3060 PC.** It was set up from the 2026-11-25 handoff and fully measured (`benchmarks\RTX3060-RESULTS.md`, logs in `benchmarks\rtx3060-runs\`). It still runs the older engines: Unsloth `b12675`, NInfer `2026-11-25.3`, Strata 0.1.67. To bring it up to date, download the new engines from step 2, keep its existing models and packs, rebuild the launcher from this source, and re-run the validation. The merged launcher still finds the older engines and Strata 0.1.67 if the new ones are missing, so it can be rebuilt first.
 
@@ -31,7 +31,30 @@ Open `InferenceLab.exe` directly from the lab root. The launcher resolves the `m
 
 Pi works on the files in the folder it starts in, so start it from the project you're coding in (right-click menu or address bar) rather than from the desktop shortcut. Set up and confirmed on the office PC on 2026-12-01; Windows Terminal is required.
 
-Use **Stop & unload** to cancel a start or unload a running engine. Closing the launcher also stops its engine and child processes. The launcher checks port 8080 before starting and waits for the expected model ID on `/v1/models`. Keep all services bound to loopback. Check who owns a busy port before stopping any other process.
+Use **Stop & unload** to cancel a start or unload a running engine. Closing the launcher also stops its engine and child processes. The launcher checks ports 8080 and 18181 before starting and waits for the expected model ID on `/v1/models`. Keep all services bound to loopback. Check who owns a busy port before stopping any other process.
+
+**Monitor.** The **Monitor** button opens a separate window. It can stay open across model starts and keeps the last session's figures after unloading.
+
+- **Hardware**, sampled every second with a 2-minute sparkline:
+  - VRAM used/total and peak; GPU load and core clock; power; GPU temperature. These come from one long-running `nvidia-smi -lms 1000` on GPU 0.
+  - Engine RAM: the working set of every process in the engine's job, summed (Strata's Python server and its workers included), with the peak.
+  - Engine CPU %: from the job's CPU time, as a share of all logical cores.
+- **Requests**:
+  - The current request: its phase (reading prompt, thinking, answering) and live tok/s over the last 3 s.
+  - The last request: decode and prompt-reading tok/s, time to first token, DSpark/MTP/DFlash draft acceptance, and the finish reason. `length` (stopped at the output limit) and `aborted` are shown in amber.
+  - Session totals: requests, average and best decode, tokens generated, prompt tokens read, and the largest prompt+output against the context size.
+  - A table of the last 50 requests.
+  - Every request is also appended to `requests.jsonl` in the run folder (**View logs**).
+
+To time requests, the launcher now listens on 8080 itself and copies every byte, unchanged, to the engine, which runs on the internal port **18181**. Clients still use `http://127.0.0.1:8080/v1`.
+
+- While the engine loads, 8080 answers `503` with a short message.
+- Numbers come from the engine where it reports them: llama-server `timings` and OpenAI `usage`. Otherwise they come from the arrival times of streamed chunks.
+- For non-streamed responses, the split between thinking and answer is estimated from text length.
+- The request types read are OpenAI chat/completions/responses, llama.cpp `/completion`, and Anthropic `/v1/messages`. Other traffic (the web UIs, `/v1/models`) passes through unobserved.
+- If anything about a connection is unexpected, that connection is simply no longer observed; the copy carries on.
+
+Set `"requestMonitor": false` at the top of `systems.json` to go back to engines owning 8080 directly. The Monitor then shows hardware only. The pass-through was checked on 2026-12-01 with all four engines: plain, streamed and Pi tool-calling requests, the llama-server web chat, and both ports free after unloading (`benchmarks\monitor-2026-12-01\NOTES.md`, rerun with `test-monitor.ps1`). The first request after a load is always slow (warm-up), so judge speed from later ones.
 
 **Thinking** sets the launch default. The selector offers Default, Off, Low, Medium, High, and Max. Off is available for Qwen and Bonsai only. Max is available for Inkling only. For Inkling the launcher passes a 64-token budget for Default and Low, 512 for Medium, 2,048 for High, and 24,576 with effort `high` for **Max**, always with the budget message "I have finished planning. Now I will write the complete response and tool calls." so a capped turn still ends in an answer. Use Max for hard coding and long reasoning. A public 12 GB RTX 3060 study (YouTube, "Best Inkling 2 Mini GGUF Quant for 12GB RTX 3060", 2026-11-30) solved 38/55 hard Python tasks at a 16K cap, 46 at 25K, and 49 at 48K, so ~25K is the sweet spot. The client's output limit must also allow it: the Pi config gives Inkling 32,768 output tokens. Keep temperature at the model card's 1.0; greedy (temperature 0) is what caused the long repetition loops in that author's earlier tests. NInfer/Unsloth also receive explicit effort for non-default selections. Strata receives `none`, `low`, `medium`, or `high`, with its own handling of the effort. Bonsai's mapping is in the profile table below.
 
@@ -56,7 +79,7 @@ Supported chat or API fields can override the launch default. Benchmark each com
 | **Qwen 3.8 Flash-Next · Gyro-S** | `Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf` with Strata CUDA engine and Python control **`0.1.70`** (release v0.2.23; benchmarks below used 0.1.67) | `--pack` points to the prepared Gyro pack. `--native` and `--ple-gguf` point to the same GGUF. `--expert-cache auto --prefill auto --kv k8v4 --resident-experts --prompt-cache-spread`, plus `--pool-workers` per system (see the table above), one slot. DFlash2 with `--spec 6 --draft-conf 0.70 --kv-resident 32768`. The launcher uses control and engine 0.1.70 and falls back to 0.1.67 if that's all that is installed. |
 | **Ternary Bonsai 2.5 · 27B** | A Ternary Bonsai 2.5 27B MTP GGUF plus a vision projector from `models\bonsai-2.5\` (the files are chosen per system, see above), with PrismML llama.cpp **`prism-b12232-f702476`** Windows x64 CUDA 13.3 | `--mmproj <projector> --alias bonsai-2.5-27b --parallel 1 --fit on --fit-target 768 --flash-attn on --cache-type-k/-v <per system> --cache-ram 0 --jinja --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0 --spec-type draft-mtp --spec-draft-n-min 0 --spec-draft-n-max 3 --spec-draft-p-min 0 --no-reasoning-preserve`. Context via `--ctx-size`. The MTP settings come from PrismML's consumer-GPU preset, and the sampling values from the model card. Thinking (from the 3060 version): Default leaves the model's `xhigh` effort with an 8,192-token budget; Off passes `--reasoning off`; Low passes `medium` with a 256 budget; Medium passes `medium` with 4,096; High passes `xhigh` with 8,192. Each budget comes with `--reasoning-budget-message` (a short "finished planning" line) and a matching `--reasoning-max-tokens-floor`, so a small client `max_tokens` doesn't end inside the thinking block. The model supports only `xhigh` and `medium`; the card says `low` behaves like `xhigh`. **Open chat** opens llama-server's web UI, which accepts images. |
 
-Exact construction, drive-independent paths, and the UI behavior live in `runscript\InferenceLab.Gui\Profile.cs`, `SystemProfile.cs` (presets and GPU detection), the lab-root `systems.json`, `MainWindow.xaml`, `MainWindow.xaml.cs`, `EngineSession.cs`, and `EngineProcess.cs`. `runscript\Run-Inference.ps1` is the earlier broad test menu. It has different presets and expects a Strata CLI for some cases. The four-profile GUI is the deliverable.
+Exact construction, drive-independent paths, and the UI behavior live in `runscript\InferenceLab.Gui\Profile.cs`, `SystemProfile.cs` (presets and GPU detection), the lab-root `systems.json`, `MainWindow.xaml`, `MainWindow.xaml.cs`, `EngineSession.cs`, and `EngineProcess.cs`. The Monitor is `MonitorWindow.cs` (window), `HardwareMonitor.cs` (GPU and engine-job sampling), `RequestMonitor.cs` (the 8080 pass-through), `HttpStreamParser.cs` (HTTP framing), and `RequestRecord.cs` (per-request figures). `runscript\Run-Inference.ps1` is the earlier broad test menu. It has different presets and expects a Strata CLI for some cases. The four-profile GUI is the deliverable.
 
 ## Clean install on the RTX 3060 PC
 
@@ -149,7 +172,7 @@ Confirm `packs\gyro-gyro-s` now contains `tokenizer\vocab.json`, `index.txt`, `n
 ## Build and validate the launcher
 
 1. Check that the engine folders in `Profile.cs` match what you installed. The supplied copy expects `unsloth-b12827-mix-034de92`, `ninfer-2026-11-30.1\ninfer-windows-x64-cuda13.4-sm75-80-86-89-120a-ea419b06f8ac`, Strata `0.1.70`, and `prism-b12232-f702476`. Then publish the launcher using the PowerShell block below. Put the new `InferenceLab.exe` at the lab root.
-2. Confirm `nvidia-smi` reports the RTX 3060 with 12 GB and compute capability 8.6. Check the idle VRAM and system RAM. Close any locally running inference server that the user wants stopped. Port 8080 should have no listener at baseline.
+2. Confirm `nvidia-smi` reports the RTX 3060 with 12 GB and compute capability 8.6. Check the idle VRAM and system RAM. Close any locally running inference server that the user wants stopped. Ports 8080 and 18181 should have no listener at baseline.
 3. Start the rebuilt GUI. Try **NInfer Q3 / 64K / Low** first. Wait for **Ready**, inspect `/v1/models`, and run a short completion. Verify the CUDA backend, effective context, and DSpark in the engine log.
 4. Click **Stop & unload** and confirm the listening port clears, the engine process exits, and VRAM returns close to baseline. Repeat for **Unsloth Q4 / 64K / Low** and **Qwen Gyro-S / 64K / Off**. Check Unsloth's actual placement and KV type in its logs. Check Strata's generated config and `engine.log` for the selected local DFlash2 pack, `k8v4`, the resident KV window, and SSD expert reads. Test **Open chat** on Q4 and Gyro-S.
    Then test **Bonsai / 64K / Off**. Send one text request and one image request (a `data:image/png;base64,...` `image_url` part), and check `draft acceptance` in its log. Test **Open chat** on Bonsai as well.
@@ -175,7 +198,7 @@ $result.choices[0].message
 $result.usage
 ```
 
-After unloading, `Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue` should return no listener. Compare `nvidia-smi` with the idle reading.
+After unloading, `Get-NetTCPConnection -LocalPort 8080,18181 -State Listen -ErrorAction SilentlyContinue` should return no listener (8080 is the launcher's pass-through, 18181 the engine). Compare `nvidia-smi` with the idle reading.
 
 Publish the framework-dependent single-file GUI after adjusting the NInfer path. For later updates, retain the previous working executable before replacing it.
 

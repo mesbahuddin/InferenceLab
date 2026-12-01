@@ -113,7 +113,11 @@ internal sealed record SystemProfile
     private sealed class SystemsConfigFile
     {
         public List<SystemProfile>? Systems { get; init; }
+        public bool? RequestMonitor { get; init; }
     }
+
+    // "requestMonitor": false in systems.json lets engines own port 8080 directly (no per-request statistics).
+    internal static bool RequestMonitorEnabled { get; private set; } = true;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -162,6 +166,7 @@ internal sealed record SystemProfile
         {
             var json = File.ReadAllText(path);
             var parsed = JsonSerializer.Deserialize<SystemsConfigFile>(json, JsonOptions);
+            RequestMonitorEnabled = parsed?.RequestMonitor ?? true;
             if (parsed?.Systems is { Count: > 0 } loaded)
                 return (loaded, null);
             return (BuiltInDefaults, "systems.json had no entries; using built-in system profiles.");
