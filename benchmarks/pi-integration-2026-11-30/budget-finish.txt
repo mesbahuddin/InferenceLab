@@ -1,0 +1,6 @@
+﻿=== Inkling-2-Mini-UD-Q3_K_XL : Running | Inkling 2 Mini · Q3 is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default. Connect your client to the API endpoint below.
+budget 512: reasoningChars=1865 | answerChars=3896 | message injected: False | finish=stop
+=== Inkling-2-Mini-UD-Q4_K_XL : Running | Inkling 2 Mini · Q4 is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default.
+budget 512: reasoningChars=1674 | answerChars=6688 | message injected: True | finish=stop
+pi medium build: 22.1 min | stop reasons: pending x21, toolUse x60, length x3 | budget message seen: True
+index.html written: True | size: 9472 bytes

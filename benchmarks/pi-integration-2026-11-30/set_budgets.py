@@ -6,7 +6,8 @@ import json
 import sys
 from pathlib import Path
 
-BUDGETS = {"minimal": 64, "low": 2048, "medium": 8192, "high": 24576}
+# medium was 8192 until 2026-12-01: Inkling drafts whole programs in its thinking, and a single-file app ran out at 8K.
+BUDGETS = {"minimal": 64, "low": 2048, "medium": 16384, "high": 24576}
 OUTPUT_LIMIT = 32768
 
 for path in map(Path, sys.argv[1:]):

@@ -27,8 +27,8 @@
               "thinking_budget_tokens": 2048
             },
             "medium": {
-              "thinking_budget": 8192,
-              "thinking_budget_tokens": 8192
+              "thinking_budget": 16384,
+              "thinking_budget_tokens": 16384
             },
             "high": {
               "thinking_budget": 24576,
@@ -56,8 +56,8 @@
               "thinking_budget_tokens": 2048
             },
             "medium": {
-              "thinking_budget": 8192,
-              "thinking_budget_tokens": 8192
+              "thinking_budget": 16384,
+              "thinking_budget_tokens": 16384
             },
             "high": {
               "thinking_budget": 24576,
@@ -97,8 +97,8 @@
               "thinking_budget_tokens": 2048
             },
             "medium": {
-              "thinking_budget": 8192,
-              "thinking_budget_tokens": 8192
+              "thinking_budget": 16384,
+              "thinking_budget_tokens": 16384
             },
             "high": {
               "thinking_budget": 24576,
@@ -134,8 +134,8 @@
               "thinking_budget_tokens": 2048
             },
             "medium": {
-              "thinking_budget": 8192,
-              "thinking_budget_tokens": 8192
+              "thinking_budget": 16384,
+              "thinking_budget_tokens": 16384
             },
             "high": {
               "thinking_budget": 24576,
@@ -163,8 +163,8 @@
               "thinking_budget_tokens": 2048
             },
             "medium": {
-              "thinking_budget": 8192,
-              "thinking_budget_tokens": 8192
+              "thinking_budget": 16384,
+              "thinking_budget_tokens": 16384
             },
             "high": {
               "thinking_budget": 24576,
@@ -204,8 +204,8 @@
               "thinking_budget_tokens": 2048
             },
             "medium": {
-              "thinking_budget": 8192,
-              "thinking_budget_tokens": 8192
+              "thinking_budget": 16384,
+              "thinking_budget_tokens": 16384
             },
             "high": {
               "thinking_budget": 24576,

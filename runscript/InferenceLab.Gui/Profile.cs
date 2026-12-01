@@ -13,6 +13,9 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
     // thinking at 64-2048 tokens; Qwen and Bonsai already reach 8K+ at High.
     internal bool SupportsThinkingMax => Id is "inkling-q4" or "inkling-q3";
     internal const int InklingMaxThinkingBudget = 24576;
+    // Injected when thinking hits its budget (launcher or per-request), so the model writes its answer or tool call
+    // instead of ending the turn empty. Without it, Inkling stopped silently after 8K tokens of drafting in its thinking.
+    private const string BudgetMessage = "I have finished planning. Now I will write the complete response and tool calls.";
 
     internal static IReadOnlyList<Profile> All { get; } =
     [
@@ -72,7 +75,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
                 "--flash-attn", "on", "--cache-type-k", kvType, "--cache-type-v", kvType,
                 "--ubatch-size", t.UbatchSize.ToString(invariant), "--batch-size", t.BatchSize.ToString(invariant),
                 "--cache-ram", "0", "--jinja",
-                "--reasoning-budget", budget, ..reasoning, ..spec, "--no-reasoning-preserve",
+                "--reasoning-budget", budget, "--reasoning-budget-message", BudgetMessage, ..reasoning, ..spec, "--no-reasoning-preserve",
                 ..t.ExtraArgs, ..address
             ]);
         }
@@ -87,7 +90,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             string[] specArgs = string.IsNullOrWhiteSpace(t.Spec) ? [] : ["--spec", t.Spec];
             return new(exe, Path.GetDirectoryName(exe)!, [
                 model, "--max-context", size, "--kv-capacity", size, "--kv-dtype", t.KvDtype,
-                "--default-thinking-budget", budget, ..reasoning, "--expert-residency", t.ExpertResidency,
+                "--default-thinking-budget", budget, "--thinking-budget-message", BudgetMessage, ..reasoning, "--expert-residency", t.ExpertResidency,
                 "--prefill-chunk", t.PrefillChunk.ToString(invariant), "--host-cache-mib", t.HostCacheMib.ToString(invariant),
                 ..specArgs, ..t.ExtraArgs, ..address
             ]);
@@ -100,7 +103,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             var model = RequiredFile(Path.Combine(models, "bonsai-2.5", t.Model));
             var mmproj = RequiredFile(Path.Combine(models, "bonsai-2.5", t.Mmproj));
             // The model supports xhigh (its default) and medium effort only; the card says low behaves like xhigh.
-            const string budgetMsg = "I have finished planning. Now I will write the complete response and tool calls.";
+            const string budgetMsg = BudgetMessage;
             string[] reasoning = thinking switch
             {
                 ThinkingLevel.Default => ["--reasoning-budget", "8192", "--reasoning-budget-message", budgetMsg, "--reasoning-max-tokens-floor", "8192"],
