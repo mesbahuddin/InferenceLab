@@ -1,0 +1,44 @@
+﻿=== bonsai-2.5-27b
+effort none: ok tokens=2 reasoningChars=0
+effort minimal: ERROR The remote server returned an error: (500) Internal Server Error.
+effort low: ok tokens=132 reasoningChars=275
+effort medium: ok tokens=104 reasoningChars=235
+effort high: ERROR The remote server returned an error: (500) Internal Server Error.
+effort xhigh: ok tokens=229 reasoningChars=502
+pi --thinking off: 1.4s | ready
+pi --thinking low: 1.6s | ready
+pi --thinking medium: 1.2s | ready
+pi --thinking high: 14.4s | 500: {"code":500,"message":"\n------------\nWhile executing CallExpression at line 49, column 28 in source:\n...', 'low'
+=== Inkling-2-Mini-UD-Q3_K_XL
+effort none: ok tokens=98 reasoningChars=270
+effort minimal: ok tokens=98 reasoningChars=270
+effort low: ok tokens=98 reasoningChars=255
+effort medium: ok tokens=98 reasoningChars=268
+effort high: ok tokens=98 reasoningChars=336
+effort xhigh: ok tokens=98 reasoningChars=260
+pi --thinking off: 1.4s | ready
+pi --thinking low: 1.1s | ready
+pi --thinking medium: 0.9s | ready
+pi --thinking high: 1.1s | ready
+=== Inkling-2-Mini-UD-Q4_K_XL
+effort none: ok tokens=72 reasoningChars=178
+effort minimal: ok tokens=72 reasoningChars=174
+effort low: ok tokens=72 reasoningChars=131
+effort medium: ok tokens=72 reasoningChars=131
+effort high: ok tokens=72 reasoningChars=132
+effort xhigh: ok tokens=72 reasoningChars=131
+pi --thinking off: 2.7s | ready
+pi --thinking low: 0.8s | ready
+pi --thinking medium: 1.5s | ready
+pi --thinking high: 1.4s | ready
+=== qwen3.8-flash-next-gyro-gyro-s
+effort none: ok tokens=2 reasoningChars=0
+effort minimal: ok tokens=2 reasoningChars=0
+effort low: ok tokens=109 reasoningChars=232
+effort medium: ok tokens=127 reasoningChars=293
+effort high: ok tokens=82 reasoningChars=264
+effort xhigh: ok tokens=137 reasoningChars=395
+pi --thinking off: 7.6s | ready
+pi --thinking low: 1.7s | ready
+pi --thinking medium: 1.6s | ready
+pi --thinking high: 1.7s | ready

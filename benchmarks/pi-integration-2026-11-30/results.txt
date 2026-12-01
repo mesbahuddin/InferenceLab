@@ -1,0 +1,21 @@
+﻿=== Inkling-2-Mini-UD-Q3_K_XL (served: Inkling-2-Mini-UD-Q3_K_XL)
+pi read tool: 3s | correct=True | PLUM-4417
+reasoning_effort=low: ok tokens=98 reasoningChars=247
+reasoning_effort=high: ok tokens=98 reasoningChars=247
+pi --thinking high: 1.4s | ready
+=== Inkling-2-Mini-UD-Q4_K_XL (served: Inkling-2-Mini-UD-Q4_K_XL)
+pi read tool: 8.5s | correct=True | PLUM-4417
+reasoning_effort=low: ok tokens=72 reasoningChars=138
+reasoning_effort=high: ok tokens=72 reasoningChars=165
+pi --thinking high: 2.7s | ready
+=== qwen3.8-flash-next-gyro-gyro-s (served: qwen3.8-flash-next-gyro-gyro-s)
+pi read tool: 17s | correct=True | PLUM-4417
+reasoning_effort=low: ok tokens=106 reasoningChars=243
+reasoning_effort=high: ok tokens=143 reasoningChars=405
+pi --thinking high: 4.8s | ready
+=== bonsai-2.5-27b (served: bonsai-2.5-27b)
+pi read tool: 3s | correct=True | PLUM-4417
+pi image: 1.9s | 42, red, circle
+reasoning_effort=low: ok tokens=105 reasoningChars=246
+reasoning_effort=high: ERROR The remote server returned an error: (500) Internal Server Error.
+pi --thinking high: 14.5s | 500: {"code":500,"message":"\n------------\nWhile executing CallExpression at line 49, column 28 in source:\n...', 'low') %}↵ {{- raise_exception('Unexpected reasoning effort ' ~ reason...\n ^\nError:
