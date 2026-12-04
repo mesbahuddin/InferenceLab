@@ -1,0 +1,25 @@
+﻿READY mainline-iq4xs-moe10g-64k in 5.6 s, n_ctx 65536, GPU 15524 MiB
+  mainline-iq4xs-moe10g-64k prose: 39 in, 800 out, prefill 57.7, decode 80.56 tok/s
+  mainline-iq4xs-moe10g-64k code: 58 in, 800 out, prefill 107.4, decode 80.71 tok/s
+  mainline-iq4xs-moe10g-64k long: 39340 in, 800 out, prefill 779.6, decode 84.1 tok/s
+DONE mainline-iq4xs-moe10g-64k; peak GPU 15596 MiB
+READY mainline-iq4xs-moe8g-64k in 6.5 s, n_ctx 65536, GPU 15506 MiB
+  mainline-iq4xs-moe8g-64k prose: 39 in, 800 out, prefill 55.6, decode 81.15 tok/s
+  mainline-iq4xs-moe8g-64k code: 58 in, 800 out, prefill 106.3, decode 81.91 tok/s
+  mainline-iq4xs-moe8g-64k long: 39340 in, 800 out, prefill 819.0, decode 84.48 tok/s
+DONE mainline-iq4xs-moe8g-64k; peak GPU 15584 MiB
+READY mainline-iq4xs-moe10g+mtp1-64k in 7.5 s, n_ctx 65536, GPU 15592 MiB
+  mainline-iq4xs-moe10g+mtp1-64k prose: 39 in, 800 out, prefill 38.8, decode 53.15 tok/s draft 323/476
+  mainline-iq4xs-moe10g+mtp1-64k code: 58 in, 800 out, prefill 79.5, decode 59.01 tok/s draft 345/454
+  mainline-iq4xs-moe10g+mtp1-64k long: 39340 in, 800 out, prefill 620.4, decode 57.06 tok/s draft 311/488
+DONE mainline-iq4xs-moe10g+mtp1-64k; peak GPU 15691 MiB
+READY mainline-iq4xs-mtp1-64k in 7.5 s, n_ctx 65536, GPU 15574 MiB
+  mainline-iq4xs-mtp1-64k prose: 39 in, 800 out, prefill 70.3, decode 81.05 tok/s draft 319/480
+  mainline-iq4xs-mtp1-64k code: 58 in, 800 out, prefill 121.0, decode 84.16 tok/s draft 337/461
+  mainline-iq4xs-mtp1-64k long: 39340 in, 800 out, prefill 899.4, decode 80.31 tok/s draft 337/462
+DONE mainline-iq4xs-mtp1-64k; peak GPU 15689 MiB
+READY unsloth-iq4xs-moe-128k in 4.5 s, n_ctx 131072, GPU 15503 MiB
+  unsloth-iq4xs-moe-128k prose: 39 in, 800 out, prefill 52.7, decode 84.26 tok/s
+  unsloth-iq4xs-moe-128k code: 58 in, 800 out, prefill 91.7, decode 86.6 tok/s
+  unsloth-iq4xs-moe-128k long: 39340 in, 800 out, prefill 672.4, decode 92.32 tok/s
+DONE unsloth-iq4xs-moe-128k; peak GPU 15613 MiB

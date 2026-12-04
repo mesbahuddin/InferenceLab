@@ -1,0 +1,6 @@
+﻿models in picker: Inkling 2 Mini · Q4 / Caveling 2 Mini · Q4 / Qwen4 35B-A3B · IQ4_XS / Qwen 3.8 Flash-Next · Gyro-S / Ternary Bonsai 2.5 · 27B
+=== qwen4-35b-a3b: Running | Qwen4 35B-A3B · IQ4_XS is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default. (load 16 s)
+    /v1/models: qwen4-35b-a3b
+qwen4 lru#0: 249.6 s, 21723 out (thinking 14775, answer 6946), 87.8 tok/s, draft None/None, stop
+qwen4 bug#0: 13.0 s, 1016 out (thinking 702, answer 312), 83.2 tok/s, draft None/None, stop
+    Idle | Model unloaded. Select a model to start again.

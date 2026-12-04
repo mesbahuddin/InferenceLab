@@ -67,6 +67,22 @@ internal sealed record InklingQ4Tuning
     public string[] ExtraArgs { get; init; } = [];
 }
 
+internal sealed record Qwen4Tuning
+{
+    // Folder under models\qwen4 and the quant in the file names, e.g. UD-IQ4_XS.
+    public string Quant { get; init; } = "UD-IQ4_XS";
+    public int FitTarget { get; init; } = 768;
+    // Only 10 of the 40 layers keep a KV cache, so f16 is affordable; q8_0 gave no speed gain on 2026-12-04.
+    public string KvType64k { get; init; } = "f16";
+    public string KvType128k { get; init; } = "f16";
+    // "auto" sizes the GPU expert cache from free VRAM after the fit: 65 -> 90 tok/s on the 4070 Ti SUPER.
+    public string? MoeCacheMib { get; init; } = "auto";
+    // Built-in MTP draft depth; 0 is off. With the MoE cache it gave no gain at temperature 1.0.
+    public int MtpDraft { get; init; }
+    public string? Mmproj { get; init; } = "mmproj-BF16.gguf";
+    public string[] ExtraArgs { get; init; } = [];
+}
+
 internal sealed record QwenGyroTuning
 {
     public int? PoolWorkers { get; init; }
@@ -98,6 +114,7 @@ internal sealed record SystemProfile
     public InklingQ4Tuning InklingQ4 { get; init; } = new();
     // Caveling runs on the same engine and flags as Inkling Q4, with its own model and DSpark drafter.
     public InklingQ4Tuning Caveling { get; init; } = new();
+    public Qwen4Tuning Qwen4 { get; init; } = new();
     public QwenGyroTuning QwenGyro { get; init; } = new();
     public Bonsai25Tuning Bonsai25 { get; init; } = new();
 

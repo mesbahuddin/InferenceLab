@@ -1,0 +1,45 @@
+﻿models in picker: Inkling 2 Mini · Q4 / Caveling 2 Mini · Q4 / Qwen4 35B-A3B · IQ4_XS / Qwen 3.8 Flash-Next · Gyro-S / Ternary Bonsai 2.5 · 27B
+=== qwen4-35b-a3b: Running | Qwen4 35B-A3B · IQ4_XS is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default. (load 10 s)
+    /v1/models: qwen4-35b-a3b
+powershell : Traceback (most recent call last):
+At line:1 char:302
++ ... tch {} } }; powershell -NoProfile -ExecutionPolicy Bypass -File F:\In ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "F:\InferenceLab\benchmarks\qwen4-2026-12-04\run_compare.py", line 71, in <module>
+    run(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 1)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\InferenceLab\benchmarks\qwen4-2026-12-04\run_compare.py", line 49, in run
+    obj = post("/v1/chat/completions", body, 3600)
+  File "F:\InferenceLab\benchmarks\qwen4-2026-12-04\run_compare.py", line 30, in post
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python314\Lib\urllib\request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python314\Lib\urllib\request.py", line 493, in open
+    response = meth(req, response)
+  File "C:\Program Files\Python314\Lib\urllib\request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "C:\Program Files\Python314\Lib\urllib\request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Program Files\Python314\Lib\urllib\request.py", line 464, in _call_chain
+    result = func(*args)
+  File "C:\Program Files\Python314\Lib\urllib\request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 400: Bad Request
+    Idle | Model unloaded. Select a model to start again.
+=== Caveling-2-Mini-Q4_K_M: Running | Caveling 2 Mini · Q4 is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default. (load 17 s)
+    /v1/models: Caveling-2-Mini-Q4_K_M
+caveling lru#0: 31.7 s, 2528 out (thinking 982, answer 1539), 83.8 tok/s, draft 1769/2274, stop
+caveling bug#0: 12.4 s, 804 out (thinking 644, answer 153), 67.8 tok/s, draft 489/942, stop
+    Idle | Model unloaded. Select a model to start again.
+=== qwen3.8-flash-next-gyro-gyro-s: Running | Qwen 3.8 Flash-Next · Gyro-S is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default. (load 29 s)
+    /v1/models: qwen3.8-flash-next-gyro-gyro-s
+gyro lru#0: 53.3 s, 2749 out (thinking None, answer None), 52.9 tok/s, draft 2018/2419, stop
+gyro bug#0: 19.0 s, 976 out (thinking None, answer None), 62.2 tok/s, draft 693/836, stop
+    Idle | Model unloaded. Select a model to start again.

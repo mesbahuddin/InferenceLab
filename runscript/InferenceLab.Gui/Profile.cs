@@ -7,8 +7,8 @@ internal enum ThinkingLevel { Default, Off, Low, Medium, High, Max }
 
 internal sealed record Profile(string Id, string Title, string Engine, string Description, string ModelId)
 {
-    internal bool HasBrowserChat => Id is "inkling-q4" or "caveling-q4" or "qwen-gyro" or "bonsai-2.5";
-    internal bool SupportsThinkingOff => Id is "qwen-gyro" or "bonsai-2.5";
+    internal bool HasBrowserChat => Id is "inkling-q4" or "caveling-q4" or "qwen4-35b" or "qwen-gyro" or "bonsai-2.5";
+    internal bool SupportsThinkingOff => Id is "qwen4-35b" or "qwen-gyro" or "bonsai-2.5";
     // Max is the long-reasoning budget for hard coding. It exists only for Inkling and Caveling, whose other levels cap
     // thinking at 64-2048 tokens; Qwen and Bonsai already reach 8K+ at High.
     internal bool SupportsThinkingMax => Id is "inkling-q4" or "caveling-q4";
@@ -23,6 +23,9 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         // Caveling is Inkling 2 Mini with only its attention layers retrained to think less (about 40% fewer output
         // tokens at the same accuracy, per caveman-so). It replaced the NInfer Q3 profile on 2026-12-01.
         new("caveling-q4", "Caveling 2 Mini · Q4", "Unsloth CUDA", "Inkling that thinks less: faster finished answers", "Caveling-2-Mini-Q4_K_M"),
+        // Qwen4-35B-A3B (3B active, n-gram "engram" table read from the SSD on demand). Added 2026-12-04; the fastest
+        // setup measured was Unsloth's llama.cpp with the automatic MoE expert cache (benchmarks\qwen4-2026-12-04).
+        new("qwen4-35b", "Qwen4 35B-A3B · IQ4_XS", "Unsloth CUDA + MoE cache", "Agentic coding, tools and images", "qwen4-35b-a3b"),
         new("qwen-gyro", "Qwen 3.8 Flash-Next · Gyro-S", "Strata + DFlash2", "General work and long documents", "qwen3.8-flash-next-gyro-gyro-s"),
         new("bonsai-2.5", "Ternary Bonsai 2.5 · 27B", "PrismML CUDA + MTP", "Agents, tool calling and image input", "bonsai-2.5-27b"),
     ];
@@ -81,6 +84,41 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
                 "--cache-ram", "0", "--jinja",
                 "--reasoning-budget", budget, "--reasoning-budget-message", BudgetMessage, ..reasoning, ..spec, "--no-reasoning-preserve",
                 ..t.ExtraArgs, ..address
+            ]);
+        }
+
+        if (Id == "qwen4-35b")
+        {
+            var t = system.Qwen4;
+            var exe = ResolveEngineFile(engines, Path.Combine("unsloth-b12966-mix-e49c75f", "llama-server.exe"), "unsloth-b129*", "llama-server.exe");
+            var folder = Path.Combine(models, "qwen4");
+            // The first shard of a split GGUF; llama.cpp opens the engram shard (00002) beside it on its own.
+            var model = RequiredFile(Path.Combine(folder, t.Quant, $"Qwen4-35B-A3B-{t.Quant}-00001-of-00002.gguf"));
+            var kvType = context >= 131072 ? t.KvType128k : t.KvType64k;
+            // Qwen's levels are xhigh, high (the template default), low and off.
+            string[] reasoning = thinking switch
+            {
+                ThinkingLevel.Default => [],
+                ThinkingLevel.Off => ["--reasoning", "off"],
+                ThinkingLevel.Low => ["--reasoning", "on", "--reasoning-effort", "low"],
+                ThinkingLevel.Medium => ["--reasoning", "on", "--reasoning-effort", "high"],
+                ThinkingLevel.High => ["--reasoning", "on", "--reasoning-effort", "xhigh"],
+                _ => throw new ArgumentOutOfRangeException(nameof(thinking)),
+            };
+            // Model card sampling: thinking 1.0 / 0.95 / 20 / 0; non-thinking 0.7 / 0.8 / 20 / 0 with presence penalty 1.5.
+            string[] sampling = thinking == ThinkingLevel.Off
+                ? ["--temp", "0.7", "--top-p", "0.8", "--top-k", "20", "--min-p", "0", "--presence-penalty", "1.5"]
+                : ["--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0"];
+            string[] moe = string.IsNullOrWhiteSpace(t.MoeCacheMib) ? [] : ["--moe-cache-mib", t.MoeCacheMib];
+            string[] spec = t.MtpDraft <= 0 ? ["--spec-type", "none"] : ["--spec-type", "draft-mtp", "--spec-draft-n-max", t.MtpDraft.ToString(invariant)];
+            string[] vision = string.IsNullOrWhiteSpace(t.Mmproj) ? [] : ["--mmproj", RequiredFile(Path.Combine(folder, t.Mmproj))];
+            // No -ot for the engram: any tensor override makes --fit abort, which overflowed VRAM (13 tok/s). The engram
+            // is over 4 GiB, so --lazy-mode auto already reads it from the SSD on demand.
+            return new(exe, Path.GetDirectoryName(exe)!, [
+                "--model", model, ..vision, "--alias", ModelId, "--ctx-size", size, "--parallel", "1",
+                "--fit", "on", "--fit-target", t.FitTarget.ToString(invariant), ..moe,
+                "--flash-attn", "on", "--cache-type-k", kvType, "--cache-type-v", kvType,
+                "--cache-ram", "0", "--jinja", ..sampling, ..reasoning, ..spec, "--no-reasoning-preserve", ..t.ExtraArgs, ..address
             ]);
         }
 

@@ -31,7 +31,7 @@ internal sealed class EngineStats : IDisposable
 
     internal static EngineStats? Start(Profile profile, int enginePort) => profile.Id switch
     {
-        "inkling-q4" or "caveling-q4" or "bonsai-2.5" => new EngineStats(Kind.Llama, enginePort),
+        "inkling-q4" or "caveling-q4" or "qwen4-35b" or "bonsai-2.5" => new EngineStats(Kind.Llama, enginePort),
         "qwen-gyro" => new EngineStats(Kind.Strata, enginePort),
         _ => null,
     };

@@ -1,0 +1,32 @@
+﻿READY unsloth-iq4xs-moe+mtp1-64k in 12.6 s, n_ctx 65536, GPU 15626 MiB
+  unsloth-iq4xs-moe+mtp1-64k prose: 39 in, 800 out, prefill 44.0, decode 82.11 tok/s draft 315/483
+  unsloth-iq4xs-moe+mtp1-64k code: 58 in, 800 out, prefill 77.7, decode 83.48 tok/s draft 336/462
+  unsloth-iq4xs-moe+mtp1-64k long: 39340 in, 800 out, prefill 572.3, decode 87.19 tok/s draft 340/459
+DONE unsloth-iq4xs-moe+mtp1-64k; peak GPU 15763 MiB
+READY unsloth-iq4xs-moe-64k in 3.5 s, n_ctx 65536, GPU 15620 MiB
+  unsloth-iq4xs-moe-64k prose: 39 in, 800 out, prefill 62.7, decode 91.55 tok/s
+  unsloth-iq4xs-moe-64k code: 58 in, 800 out, prefill 112.4, decode 89.82 tok/s
+  unsloth-iq4xs-moe-64k long: 39340 in, 800 out, prefill 783.1, decode 90.26 tok/s
+DONE unsloth-iq4xs-moe-64k; peak GPU 15754 MiB
+READY unsloth-q4kxl-moe+mtp1-64k in 12.6 s, n_ctx 65536, GPU 15549 MiB
+  unsloth-q4kxl-moe+mtp1-64k prose: 39 in, 800 out, prefill 28.9, decode 60.94 tok/s draft 310/488
+  unsloth-q4kxl-moe+mtp1-64k code: 58 in, 800 out, prefill 29.7, decode 53.41 tok/s draft 351/448
+  unsloth-q4kxl-moe+mtp1-64k long: 39340 in, 800 out, prefill 449.6, decode 71.51 tok/s draft 340/459
+DONE unsloth-q4kxl-moe+mtp1-64k; peak GPU 15697 MiB
+READY unsloth-q4kxl-plain-64k in 15.6 s, n_ctx 65536, GPU 15433 MiB
+  unsloth-q4kxl-plain-64k prose: 39 in, 800 out, prefill 24.3, decode 56.54 tok/s
+  unsloth-q4kxl-plain-64k code: 58 in, 800 out, prefill 27.0, decode 54.72 tok/s
+  unsloth-q4kxl-plain-64k long: 39340 in, 800 out, prefill 621.3, decode 60.43 tok/s
+DONE unsloth-q4kxl-plain-64k; peak GPU 15531 MiB
+ERROR mainline-iq4xs-moe+mtp1-64k: engine exited with 1
+DONE mainline-iq4xs-moe+mtp1-64k; peak GPU 982 MiB
+READY mainline-iq4xs-plain-64k in 18.1 s, n_ctx 65536, GPU 15528 MiB
+  mainline-iq4xs-plain-64k prose: 39 in, 800 out, prefill 75.7, decode 75.05 tok/s
+  mainline-iq4xs-plain-64k code: 58 in, 800 out, prefill 131.4, decode 75.94 tok/s
+  mainline-iq4xs-plain-64k long: 39340 in, 800 out, prefill 1086.7, decode 74.38 tok/s
+DONE mainline-iq4xs-plain-64k; peak GPU 15588 MiB
+READY unsloth-iq4xs-moe+mtp1-128k in 4.5 s, n_ctx 131072, GPU 15610 MiB
+  unsloth-iq4xs-moe+mtp1-128k prose: 39 in, 800 out, prefill 52.2, decode 80.55 tok/s draft 315/483
+  unsloth-iq4xs-moe+mtp1-128k code: 58 in, 800 out, prefill 86.4, decode 80.92 tok/s draft 336/462
+  unsloth-iq4xs-moe+mtp1-128k long: 39340 in, 800 out, prefill 604.5, decode 80.92 tok/s draft 340/459
+DONE unsloth-iq4xs-moe+mtp1-128k; peak GPU 15752 MiB

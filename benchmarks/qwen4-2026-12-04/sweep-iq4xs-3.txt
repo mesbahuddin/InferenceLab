@@ -1,0 +1,10 @@
+﻿READY unsloth-iq4xs-moe+mtp1+cpu25-64k in 5.6 s, n_ctx 65536, GPU 15570 MiB
+  unsloth-iq4xs-moe+mtp1+cpu25-64k prose: 39 in, 800 out, prefill 20.1, decode 49.45 tok/s draft 307/491
+  unsloth-iq4xs-moe+mtp1+cpu25-64k code: 58 in, 800 out, prefill 25.2, decode 59.31 tok/s draft 349/450
+  unsloth-iq4xs-moe+mtp1+cpu25-64k long: 39340 in, 800 out, prefill 543.7, decode 81.94 tok/s draft 335/464
+DONE unsloth-iq4xs-moe+mtp1+cpu25-64k; peak GPU 15850 MiB
+READY unsloth-iq4xs-moe+mtp1+cpu50-64k in 4.5 s, n_ctx 65536, GPU 15609 MiB
+  unsloth-iq4xs-moe+mtp1+cpu50-64k prose: 39 in, 800 out, prefill 49.8, decode 75.08 tok/s draft 297/501
+  unsloth-iq4xs-moe+mtp1+cpu50-64k code: 58 in, 800 out, prefill 93.2, decode 82.71 tok/s draft 337/462
+  unsloth-iq4xs-moe+mtp1+cpu50-64k long: 39340 in, 800 out, prefill 652.2, decode 77.02 tok/s draft 327/472
+DONE unsloth-iq4xs-moe+mtp1+cpu50-64k; peak GPU 15752 MiB

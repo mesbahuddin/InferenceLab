@@ -66,6 +66,23 @@
           }
         },
         {
+          "id": "qwen4-35b-a3b",
+          "name": "Qwen4 35B-A3B IQ4_XS (Unsloth) 64K",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": "low",
+            "low": "low",
+            "medium": "high",
+            "high": "xhigh"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 65536,
+          "maxTokens": 32768
+        },
+        {
           "id": "qwen3.8-flash-next-gyro-gyro-s",
           "name": "Qwen 3.8 Flash-Next Gyro-S (Strata) 64K",
           "reasoning": true,
@@ -171,6 +188,23 @@
               "thinking_budget_tokens": 24576
             }
           }
+        },
+        {
+          "id": "qwen4-35b-a3b",
+          "name": "Qwen4 35B-A3B IQ4_XS (Unsloth) 128K",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "minimal": "low",
+            "low": "low",
+            "medium": "high",
+            "high": "xhigh"
+          },
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 131072,
+          "maxTokens": 32768
         },
         {
           "id": "qwen3.8-flash-next-gyro-gyro-s",

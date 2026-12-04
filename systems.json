@@ -25,6 +25,16 @@
         "dsparkDraft": 0,
         "extraArgs": []
       },
+      "qwen4": {
+        "quant": "UD-IQ4_XS",
+        "fitTarget": 768,
+        "kvType64k": "f16",
+        "kvType128k": "f16",
+        "moeCacheMib": "auto",
+        "mtpDraft": 0,
+        "mmproj": "mmproj-BF16.gguf",
+        "extraArgs": []
+      },
       "qwenGyro": {
         "poolWorkers": null,
         "kv": "k8v4",
@@ -63,6 +73,16 @@
         "batchSize": 512,
         "ubatchSize": 128,
         "dsparkDraft": 3,
+        "extraArgs": []
+      },
+      "qwen4": {
+        "quant": "UD-IQ4_XS",
+        "fitTarget": 768,
+        "kvType64k": "f16",
+        "kvType128k": "f16",
+        "moeCacheMib": "auto",
+        "mtpDraft": 0,
+        "mmproj": "mmproj-BF16.gguf",
         "extraArgs": []
       },
       "qwenGyro": {

@@ -1,0 +1,3 @@
+﻿READY unsloth-iq4xs-plain-64k in 40.7 s, n_ctx 65536, GPU 15450 MiB
+  unsloth-iq4xs-plain-64k prose: 39 in, 800 out, prefill 48.3, decode 13.12 tok/s
+  unsloth-iq4xs-plain-64k code: 58 in, 800 out, prefill 67.3, decode 13.09 tok/s
