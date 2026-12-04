@@ -107,6 +107,13 @@ public partial class MainWindow : Window
             await started.WaitForReadyAsync(cancellation.Token);
             if (cancellation.IsCancellationRequested || session != started)
                 return;
+            if (profile.WarmUp(system) is { } warmUp)
+            {
+                SetState(State.Starting, $"Warming up {profile.Title}: reading the model in from the SSD so the first request runs at full speed.");
+                await started.WarmUpAsync(warmUp.Prompt, warmUp.MaxTokens, cancellation.Token);
+                if (cancellation.IsCancellationRequested || session != started)
+                    return;
+            }
             monitored.Ready = DateTime.Now;
             var detail = $"{profile.Title} is ready on {system.Name} at {context / 1024}K. Thinking default is {level.Content}.";
             if (!profile.HasBrowserChat)

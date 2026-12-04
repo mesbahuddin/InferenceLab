@@ -94,6 +94,30 @@ internal sealed class EngineSession : IDisposable
         throw new TimeoutException("The engine did not become ready within three minutes.");
     }
 
+    // One request straight to the engine port (never through the 8080 pass-through, so it is not listed as a request)
+    // to page the model in from the SSD before the first real request. Best effort: a failure only means a slower start.
+    internal async Task WarmUpAsync(string prompt, int maxTokens, CancellationToken cancellation)
+    {
+        var body = JsonSerializer.Serialize(new
+        {
+            model = profile.ModelId,
+            messages = new[] { new { role = "user", content = prompt } },
+            max_tokens = maxTokens,
+            stream = false,
+        });
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+            timeout.CancelAfter(TimeSpan.FromMinutes(3));
+            using var content = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"http://127.0.0.1:{enginePort}/v1/chat/completions") { Content = content };
+            using var response = await WarmUpHttp.SendAsync(request, timeout.Token).ConfigureAwait(false);
+        }
+        catch (Exception) when (!cancellation.IsCancellationRequested) { }
+    }
+
+    private static readonly HttpClient WarmUpHttp = new(new SocketsHttpHandler { UseProxy = false }) { Timeout = Timeout.InfiniteTimeSpan };
+
     private bool HasExpectedModel(JsonElement entry) =>
         entry.ValueKind == JsonValueKind.Object && entry.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String &&
         id.GetString()!.Contains(profile.ModelId, StringComparison.OrdinalIgnoreCase);

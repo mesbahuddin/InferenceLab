@@ -33,6 +33,7 @@
         "moeCacheMib": "auto",
         "mtpDraft": 0,
         "mmproj": "mmproj-BF16.gguf",
+        "warmUpTokens": 256,
         "extraArgs": []
       },
       "qwenGyro": {
@@ -83,6 +84,7 @@
         "moeCacheMib": "auto",
         "mtpDraft": 0,
         "mmproj": "mmproj-BF16.gguf",
+        "warmUpTokens": 256,
         "extraArgs": []
       },
       "qwenGyro": {

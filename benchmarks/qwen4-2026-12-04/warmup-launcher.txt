@@ -1,0 +1,8 @@
+﻿file cache emptied in 33 s
+  0.2 s  Starting | Loading Unsloth CUDA + MoE cache (Office · RTX 4070 Ti SUPER (16 GB)) at 64K context. You can stop while it loads.
+ 17.3 s  Starting | Warming up Qwen4 35B-A3B · IQ4_XS: reading the model in from the SSD so the first request runs at full speed.
+ 27.0 s  Running | Qwen4 35B-A3B · IQ4_XS is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default.
+first request: 21.0 s, prompt 322 at 142 tok/s, 1500 out at 80.1 tok/s
+requests.jsonl (20261204-152547-716-office-rtx4070tis-qwen4-35b): {"id":1,"started":"2026-12-04T15:26:14.9066138\u002B04:00","path":"/v1/chat/completions","model":"qwen4-35b-a3b","stream":false,"status":200,"seconds":20.986,"promptTokens":335,"cachedTokens":13,"ttft":null,"prefillTps":142.2,"thinkingTokens":1500,"answerTokens":0,"decodeTps":80.08,"draftAcceptance":null,"finish":"length"}
+
+Idle | Model unloaded. Select a model to start again.

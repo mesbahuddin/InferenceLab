@@ -82,3 +82,35 @@ a 7K-token answer, so it took 8× Caveling's time. On the short bug fix it match
 
 A request with `reasoning_effort` "medium" gets HTTP 400 from Qwen4's template (first run, compare.txt); Pi is not
 affected because its map sends low/high/xhigh.
+
+
+## Cold start and the launcher's warm-up (`warmup_test.py`, warmup.txt, `test-warmup-launcher.ps1`, warmup-launcher.txt)
+
+A launcher run from Pi on 2026-12-04 (14:41) showed the first request after load reading its 496-token prompt at
+26 tok/s (18.8 s to the first token) and decoding from ~30 tok/s up to ~85 over 30 s, while the engine's RAM grew
+from 3.6 to 19 GB. The next request ran at full speed. The sweep scripts never saw this because they send a warm-up
+request before timing.
+
+`warmup_test.py` empties the file cache (reads the 58 GB Gyro-S file), starts the engine with the launcher's
+arguments, runs a warm-up, then a real ~330-token request with 1,500 output tokens:
+
+| Warm-up | Warm-up time | Real request | Prompt reading | Decode (first 3 s windows) |
+|---|---|---|---|---|
+| none | – | 36.8 s | 27 tok/s | 61.8 (35, 46, 62…) |
+| "Say hi.", 16 tokens | 4.2 s | 37.9 s | 37 | 51.4 (43, 41, 71…) |
+| 1.8K-token code prompt, 64 tokens | 31.5 s | 22.6 s | 222 | 71.0 (39, 62, 69…) |
+| 1.8K-token code prompt, 512 tokens | 35.1 s | 18.4 s | 318 | 86.3 (80, 81, 86…) |
+| read part 1 into the file cache first | 14.7 s | 31.9 s | 44 | 61.7 (33, 47, 65…) |
+| read both parts first | 21.1 s | 30.8 s | 38 | 68.1 (39, 49, 76…) |
+| part 1 + "Say hi." | 19.2 s | 31.9 s | 40 | 62.9 (44, 41, 74…) |
+| short prompt, 512 tokens | 21.0 s | 22.4 s | 98 | 78.7 (68, 72, 80…) |
+| **short prompt, 256 tokens** (3 runs) | **7.4–8.8 s** | **17.8–20.8 s** | 170–342 | **79.0–88.7** (74–82 from the start) |
+
+Pre-reading the files barely helped, so the cost isn't the SSD: the engine sets each expert up the first time it is
+used. Generating does that; a short prompt with a 256-token answer did it in about 8 s, and load + warm-up + the
+first request took ~45 s instead of ~54 s. (The 512-token runs were no better; run-to-run spread is a few tok/s.)
+
+The launcher now sends that request (a CSV-parser prompt, `warmUpTokens` 256 in the `qwen4` block of systems.json,
+0 turns it off) straight to the engine port after load, shows "Warming up…", and only then reports Running; it is not
+listed as a request in the Monitor. Through the launcher from a cold cache (warmup-launcher.txt): loaded at 17.3 s,
+Running at 27.0 s, then the first request took 21.0 s with the prompt read at 142 tok/s and decode at 80.1 tok/s.

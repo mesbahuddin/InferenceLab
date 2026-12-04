@@ -30,6 +30,13 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         new("bonsai-2.5", "Ternary Bonsai 2.5 · 27B", "PrismML CUDA + MTP", "Agents, tool calling and image input", "bonsai-2.5-27b"),
     ];
 
+    // A request the launcher sends after load, before it reports Ready, or null for none. Qwen4's engine sets up each
+    // expert the first time it is used; a short prompt with a 256-token answer reaches full speed in about 9 s.
+    internal (string Prompt, int MaxTokens)? WarmUp(SystemProfile system) =>
+        Id == "qwen4-35b" && system.Qwen4.WarmUpTokens > 0
+            ? ("Write a Python function that parses a CSV line with quoted fields, with a docstring and three tests.", system.Qwen4.WarmUpTokens)
+            : null;
+
     internal EngineLaunch Prepare(string lab, SystemProfile system, int context, ThinkingLevel thinking, string runDirectory, int port)
     {
         if (context is not (65536 or 131072))
