@@ -4,7 +4,7 @@ Qwen4-35B-A3B: 35B parameters with 3B active (256 experts, 8 routed + 1 shared),
 built-in MTP head. 40 layers (3 Gated DeltaNet then 1 sparse attention, repeated), so only 10 layers keep a KV cache.
 Effort levels: xhigh / high (template default) / low / off.
 
-Machine: Office, RTX 4070 Ti SUPER 16 GB, i9-14900KF, 32 GB DDR5. The Home 3060 preset uses the same settings and
+Machine: RTX 4070 Ti SUPER 16 GB, i9-14900KF, 32 GB DDR5. The RTX 3060 preset uses the same settings and
 has not been measured.
 
 ## Files
@@ -66,7 +66,7 @@ medium → high, high → xhigh.
 
 ## Through the launcher (`test-launcher.ps1`, `run_compare.py`, compare.txt, compare.jsonl, answers\)
 
-Each model started from the launcher (Office preset, 64K, Default thinking), with Pi's "medium" request settings
+Each model started from the launcher (RTX 4070 Ti SUPER preset, 64K, Default thinking), with Pi's "medium" request settings
 (16,384-token thinking budget, 32,768 output tokens; Qwen4 gets `reasoning_effort` "high", which is what Pi's
 medium maps to). One run each.
 

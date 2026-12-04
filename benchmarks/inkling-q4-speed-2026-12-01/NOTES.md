@@ -1,6 +1,6 @@
 # Inkling 2 Mini Q4: DSpark drafter and MoE expert cache (2026-12-01)
 
-Setup: Office PC, RTX 4070 Ti SUPER 16 GB, i9-14900KF, 32 GB DDR5. Unsloth llama.cpp `b12827-mix-034de92`,
+Setup: RTX 4070 Ti SUPER 16 GB, i9-14900KF, 32 GB DDR5. Unsloth llama.cpp `b12827-mix-034de92`,
 `Inkling-2-Mini-UD-Q4_K_XL.gguf`, the launcher's exact Q4 arguments (fit target 768, `q4_0` KV, ubatch 128, batch 512,
 thinking budget 64). Each case: prose (short prompt), code (short prompt), and long (13,153-token C# source + code task),
 800 output tokens, seed 42, at temperature 1.0 (what the launcher uses) and 0. Script `run_q4.py`, raw rows in
@@ -37,7 +37,7 @@ At 128K: plain 58.8 / 59.6 / 57.4 (geo. 58.6); DSpark 3 49.2 / 91.0 / 61.2 (geo.
 
 ## Launcher change
 
-`InklingQ4Tuning.DsparkDraft` (systems.json `dsparkDraft`): Office = 3, Home (RTX 3060) = 0 until measured there. The
+`InklingQ4Tuning.DsparkDraft` (systems.json `dsparkDraft`): RTX 4070 Ti SUPER = 3, RTX 3060 = 0 until measured there. The
 12 GB card already runs Q4 partly from system RAM, and the 0.5 GB drafter would push more experts off the GPU.
 `test-gui-dspark.ps1` / `gui-dspark.txt`: through the launcher, a code request ran at 92.4 tok/s with 275/369 drafts
-accepted on the Office preset, and 60.2 tok/s plain on the Home preset; both unloaded cleanly.
+accepted on the RTX 4070 Ti SUPER preset, and 60.2 tok/s plain on the RTX 3060 preset; both unloaded cleanly.

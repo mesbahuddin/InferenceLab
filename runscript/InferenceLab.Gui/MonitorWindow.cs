@@ -7,6 +7,7 @@ using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using static InferenceLab.MonitorWindow;
 
 namespace InferenceLab;
 
@@ -46,8 +47,26 @@ internal sealed class MonitorContext
         Started, ready, stopped).Save(runDirectory);
 }
 
+// The Monitor as its own window (the "Pop out" mode). It hosts the same MonitorView the main window docks at its side;
+// the view is detached on close so the main window can take it back.
 internal sealed class MonitorWindow : Window
 {
+    internal MonitorWindow(MonitorView view)
+    {
+        Title = "InferenceLab Monitor";
+        Width = 940;
+        Height = 900;
+        MinWidth = 640;
+        MinHeight = 560;
+        Background = Page;
+        Foreground = Text;
+        FontFamily = new FontFamily("Segoe UI");
+        FontSize = 14;
+        UseLayoutRounding = true;
+        Content = view;
+        Closed += (_, _) => Content = null;
+    }
+
     internal static readonly Brush Page = Frozen(0x10, 0x15, 0x1E);
     internal static readonly Brush Card = Frozen(0x19, 0x22, 0x31);
     internal static readonly Brush Edge = Frozen(0x2B, 0x3A, 0x4C);
@@ -58,6 +77,28 @@ internal sealed class MonitorWindow : Window
     internal static readonly Brush Thinking = Frozen(0xF1, 0xB7, 0x6D);
     internal static readonly Brush Good = Frozen(0x71, 0xD6, 0xA7);
 
+    internal static TextBlock Caption(string text) => new() { Text = text, Foreground = Label, FontSize = 12 };
+
+    internal static Border CardOf(UIElement child) => new()
+    {
+        Background = Card, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7),
+        Padding = new Thickness(14, 11, 14, 12), Child = child,
+    };
+
+    internal static SolidColorBrush Frozen(byte r, byte g, byte b)
+    {
+        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+        brush.Freeze();
+        return brush;
+    }
+}
+
+// Live readings (hardware, engine, current request, this session, recent requests) and the Runs history. Shown docked
+// beside the launcher's controls by default, or in a MonitorWindow after "Pop out". Narrower than 780 px it switches
+// to a compact layout: fewer tile and stat columns and fewer request columns.
+internal sealed class MonitorView : UserControl
+{
+    private const double CompactBelow = 780;
     private readonly Func<MonitorContext?> source;
     private readonly DispatcherTimer timer;
     private readonly TextBlock header = new() { FontSize = 18, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
@@ -72,7 +113,7 @@ internal sealed class MonitorWindow : Window
     private readonly TextBlock phase = new() { FontSize = 15, FontWeight = FontWeights.SemiBold };
     private readonly TextBlock liveRate = new() { FontSize = 26, FontWeight = FontWeights.SemiBold, Foreground = Accent, HorizontalAlignment = HorizontalAlignment.Right };
     private readonly TextBlock liveDetail = new() { Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) };
-    private readonly TextBlock lastDetail = new() { Foreground = Label, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
+    private readonly TextBlock lastDetail = new() { Foreground = MonitorWindow.Label, FontSize = 12, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
     private readonly TextBlock statRequests = Stat(), statAverage = Stat(), statBest = Stat(), statTokens = Stat(), statPrompt = Stat();
     private readonly ProgressBar contextBar = new() { Height = 6, Minimum = 0, Maximum = 1, Background = Edge, Foreground = Accent, BorderThickness = new Thickness(0) };
     private readonly TextBlock contextText = new() { Foreground = Muted, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) };
@@ -81,22 +122,28 @@ internal sealed class MonitorWindow : Window
     private readonly RunsView runsView;
     private readonly Button liveTab = new() { Content = "_Live" }, runsTab = new() { Content = "_Runs" };
     private UIElement liveView = null!;
+    private readonly UniformGrid tiles = new() { Columns = 3, Margin = new Thickness(0, 14, 0, 0) };
+    private readonly UniformGrid stats = new() { Columns = 5 };
+    private readonly GridView grid = new();
+    private readonly List<(GridViewColumn Column, bool Compact)> columns = [];
+    private readonly Button dockButton = new();
+    private bool? compact;
+    private bool docked;
 
-    internal MonitorWindow(Func<MonitorContext?> source, IReadOnlyList<SystemProfile> systems, Action openMonitor)
+    // Raised by the header's "Pop out" (docked) or "Dock" (window) button.
+    internal event Action? DockToggleRequested;
+
+    internal MonitorView(Func<MonitorContext?> source, IReadOnlyList<SystemProfile> systems, Action openMonitor)
     {
         this.source = source;
-        Title = "InferenceLab Monitor";
-        Width = 940;
-        Height = 900;
-        MinWidth = 640;
-        MinHeight = 560;
-        Background = Page;
+        Background = MonitorWindow.Page;
         Foreground = Text;
         FontFamily = new FontFamily("Segoe UI");
         FontSize = 14;
         UseLayoutRounding = true;
+        AutomationProperties.SetAutomationId(this, "MonitorView");
+        AutomationProperties.SetName(this, "Monitor");
 
-        var tiles = new UniformGrid { Columns = 3, Margin = new Thickness(0, 14, 0, 0) };
         foreach (var tile in new[] { vram, load, power, temperature, ram, cpu })
             tiles.Children.Add(tile.Root);
 
@@ -110,7 +157,6 @@ internal sealed class MonitorWindow : Window
         var engineCard = CardOf(new StackPanel { Children = { engineCaption, engineEmpty, engineItems } });
         AutomationProperties.SetName(engineCard, "Engine details");
 
-        var stats = new UniformGrid { Columns = 5 };
         stats.Children.Add(StatBlock("Requests", statRequests));
         stats.Children.Add(StatBlock("Average decode", statAverage));
         stats.Children.Add(StatBlock("Best decode", statBest));
@@ -118,17 +164,17 @@ internal sealed class MonitorWindow : Window
         stats.Children.Add(StatBlock("Prompt tokens read", statPrompt));
         var session = CardOf(new StackPanel
         {
-            Children = { Caption("This session"), stats, new TextBlock { Text = "Largest context used", Foreground = Label, FontSize = 12, Margin = new Thickness(0, 10, 0, 4) }, contextBar, contextText },
+            Children = { Caption("This session"), stats, new TextBlock { Text = "Largest context used", Foreground = MonitorWindow.Label, FontSize = 12, Margin = new Thickness(0, 10, 0, 4) }, contextBar, contextText },
         });
 
-        var grid = new GridView();
-        foreach (var (title, path, width) in new[]
+        // The compact layout keeps the columns marked true: drafting and the total time are the least used.
+        foreach (var (title, path, width, inCompact) in new[]
                  {
-                     ("Time", "Time", 64), ("Prompt", "Prompt", 140), ("First token", "Ttft", 78), ("Prefill t/s", "Prefill", 76),
-                     ("Thinking", "Thinking", 70), ("Answer", "Answer", 64), ("Decode t/s", "Decode", 76), ("Draft", "Draft", 52),
-                     ("Total", "Total", 64), ("Finish", "Finish", 80),
+                     ("Time", "Time", 64, true), ("Prompt", "Prompt", 140, true), ("First token", "Ttft", 78, true), ("Prefill t/s", "Prefill", 76, true),
+                     ("Thinking", "Thinking", 70, true), ("Answer", "Answer", 64, true), ("Decode t/s", "Decode", 76, true), ("Draft", "Draft", 52, false),
+                     ("Total", "Total", 64, false), ("Finish", "Finish", 80, true),
                  })
-            grid.Columns.Add(new GridViewColumn { Header = title, DisplayMemberBinding = new Binding(path), Width = width });
+            columns.Add((new GridViewColumn { Header = title, DisplayMemberBinding = new Binding(path), Width = width }, inCompact));
         history.View = grid;
         AutomationProperties.SetName(history, "Recent requests");
 
@@ -141,7 +187,7 @@ internal sealed class MonitorWindow : Window
                 new Grid { Margin = new Thickness(0, 2, 0, 0), Children = { engineCard } },
                 new Grid { Margin = new Thickness(0, 12, 0, 0), Children = { live } },
                 new Grid { Margin = new Thickness(0, 12, 0, 0), Children = { session } },
-                new TextBlock { Text = "Recent requests (newest first, last 50)", Foreground = Label, FontSize = 12, Margin = new Thickness(0, 14, 0, 6) },
+                new TextBlock { Text = "Recent requests (newest first, last 50)", Foreground = MonitorWindow.Label, FontSize = 12, Margin = new Thickness(0, 14, 0, 6) },
             },
         };
         DockPanel.SetDock(top, Dock.Top);
@@ -169,17 +215,50 @@ internal sealed class MonitorWindow : Window
         AutomationProperties.SetAutomationId(overlay, "OverlayButton");
         overlay.Click += (_, _) => OverlayWindow.Toggle(source, openMonitor);
         DockPanel.SetDock(overlay, Dock.Right);
-        var tabs = new DockPanel { Margin = new Thickness(18, 12, 18, 0), LastChildFill = false, Children = { overlay, liveTab, runsTab } };
+        AutomationProperties.SetAutomationId(dockButton, "DockButton");
+        dockButton.Click += (_, _) => DockToggleRequested?.Invoke();
+        DockPanel.SetDock(dockButton, Dock.Right);
+        Docked = true;
+        var tabs = new DockPanel { Margin = new Thickness(18, 12, 18, 0), LastChildFill = false, Children = { overlay, dockButton, liveTab, runsTab } };
         var root = new DockPanel();
         DockPanel.SetDock(tabs, Dock.Top);
         root.Children.Add(tabs);
         root.Children.Add(new Grid { Children = { liveScroll, runsView } });
         Content = root;
         ShowView(runs: false);
+        SizeChanged += (_, e) => ApplyLayout(e.NewSize.Width < CompactBelow);
+        ApplyLayout(compactLayout: false);
 
+        // Loaded and Unloaded also fire when the view moves between the main window and its own window.
         timer = new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Background, (_, _) => Refresh(), Dispatcher);
         Loaded += (_, _) => { Refresh(); timer.Start(); };
-        Closed += (_, _) => timer.Stop();
+        Unloaded += (_, _) => timer.Stop();
+    }
+
+    // Docked: the button pops the Monitor out into its own window; in a window it docks it back beside the launcher.
+    internal bool Docked
+    {
+        get => docked;
+        set
+        {
+            docked = value;
+            dockButton.Content = value ? "Pop _out" : "_Dock";
+            dockButton.ToolTip = value ? "Move the Monitor into its own window" : "Dock the Monitor beside the launcher";
+        }
+    }
+
+    private void ApplyLayout(bool compactLayout)
+    {
+        if (compact == compactLayout)
+            return;
+        compact = compactLayout;
+        tiles.Columns = compactLayout ? 2 : 3;
+        stats.Columns = compactLayout ? 3 : 5;
+        grid.Columns.Clear();
+        foreach (var (column, inCompact) in columns)
+            if (!compactLayout || inCompact)
+                grid.Columns.Add(column);
+        columns[1].Column.Width = compactLayout ? 110 : 140;
     }
 
     private void ShowView(bool runs)
@@ -189,7 +268,7 @@ internal sealed class MonitorWindow : Window
         foreach (var (tab, selected) in new[] { (liveTab, !runs), (runsTab, runs) })
         {
             tab.Background = selected ? SelectedTab : Card;
-            tab.Foreground = selected ? Page : Text;
+            tab.Foreground = selected ? MonitorWindow.Page : Text;
             tab.FontWeight = selected ? FontWeights.SemiBold : FontWeights.Normal;
         }
     }
@@ -405,7 +484,7 @@ internal sealed class MonitorWindow : Window
             parts.Add($"{last.Seconds:0.0} s total");
             parts.Add(last.Finish == "length" ? "stopped at the output limit" : $"finish: {last.Finish}");
             lastDetail.Text = string.Join(" · ", parts);
-            lastDetail.Foreground = last.Finish is "length" or "aborted" || last.Status >= 400 ? Thinking : Label;
+            lastDetail.Foreground = last.Finish is "length" or "aborted" || last.Status >= 400 ? Thinking : MonitorWindow.Label;
         }
         else
             lastDetail.Text = "";
@@ -416,24 +495,9 @@ internal sealed class MonitorWindow : Window
 
     private static TextBlock Stat() => new() { FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 2, 0, 0) };
 
-    internal static TextBlock Caption(string text) => new() { Text = text, Foreground = Label, FontSize = 12 };
-
     private static StackPanel StatBlock(string caption, TextBlock value)
     {
         return new StackPanel { Margin = new Thickness(0, 6, 10, 0), Children = { Caption(caption), value } };
-    }
-
-    internal static Border CardOf(UIElement child) => new()
-    {
-        Background = Card, BorderBrush = Edge, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(7),
-        Padding = new Thickness(14, 11, 14, 12), Child = child,
-    };
-
-    private static SolidColorBrush Frozen(byte r, byte g, byte b)
-    {
-        var brush = new SolidColorBrush(Color.FromRgb(r, g, b));
-        brush.Freeze();
-        return brush;
     }
 
     // One hardware reading: label, value, a note, and a two-minute sparkline.

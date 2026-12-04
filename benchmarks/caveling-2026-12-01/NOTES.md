@@ -23,7 +23,7 @@ and Q4_K_M uses exactly the path already measured for Inkling Q4. NVFP4 (18,233,
 
 ## Launcher test
 
-`test-caveling.ps1` starts each model from the launcher (Office preset, 64K, Default thinking, DSpark 3 drafts) and runs
+`test-caveling.ps1` starts each model from the launcher (RTX 4070 Ti SUPER preset, 64K, Default thinking, DSpark 3 drafts) and runs
 `run_compare.py` through the 8080 pass-through with Pi's **medium** settings: `reasoning_effort` medium, a 16,384-token
 thinking budget, 32,768 output tokens, temperature 1.0, seed 42. Output: `compare.txt`, `results.jsonl`, `answers\`.
 
@@ -38,6 +38,6 @@ thinks 60-63% less on these prompts. Single runs only; the falling-sand output w
 
 ## Not done
 
-- The Home (RTX 3060) preset uses Caveling with DSpark off, like Inkling Q4 there. Caveling is 0.8 GB larger than the
+- The RTX 3060 preset uses Caveling with DSpark off, like Inkling Q4 there. Caveling is 0.8 GB larger than the
   Inkling Q4 file, so more of it will run from system RAM on 12 GB. Measure there before turning DSpark on.
 - 128K, Max thinking, Pi tool use and image input were not re-run with Caveling.

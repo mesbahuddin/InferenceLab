@@ -1,4 +1,4 @@
-# Monitor window: end-to-end check (2026-12-01, office PC, RTX 4070 Ti SUPER)
+# Monitor window: end-to-end check (2026-12-01, RTX 4070 Ti SUPER PC)
 
 `test-monitor.ps1` starts each model at 64K with thinking Default and, through the launcher's pass-through on 8080
 (engine on 18181), sends:

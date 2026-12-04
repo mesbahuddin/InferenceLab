@@ -1,6 +1,6 @@
 """Inkling 2 Mini Q4 on Unsloth llama.cpp b12827: plain vs DSpark drafter vs MoE expert cache.
 
-Every case starts llama-server with the launcher's exact Q4 arguments (Office preset, Default thinking:
+Every case starts llama-server with the launcher's exact Q4 arguments (RTX 4070 Ti SUPER preset, Default thinking:
 budget 64, no effort) plus the case's extra flags, then runs prose, code, and a ~15K-token code-context
 request at temperature 1.0 (the model card setting the launcher relies on) and 0 (comparable to 2026-11-25).
 """

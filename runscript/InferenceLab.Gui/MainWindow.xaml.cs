@@ -18,6 +18,10 @@ public partial class MainWindow : Window
     private string? lastRunDirectory;
     private MonitorContext? monitored;
     private MonitorWindow? monitorWindow;
+    private MonitorView? monitorView;
+    private readonly LauncherSettings settings = LauncherSettings.Load();
+    // How far the window moved left to fit the docked Monitor on screen; undone when the panel closes.
+    private double dockShift;
     private bool allowClosing;
     private bool closePending;
 
@@ -34,8 +38,19 @@ public partial class MainWindow : Window
             StatusDetails.Text = warning;
         // Detect after Loaded: the window is built before App.Run starts the dispatcher, so awaiting here
         // would resume off the UI thread and the selection update would fail silently.
-        Loaded += async (_, _) => await DetectGpuAsync();
-        Closed += (_, _) => { OverlayWindow.CloseIfOpen(); monitorWindow?.Close(); };
+        Loaded += async (_, _) =>
+        {
+            OpenMonitorAtStart();
+            await DetectGpuAsync();
+        };
+        Closed += (_, _) =>
+        {
+            if (MonitorHost.Child != null && MonitorColumn.ActualWidth > 0)
+                settings.MonitorWidth = Math.Round(MonitorColumn.ActualWidth);
+            settings.Save();
+            OverlayWindow.CloseIfOpen();
+            monitorWindow?.Close();
+        };
     }
 
     private async Task DetectGpuAsync()
@@ -205,22 +220,152 @@ public partial class MainWindow : Window
         Close();
     }
 
-    private void OnMonitor(object sender, RoutedEventArgs args) => ShowMonitor();
+    // Monitor: docked beside the controls (the default) or in its own window after "Pop out". The button toggles the
+    // docked panel; in window mode it brings the window forward.
+    private void OnMonitor(object sender, RoutedEventArgs args)
+    {
+        if (MonitorHost.Child != null)
+            CloseDocked();
+        else
+            ShowMonitor();
+    }
 
+    // Opens the Monitor the way it was last used (also called by the overlay).
     private void ShowMonitor()
     {
-        if (monitorWindow == null)
+        if (MonitorHost.Child != null)
         {
-            monitorWindow = new MonitorWindow(() => monitored, systems, ShowMonitor) { Owner = null };
-            monitorWindow.Closed += (_, _) => monitorWindow = null;
-            monitorWindow.Show();
+            BringForward();
+            return;
         }
-        else
+        if (monitorWindow != null)
         {
             if (monitorWindow.WindowState == WindowState.Minimized)
                 monitorWindow.WindowState = WindowState.Normal;
             monitorWindow.Activate();
+            return;
         }
+        if (settings.MonitorDocked)
+        {
+            BringForward();
+            OpenDocked();
+        }
+        else
+            OpenWindow();
+    }
+
+    // The launcher always starts with the Monitor docked, whatever was used last. The grown window is centred on its
+    // screen, and its height (957 px, room for the controls and the Monitor without scrolling) is capped to the screen.
+    private void OpenMonitorAtStart()
+    {
+        OpenDocked();
+        if (WindowState != WindowState.Normal)
+            return;
+        var work = ScreenArea.WorkAreaOf(this);
+        Height = Math.Min(Height, work.Height);
+        Left = work.Left + Math.Max(0, (work.Width - Width) / 2);
+        Top = work.Top + Math.Max(0, (work.Height - Height) / 2);
+        dockShift = 0;
+    }
+
+    // The overlay can open the Monitor while the launcher is minimized or behind other windows.
+    private void BringForward()
+    {
+        if (WindowState == WindowState.Minimized)
+            WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    private MonitorView MonitorViewInstance()
+    {
+        if (monitorView != null)
+            return monitorView;
+        monitorView = new MonitorView(() => monitored, systems, ShowMonitor);
+        monitorView.DockToggleRequested += () =>
+        {
+            if (MonitorHost.Child != null)
+            {
+                CloseDocked();
+                settings.MonitorMode = "window";
+                settings.Save();
+                OpenWindow();
+            }
+            else
+            {
+                monitorWindow?.Close();
+                settings.MonitorMode = "docked";
+                settings.Save();
+                OpenDocked();
+                Activate();
+            }
+        };
+        return monitorView;
+    }
+
+    private void OpenWindow()
+    {
+        var view = MonitorViewInstance();
+        view.Docked = false;
+        monitorWindow = new MonitorWindow(view) { Owner = null };
+        monitorWindow.Closed += (_, _) => monitorWindow = null;
+        monitorWindow.Show();
+    }
+
+    // Grows the window to the right by the panel width (shifting it left if that would leave the screen) and shows the
+    // Monitor there. The divider trades width between the controls and the panel without resizing the window.
+    private void OpenDocked()
+    {
+        var view = MonitorViewInstance();
+        view.Docked = true;
+        const double splitter = 6, minimumPanel = 420;
+        var panel = Math.Max(minimumPanel, settings.MonitorWidth);
+        ControlsColumn.Width = new GridLength(Math.Max(ControlsColumn.MinWidth, ControlsColumn.ActualWidth));
+        if (WindowState == WindowState.Normal)
+        {
+            var work = ScreenArea.WorkAreaOf(this);
+            var width = Math.Min(ActualWidth + splitter + panel, work.Width);
+            var left = Left;
+            if (left + width > work.Right)
+                left = Math.Max(work.Left, work.Right - width);
+            dockShift = Left - left;
+            Left = left;
+            Width = width;
+        }
+        SplitterColumn.Width = new GridLength(splitter);
+        MonitorColumn.MinWidth = minimumPanel;
+        MonitorColumn.Width = new GridLength(1, GridUnitType.Star);
+        MinWidth = 535 + splitter + minimumPanel;
+        MonitorSplitter.Visibility = Visibility.Visible;
+        MonitorHost.Child = view;
+        MonitorHost.Visibility = Visibility.Visible;
+    }
+
+    // Hides the panel, gives its width back (and undoes any shift that kept the window on screen), and remembers the
+    // panel width for next time.
+    private void CloseDocked()
+    {
+        if (MonitorHost.Child == null)
+            return;
+        var removed = MonitorColumn.ActualWidth + SplitterColumn.ActualWidth;
+        if (MonitorColumn.ActualWidth > 0)
+        {
+            settings.MonitorWidth = Math.Round(MonitorColumn.ActualWidth);
+            settings.Save();
+        }
+        MonitorHost.Child = null;
+        MonitorHost.Visibility = Visibility.Collapsed;
+        MonitorSplitter.Visibility = Visibility.Collapsed;
+        MonitorColumn.MinWidth = 0;
+        MonitorColumn.Width = new GridLength(0);
+        SplitterColumn.Width = new GridLength(0);
+        ControlsColumn.Width = new GridLength(1, GridUnitType.Star);
+        MinWidth = 535;
+        if (WindowState == WindowState.Normal)
+        {
+            Width = Math.Max(MinWidth, ActualWidth - removed);
+            Left += dockShift;
+        }
+        dockShift = 0;
     }
 
     private void OnChat(object sender, RoutedEventArgs args) => Open("http://127.0.0.1:8080");

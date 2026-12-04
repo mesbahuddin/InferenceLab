@@ -141,8 +141,8 @@ internal sealed record SystemProfile
     [
         new()
         {
-            Id = "home-rtx3060",
-            Name = "Home · RTX 3060 (12 GB)",
+            Id = "rtx3060",
+            Name = "RTX 3060 (12 GB)",
             GpuMatch = ["RTX 3060"],
             Description = "12 GB VRAM · 6-core Ryzen 5 3600 · 32 GB DDR4",
             InklingQ4 = new(),
@@ -152,8 +152,8 @@ internal sealed record SystemProfile
         },
         new()
         {
-            Id = "office-rtx4070tis",
-            Name = "Office · RTX 4070 Ti SUPER (16 GB)",
+            Id = "rtx4070tis",
+            Name = "RTX 4070 Ti SUPER (16 GB)",
             GpuMatch = ["4070 Ti SUPER", "4070 Ti"],
             Description = "16 GB VRAM · i9-14900KF · 32 GB DDR5",
             InklingQ4 = new() { DsparkDraft = 3 },
@@ -187,6 +187,19 @@ internal sealed record SystemProfile
             return (BuiltInDefaults, $"Could not parse systems.json ({ex.Message}); using built-in system profiles.");
         }
     }
+
+    // Before 2026-12-04 the presets were named after places ("Home · RTX 3060 (12 GB)", id "home-rtx3060"); older run
+    // folders and run.json files still carry those, so the Runs view maps them to the GPU-only names.
+    internal static string CurrentId(string id) => id switch
+    {
+        "home-rtx3060" => "rtx3060",
+        "office-rtx4070tis" => "rtx4070tis",
+        _ => id,
+    };
+
+    internal static string WithoutPlace(string name) =>
+        name.StartsWith("Home · ", StringComparison.Ordinal) ? name["Home · ".Length..]
+        : name.StartsWith("Office · ", StringComparison.Ordinal) ? name["Office · ".Length..] : name;
 
     internal static SystemProfile? MatchGpu(IReadOnlyList<SystemProfile> systems, GpuInfo? gpu)
     {

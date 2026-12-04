@@ -3,8 +3,8 @@
   "requestMonitor": true,
   "systems": [
     {
-      "id": "home-rtx3060",
-      "name": "Home · RTX 3060 (12 GB)",
+      "id": "rtx3060",
+      "name": "RTX 3060 (12 GB)",
       "gpuMatch": ["RTX 3060"],
       "description": "12 GB VRAM · 6-core Ryzen 5 3600 · 32 GB DDR4",
       "inklingQ4": {
@@ -54,8 +54,8 @@
       }
     },
     {
-      "id": "office-rtx4070tis",
-      "name": "Office · RTX 4070 Ti SUPER (16 GB)",
+      "id": "rtx4070tis",
+      "name": "RTX 4070 Ti SUPER (16 GB)",
       "gpuMatch": ["4070 Ti SUPER", "4070 Ti"],
       "description": "16 GB VRAM · i9-14900KF · 32 GB DDR5",
       "inklingQ4": {

@@ -1,0 +1,35 @@
+﻿  PASS launcher starts with the Monitor docked
+start: x 200 w 590 h 957
+1. Monitor opens docked by default
+  PASS MonitorView is inside the main window
+  PASS header button reads 'Pop out'
+  docked: x 200 w 1216 h 957, panel x 788 w 620 h 918
+  PASS window grew by 626 (expected 626)
+  request columns (compact): Time, Prompt, First token, Prefill t/s, Thinking, Answer, Decode t/s, Finish
+  PASS compact layout hides Draft and Total
+2. Monitor again closes the panel
+  PASS panel gone
+  PASS width back to 590
+3. At the right screen edge the window shifts left, then moves back
+  docked at edge: x 1344 w 1216 h 957 (work area right 2560)
+  PASS window stays on screen
+  PASS left edge restored to 1950
+4. Pop out, then Dock
+  PASS Monitor window opened with the view
+  PASS main window back to its own width
+  window columns (full): Time, Prompt, First token, Prefill t/s, Thinking, Answer, Decode t/s, Draft, Total, Finish
+  PASS full layout shows all columns
+  settings.json: { "MonitorMode": "window", "MonitorWidth": 620 }
+  PASS Monitor button reopens the window (mode remembered)
+  PASS Dock moves it back beside the launcher
+  settings.json: { "MonitorMode": "docked", "MonitorWidth": 620 }
+4b. Overlay double-click opens the docked Monitor and brings the launcher back
+  PASS overlay open (InferenceLab Overlay)
+True
+  PASS launcher Normal with the Monitor docked
+5. Live readings while an engine runs (Caveling, 64K)
+  Running | Caveling 2 Mini · Q4 is ready on Office · RTX 4070 Ti SUPER (16 GB) at 64K. Thinking default is Default.
+  PASS last request summary shown
+  PASS engine card shown
+  Idle | Model unloaded. Select a model to start again.
+failed: 0

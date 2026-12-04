@@ -188,7 +188,7 @@ internal static class RunHistory
             ModelName = info?.Model ?? profile?.Title ?? rest,
             ProfileId = info?.ProfileId ?? profile?.Id ?? "",
             EngineName = info?.Engine ?? profile?.Engine ?? "",
-            SystemName = info?.System ?? systems.FirstOrDefault(s => s.Id == systemId)?.Name ?? systemId,
+            SystemName = systems.FirstOrDefault(s => s.Id == SystemProfile.CurrentId(systemId))?.Name ?? SystemProfile.WithoutPlace(info?.System ?? systemId),
             Context = info?.Context,
             ThinkingLevel = info?.Thinking ?? "",
             LoadSeconds = info?.Ready is { } ready ? (ready - info.Started).TotalSeconds : null,

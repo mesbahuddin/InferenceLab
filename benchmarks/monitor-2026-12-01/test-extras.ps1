@@ -1,4 +1,4 @@
-# Check of the Monitor extras (2026-12-01): the engine details card and the always-on-top overlay, on all four engines.
+﻿# Check of the Monitor extras (2026-12-01): the engine details card and the always-on-top overlay, on all four engines.
 # For each engine: start at 64K, open the overlay, read both during a streamed coding request and after it, then unload.
 param([string[]]$Only)
 $ErrorActionPreference = 'Stop'
@@ -26,7 +26,15 @@ $engines = @(
     [pscustomobject]@{ Row = 'Qwen*'; Id = 'qwen3.8-flash-next-gyro-gyro-s' },
     [pscustomobject]@{ Row = '*Bonsai*'; Id = 'bonsai-2.5-27b' }) | ? { -not $Only -or $_.Id -in $Only }
 
+# Since 2026-12-04 the Monitor docks beside the launcher by default; this test drives its own window, so it sets
+# window mode for the run and puts the saved preference back at the end.
+$settingsFile = Join-Path $env:LOCALAPPDATA 'InferenceLab\settings.json'
+$savedSettings = if (Test-Path $settingsFile) { Get-Content $settingsFile -Raw } else { $null }
+New-Item -ItemType Directory -Force (Split-Path $settingsFile) | Out-Null
+Set-Content $settingsFile '{ "MonitorMode": "window" }' -Encoding utf8
 $p = Start-Process 'F:\InferenceLab\InferenceLab.exe' -PassThru; Start-Sleep 6; $p.Refresh(); $win = Win $p.Id 'InferenceLab'
+# The launcher starts with the Monitor docked: the first click closes the panel, the second opens the window.
+Invoke (ById $win 'MonitorButton'); Start-Sleep 1
 Invoke (ById $win 'MonitorButton'); Start-Sleep 1
 Invoke (ById (Win $p.Id 'InferenceLab Monitor') 'OverlayButton'); Start-Sleep 1
 "overlay with no model: $(Texts (Win $p.Id 'InferenceLab Overlay'))"
@@ -55,3 +63,5 @@ foreach ($e in $engines) {
 }
 Win $p.Id 'InferenceLab' | % { $_.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() }
 Start-Sleep 2; "launcher still running after close: $(-not $p.HasExited)"
+Start-Sleep 2
+if ($savedSettings) { Set-Content $settingsFile $savedSettings -Encoding utf8 -NoNewline } else { Remove-Item $settingsFile -ErrorAction SilentlyContinue }

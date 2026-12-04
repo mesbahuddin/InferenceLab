@@ -1,4 +1,4 @@
-# End-to-end check of the Monitor (2026-12-01): each engine runs behind the launcher's pass-through on 8080
+﻿# End-to-end check of the Monitor (2026-12-01): each engine runs behind the launcher's pass-through on 8080
 # (engine on 18181). Sends a plain request, a streamed request and a Pi tool-calling task through 8080, then
 # reads the Monitor window and requests.jsonl, and confirms both ports are free after unloading.
 param([string[]]$Only)
@@ -34,7 +34,15 @@ $engines = @(
     [pscustomobject]@{ Row = 'Qwen*'; Id = 'qwen3.8-flash-next-gyro-gyro-s' },
     [pscustomobject]@{ Row = '*Bonsai*'; Id = 'bonsai-2.5-27b' }) | ? { -not $Only -or $_.Id -in $Only }
 
+# Since 2026-12-04 the Monitor docks beside the launcher by default; this test drives its own window, so it sets
+# window mode for the run and puts the saved preference back at the end.
+$settingsFile = Join-Path $env:LOCALAPPDATA 'InferenceLab\settings.json'
+$savedSettings = if (Test-Path $settingsFile) { Get-Content $settingsFile -Raw } else { $null }
+New-Item -ItemType Directory -Force (Split-Path $settingsFile) | Out-Null
+Set-Content $settingsFile '{ "MonitorMode": "window" }' -Encoding utf8
 $p = Start-Process 'F:\InferenceLab\InferenceLab.exe' -PassThru; Start-Sleep 6; $p.Refresh(); $win = $A::FromHandle($p.MainWindowHandle)
+# The launcher starts with the Monitor docked: the first click closes the panel, the second opens the window.
+Invoke (ById $win 'MonitorButton'); Start-Sleep 1
 Invoke (ById $win 'MonitorButton'); Start-Sleep 1
 "monitor before start: $(MonitorText $p)"
 foreach ($e in $engines) {
@@ -80,3 +88,5 @@ $main = $A::RootElement.FindFirst($TS::Children, (New-Object System.Windows.Auto
     (New-Object System.Windows.Automation.PropertyCondition($A::ProcessIdProperty, $p.Id)),
     (New-Object System.Windows.Automation.PropertyCondition($A::NameProperty, 'InferenceLab')))))
 $main.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+Start-Sleep 2
+if ($savedSettings) { Set-Content $settingsFile $savedSettings -Encoding utf8 -NoNewline } else { Remove-Item $settingsFile -ErrorAction SilentlyContinue }

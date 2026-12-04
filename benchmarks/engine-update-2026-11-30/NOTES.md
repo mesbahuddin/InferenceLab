@@ -68,12 +68,12 @@ The 3060 PC's launcher added a **Target system** picker, per-GPU tuning in `syst
 Merged result:
 - The 3060 version's structure is kept: system picker, `systems.json`, per-system tuning, `ResolveEngineFile` fallback, `--alias` on Inkling Q4, and profile id `bonsai-2.5` with alias `bonsai-2.5-27b`.
 - The preferred engine paths now point to the 2026-11-30 engines. Strata uses 0.1.70 first and falls back to 0.1.67, with Python from the desktop app's control folder.
-- Bonsai files are chosen per system. Home (3060) uses PTQ1_0-mtp + mmproj-Q8_0, with `q8_0`/`q4_0` KV. Office (4070 Ti SUPER) uses Q2_0-mtp + mmproj-BF16, with `q8_0`/`q8_0`. Both live in `models\bonsai-2.5\`; the files on this PC were moved there from `models\bonsai\`.
+- Bonsai files are chosen per system. The RTX 3060 uses PTQ1_0-mtp + mmproj-Q8_0, with `q8_0`/`q4_0` KV. The RTX 4070 Ti SUPER uses Q2_0-mtp + mmproj-BF16, with `q8_0`/`q8_0`. Both live in `models\bonsai-2.5\`; the files on this PC were moved there from `models\bonsai\`.
 - Bonsai uses the 3060 version's thinking budgets and budget message, plus the model card's sampling settings (temp 1.0, top-p 0.95, top-k 20).
-- Bug fix: GPU auto-detection ran from the window constructor before the dispatcher started. Its UI update then ran off the UI thread and failed silently, so the first preset (Home) was always used. It now runs on `Loaded`. This went unnoticed on the 3060 because Home is the first preset.
+- Bug fix: GPU auto-detection ran from the window constructor before the dispatcher started. Its UI update then ran off the UI thread and failed silently, so the first preset (RTX 3060) was always used. It now runs on `Loaded`. This went unnoticed on the 3060 because the RTX 3060 preset is the first one.
 - Backups: `runscript\InferenceLab.Gui.pre-merge-2026-11-30\` and `InferenceLab.previous-2026-11-30-4profiles.exe`.
 
-GUI test of the merged build on this PC (`test-gui-merged.ps1`, output in `gui-merged.txt`): the GPU was auto-detected and **Office** was selected. All 9 profile/context/thinking cases passed. Every Stop & unload freed the port and the engine, and stopping during a start worked. Bonsai loaded `Q2_0-mtp` from `models\bonsai-2.5`; peak VRAM was 13.0 GB at 64K and 15.4 GB at 128K. Closing the window with Q3 running: the UI Automation `Close()` call didn't reach the window in this run, but a WM_CLOSE closed it in 7 s with the engine stopped, the port free, and VRAM back to idle.
+GUI test of the merged build on this PC (`test-gui-merged.ps1`, output in `gui-merged.txt`): the GPU was auto-detected and the **RTX 4070 Ti SUPER** preset was selected. All 9 profile/context/thinking cases passed. Every Stop & unload freed the port and the engine, and stopping during a start worked. Bonsai loaded `Q2_0-mtp` from `models\bonsai-2.5`; peak VRAM was 13.0 GB at 64K and 15.4 GB at 128K. Closing the window with Q3 running: the UI Automation `Close()` call didn't reach the window in this run, but a WM_CLOSE closed it in 7 s with the engine stopped, the port free, and VRAM back to idle.
 
 ## Max thinking level for Inkling (2026-12-01)
 

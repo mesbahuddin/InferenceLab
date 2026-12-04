@@ -1,4 +1,4 @@
-# Qwen4 35B-A3B vs Caveling 2 Mini Q4 vs Gyro-S, each started from the launcher (Office preset, 64K, Default thinking).
+﻿# Qwen4 35B-A3B vs Caveling 2 Mini Q4 vs Gyro-S, each started from the launcher (RTX 4070 Ti SUPER preset, 64K, Default thinking).
 # For each model: start it, check the engine card, run run_compare.py through the 8080 pass-through, then unload.
 param([int]$Repeats = 1, [string[]]$Only)
 $ErrorActionPreference = 'Stop'
@@ -36,7 +36,7 @@ foreach ($m in $models) {
         "=== $($m.Id): $(WaitStatus $win '^Running' 600) (load $([math]::Round($sw.Elapsed.TotalSeconds)) s)"
         "    /v1/models: $((curl.exe -s http://127.0.0.1:8080/v1/models | ConvertFrom-Json).data.id -join ', ')"
         & python "$PSScriptRoot\run_compare.py" $m.Label $m.Id $Repeats
-        $t = Texts (Win $p.Id 'InferenceLab Monitor'); if ($t -match '(Engine · .*?)\| Current request') { "    engine card: $($Matches[1])" }
+        $t = Texts $(if ($d = ById $win 'MonitorView') { $d } else { Win $p.Id 'InferenceLab Monitor' }); if ($t -match '(Engine · .*?)\| Current request') { "    engine card: $($Matches[1])" }
     } catch { "=== $($m.Id) FAIL $_" }
     Invoke (ById $win 'StopButton'); "    $(WaitStatus $win '^(Idle|Engine error)' 60)"
     Start-Sleep 3
