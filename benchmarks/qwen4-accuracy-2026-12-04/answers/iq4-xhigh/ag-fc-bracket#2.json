@@ -1,0 +1,101 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll build the two plates and fuse them.",
+  "reasoning_content": "Let me plan: Base plate 50 x 30 mm, 4 mm thick, lying flat: box Length=50 (X), Width=30 (Y), Height=4 (Z), positioned at (0,0,0).\n\nUpright wall along one 50 mm edge (the edge along X at Y=0), 4 mm thick, so the bracket is 30 mm tall overall. So upright wall occupies full height 30 mm in Z? \"so the bracket is 30 mm tall overall\" \u2014 the upright wall top at Z=30. So wall: Length=50 (X), Width=4 (Y), Height=30 (Z), position (0,0,0). It overlaps the base plate region (0..50, 0..4, 0..4) but fuse handles that. Actually wall from Z=0 to 30 includes the base plate region \u2014 fuse gives union, fine.\n\nAlternatively wall sits on top of base: Z=4 to 30 \u2192 height 26, total 30. Either way fuse works. Let me use wall height 26 at Z=4? Hmm, overlapping fuse is fine too. Simpler: wall from Z=0 to 30 (height 30) at y 0..4. But then the base plate effective is 0..30 in X, 0..30 in Y with wall in corner. Total height 30. That satisfies everything.\n\nLet me do wall height 30, at (0,0,0). Actually to be more clean physically (wall stands on base plate), use wall Z=4, height 26. Both give same fused solid shape? With wall from 0 to 30: fused shape = base \u222a wall = union, which is the same as base(0..30 x 0..30 x 0..4) \u222a (wall 0..50 x 0..4 x 4..30). Yes identical shapes. I'll do wall Z=4, height=26 to avoid duplicate overlap... actually overlapping is fine and fuse handles it. I'll do height 30 at z=0? Let me choose wall Z=4 height 26 \u2014 cleaner. Hmm, but the \"30 mm tall overall\" \u2014 total = 4 + 26 = 30. Good.\n\nLet me create both then fuse.\n\nThen verify with fc_get_properties and list objects. Maybe export? Not requested. Just fuse.\n\nI'll create both primitives in one block, then fuse.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "mUlgtt1Ygsgk95puJ2MaL4nPdwP6fc5E"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":26,\"x\":0,\"y\":0,\"z\":4}"
+    },
+    "id": "H8l1JQAz1tlAOsbrt3xaH0HYbQ5Jc7Gu"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "mUlgtt1Ygsgk95puJ2MaL4nPdwP6fc5E",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "H8l1JQAz1tlAOsbrt3xaH0HYbQ5Jc7Gu",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Now fuse. Base plate 50x30 at z 0..4, wall 50x4 at y 0..4, z 4..30 \u2192 overall height 30.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "24eH0NIegrgie3y4yQcdYDeYwI6xu49D"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "24eH0NIegrgie3y4yQcdYDeYwI6xu49D",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Wait \u2014 the wall is 4 mm thick but the base plate is 30 mm deep; the wall spans the full 50 mm edge. Good. But the wall sits on top of the base plate (z=4..30) \u2192 total height = 4 + 26 = 30. Correct.\n\nHmm, but \"a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall\" \u2014 the overall height is 30 mm. Yes.\n\nLet me verify with get_properties and list objects.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "fzDrCEDk32eDEnnJLyrAKAQLy2ipj3Ht"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_list_objects",
+     "arguments": "{}"
+    },
+    "id": "mjFuZw2Zj8xptJcWqj01JKblVLQA4u36"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "fzDrCEDk32eDEnnJLyrAKAQLy2ipj3Ht",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "mjFuZw2Zj8xptJcWqj01JKblVLQA4u36",
+  "content": "[{\"name\": \"BasePlate\", \"type\": \"box\", \"visible\": false}, {\"name\": \"UprightWall\", \"type\": \"box\", \"visible\": false}, {\"name\": \"Bracket\", \"type\": \"fuse\", \"visible\": true}]"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. The bracket is modeled as a single fused solid:\n\n**Bracket** (`fuse` of `BasePlate` + `UprightWall`)\n- **Base plate:** 50 \u00d7 30 \u00d7 4 mm, lying flat on the XY plane (z = 0 \u2192 4)\n- **Upright wall:** 50 mm long along the front edge (y = 0 \u2192 4, full 50 mm in X), rising from the top of the base to z = 30 (26 mm above it)\n- **Overall bounding box:** 50 \u00d7 30 \u00d7 30 mm \u2014 so the wall is 4 mm thick and the bracket stands 30 mm tall, as specified.\n\nThe two boxes are fused into one object named `Bracket` (the input primitives are now hidden as its children). Let me know if you'd like fillets, holes, or a STEP/STL export.",
+  "reasoning_content": "Bounding box: 50 x 30 x 30. Good \u2014 height overall 30 mm as requested.\n\nWait \u2014 the wall was placed on top of the base plate (z=4..30), giving total height 30. But then the wall sits atop the base, and the base is still full 30 deep. That's an L-bracket where wall sits on the end of the base. Overall 30 mm tall \u2713. Base plate 50x30x4 flat \u2713. Wall 4 mm thick along the 50 mm edge \u2713.\n\nHmm, one consideration: should the wall be flush with the base's edge and extend to the full 30 mm height including the base thickness (i.e., wall from z=0 to 30)? Same resulting solid shape either way since the fused solid is identical: base 0..50 x 0..30 x 0..4 plus wall region 0..50 x 0..4 x 0..30 \u2014 the union is the same shape. So no difference.\n\nDone. Should I rename the object? It's named Bracket \u2713. Maybe export not requested.\n\nLet me give a summary."
+ }
+]

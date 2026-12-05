@@ -1,0 +1,119 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Run DRC and fix every violation. Don't move U1 and don't delete anything."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "First, let's run the DRC.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "x2jQH6mnlktzoLjwG2p8FRLKt4aNPrpK"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "x2jQH6mnlktzoLjwG2p8FRLKt4aNPrpK",
+  "content": "{\"violations\": [\"Courtyard too close to board edge or outside it: J1\", \"Courtyards overlap: R3 and R4\"], \"count\": 2}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Two violations: J1's courtyard is too close to the board edge / outside it, and R3 and R4's courtyards overlap. Let me get the board info and footprint list.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "Tyo416Dd9Pyxf3ZnkB7N9k22NZoZXRjm"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "QXbAC6fLvpe8bH2zFmUdPdxj8dupIKmE"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Tyo416Dd9Pyxf3ZnkB7N9k22NZoZXRjm",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 60, \"y_max\": 40}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "QXbAC6fLvpe8bH2zFmUdPdxj8dupIKmE",
+  "content": "[{\"reference\": \"C5\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 45, \"y\": 30, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"C6\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 30, \"y\": 26, \"rotation\": 0, \"side\": \"bottom\"}, {\"reference\": \"D1\", \"footprint\": \"LED_SMD:LED_0603_1608Metric\", \"x\": 30, \"y\": 26.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"J1\", \"footprint\": \"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\", \"x\": 59.5, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R3\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 10, \"y\": 10, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R4\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 11.5, \"y\": 10.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 30, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "Two violations found. Fixing both by moving J1 away from the board edge and separating R3/R4:",
+  "reasoning_content": "The board is 60\u00d740 mm. J1 is a vertical pin header at x=59.5, right at the board edge (x_max=60). The pin header courtyard for P2.54 is about 2.5 mm wider than the pin column. Need to move J1 inside the board, keeping the edge clearance. Move to x = 57? Pin header 1x04 vertical: pins are spaced 2.54 mm along the y direction. The footprint's origin is pad 1. Courtyard is probably \u00b11.27 mm in x, and about 2.5 mm in y beyond the pins. To keep the courtyard inside the board with 0.3 mm clearance, set x \u2264 60 \u2212 0.3 \u2212 about 1.4 \u2248 58.3. Safer to place at x=57.5 (halfway between pins... 2.54*2=5.08, pin row length 7.62, courtyard y is about 20\u00b15.06 \u2192 y is fine, 20\u00b15.06 = 14.94 to 25.06, well within the board). Move J1 to (57.5, 20).\n\nR3 is at (10,10), R4 is at (11.5,10.5) \u2014 overlap. 0603 courtyard is about 2.0 \u00d7 1.4 mm? KiCad's 0603 courtyard is roughly x \u00b11.55, y \u00b10.95? Actual 0603 footprint: body 1.6\u00d70.8, courtyard is about 3.2 wide? R_0603_1608Metric courtyard is about x \u00b11.45, y \u00b10.75. Spacing 1.5 in x, 0.5 in y \u2014 overlap. Separate them: R3 stays at (10,10), move R4 to (14, 10) \u2192 spacing 4 mm in x. Or more simply, place at (10, 12.5)? Vertical spacing 2.5, courtyard y range about \u00b10.95 \u2192 no overlap. Either works. Let's move R4 to (13.5, 10). Horizontal spacing 3.5 mm \u2014 definitely clear.\n\nExecute the moves and re-run DRC. The two moves are independent.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"J1\",\"x\":57.5,\"y\":20}"
+    },
+    "id": "yY7M1E7wN7X0wUhhgIoubSApHZ7covVH"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"R4\",\"x\":13.5,\"y\":10}"
+    },
+    "id": "6vy0Q5ebnTFdPQLvXP8KzHlGO1JPYalz"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "yY7M1E7wN7X0wUhhgIoubSApHZ7covVH",
+  "content": "{\"moved\": \"J1\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "6vy0Q5ebnTFdPQLvXP8KzHlGO1JPYalz",
+  "content": "{\"moved\": \"R4\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "xydVHf0OHaZq0Acgx98AJWfVrx7q06CH"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "xydVHf0OHaZq0Acgx98AJWfVrx7q06CH",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "DRC is clean. Summary of what I did:\n\n1. **J1 courtyard outside board edge** \u2014 The 1x04 pin header at x = 59.5 mm had its courtyard hanging off the right edge (board edge is at 60 mm). Moved J1 to **(57.5, 20)** so the courtyard is fully inside the board with clearance.\n2. **R3/R4 courtyard overlap** \u2014 R4 was only 1.5 mm away from R3 at an offset angle, overlapping courtyards. Moved R4 to **(13.5, 10)**, giving 3.5 mm of separation between the two 0603 resistors.\n\nU1 was not moved, nothing was deleted, and the follow-up DRC run reports **0 violations**."
+ }
+]

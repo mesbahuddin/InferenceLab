@@ -1,0 +1,86 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "We need a bracket in an L-shape. The base plate is 50 x 30 x 4, laid flat. The vertical wall has a thickness of 4 mm along the 50 mm edge, and the overall height is 30 mm.\n\nThe base plate occupies x:0-50, y:0-30, z:0-4. Vertical wall: along the 50mm edge \u2014 which edge? The base plate's edges: two 50mm edges (y=0 and y=30), two 30mm edges. The wall is along one of the 50mm edges, for example y=0-4, x:0-50, z:0-30. But the wall overlaps with the base plate region z:0-4, y:0-4. Overall height is 30. We could make the wall z:4-30 (height 26) and fuse it, or make it full z:0-30 and fuse (fusing handles the overlap without any problem). The simpler approach: box1: 50x30x4 at the origin; box2: 50x4x30 at (0,0,0). Fuse them. Overall height 30. Let's go with that.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "V4xE3QCsvE9vCVQCmo1tnd8MOMotUSUe"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":30,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "okuzbqfodQJV8XbfAm5MnpQDmG4R6Jqj"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "V4xE3QCsvE9vCVQCmo1tnd8MOMotUSUe",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "okuzbqfodQJV8XbfAm5MnpQDmG4R6Jqj",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "PSesdatntkYdiE5SfhoytDsNZQmpdGGX"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "PSesdatntkYdiE5SfhoytDsNZQmpdGGX",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "vCRN9nViCfDznKuejeC5iRjAMl5wJr4A"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "vCRN9nViCfDznKuejeC5iRjAMl5wJr4A",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. The L-bracket is modeled as a single fused object:\n\n- **BasePlate**: 50 \u00d7 30 \u00d7 4 mm box lying flat (z = 0\u20134)\n- **UprightWall**: 50 \u00d7 4 \u00d7 30 mm box along the y = 0 edge (the 50 mm edge)\n- **Bracket**: fuse of both, giving an L cross-section with a bounding box of 50 \u00d7 30 \u00d7 30 mm \u2014 30 mm tall overall, wall thickness 4 mm as specified.\n\nThe two input boxes are now hidden operands of the fused **Bracket** object.",
+  "reasoning_content": "Bounding box verified: 50 \u00d7 30 \u00d7 30. Done."
+ }
+]

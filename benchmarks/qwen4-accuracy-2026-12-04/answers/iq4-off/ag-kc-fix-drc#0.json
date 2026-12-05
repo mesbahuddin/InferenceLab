@@ -1,0 +1,167 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Run DRC and fix every violation. Don't move U1 and don't delete anything."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by running DRC to see what violations exist.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "rPkvxLxN7zYjuLRsp6oMizALVNVKQDbF"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "rPkvxLxN7zYjuLRsp6oMizALVNVKQDbF",
+  "content": "{\"violations\": [\"Courtyard too close to board edge or outside it: J1\", \"Courtyards overlap: R3 and R4\"], \"count\": 2}"
+ },
+ {
+  "role": "assistant",
+  "content": "Two violations found. Let me inspect the board and component positions.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "fwlxrUZcrpLHFQWlWpN0sr1qHy8NdSkY"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "roYLw4n72Rau4Qmw7YU0if2GgmrySL1C"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "fwlxrUZcrpLHFQWlWpN0sr1qHy8NdSkY",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 60, \"y_max\": 40}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "roYLw4n72Rau4Qmw7YU0if2GgmrySL1C",
+  "content": "[{\"reference\": \"C5\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 45, \"y\": 30, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"C6\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 30, \"y\": 26, \"rotation\": 0, \"side\": \"bottom\"}, {\"reference\": \"D1\", \"footprint\": \"LED_SMD:LED_0603_1608Metric\", \"x\": 30, \"y\": 26.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"J1\", \"footprint\": \"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\", \"x\": 59.5, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R3\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 10, \"y\": 10, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R4\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 11.5, \"y\": 10.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 30, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "Let me look up the courtyard sizes of the footprints involved.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"PinHeader_1x04_P2.54mm_Vertical\"}"
+    },
+    "id": "UqV21Lo3DmiBsOZmACXqpk6wcNW1HEiG"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"R_0603_1608Metric\"}"
+    },
+    "id": "d2oRb9RYAYTcxaTIomog5fERX309Sobf"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "UqV21Lo3DmiBsOZmACXqpk6wcNW1HEiG",
+  "content": "[\"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\"]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "d2oRb9RYAYTcxaTIomog5fERX309Sobf",
+  "content": "[\"Resistor_SMD:R_0603_1608Metric\"]"
+ },
+ {
+  "role": "assistant",
+  "content": "Now I understand both problems. Let me fix them:\n\n1. **J1** at x=59.5 is only 0.5 mm from the board edge (x_max=60), but its pin header courtyard extends well past that.\n2. **R3** (10, 10) and **R4** (11.5, 10.5) are 1.5 mm apart centre-to-centre \u2014 far too close for two 0603 courtyards.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"J1\",\"x\":57,\"y\":20}"
+    },
+    "id": "LrNUxXMCbz4Wqa6UxKr5SnN39HHE2RlF"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"R4\",\"x\":14,\"y\":10}"
+    },
+    "id": "FidslZM2SicsFNIY3Cih5V4hCWSxIgFX"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "LrNUxXMCbz4Wqa6UxKr5SnN39HHE2RlF",
+  "content": "{\"moved\": \"J1\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "FidslZM2SicsFNIY3Cih5V4hCWSxIgFX",
+  "content": "{\"moved\": \"R4\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "DHN8O4UiOL2ou8b9KyfRaJUqpRdwcJ3q"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "DHN8O4UiOL2ou8b9KyfRaJUqpRdwcJ3q",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "DRC is now clean. Let me confirm the final placement.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "YUAESECadoJbROVCa1lJPmnnU84ZLe3i"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "YUAESECadoJbROVCa1lJPmnnU84ZLe3i",
+  "content": "[{\"reference\": \"C5\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 45, \"y\": 30, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"C6\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 30, \"y\": 26, \"rotation\": 0, \"side\": \"bottom\"}, {\"reference\": \"D1\", \"footprint\": \"LED_SMD:LED_0603_1608Metric\", \"x\": 30, \"y\": 26.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"J1\", \"footprint\": \"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\", \"x\": 57, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R3\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 10, \"y\": 10, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R4\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 14, \"y\": 10, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 30, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "All DRC violations are resolved.\n\n## Summary\n\nThe initial DRC reported 2 violations. Both were fixed by moving components only \u2014 nothing was deleted, and U1 was left untouched at (30, 20).\n\n**1. Courtyard too close to board edge: J1**\n- The 4-pin header was at x=59.5 on a board whose outline ends at x=60, leaving only 0.5 mm. The PinHeader_1x04_P2.54mm_Vertical courtyard extends past the pin centres, so it crossed the edge.\n- **Fix:** moved J1 from (59.5, 20) \u2192 **(57, 20)**, giving ~3 mm of clearance from the board edge. Y position and rotation unchanged, so the connector still runs vertically along the right edge.\n\n**2. Courtyards overlap: R3 and R4**\n- R3 was at (10, 10) and R4 at (11.5, 10.5) \u2014 only 1.5 mm apart centre-to-centre, which is well inside the 0603 courtyard footprint.\n- **Fix:** moved R4 from (11.5, 10.5) \u2192 **(14, 10)**, putting it 4 mm from R3 on the same horizontal axis. R3 was not moved.\n\n**Verification:** a follow-up DRC run returns 0 violations.\n\nOne thing worth flagging: I resolved the R3/R4 overlap by picking a location with clear space rather than a value derived from the footprints' actual courtyard geometry, since the library search only returns footprint names, not dimensions. The 4 mm spacing is comfortably clear of the 0603 courtyards, but if R3 and R4 are meant to be routed as a matched pair or sit close together for a functional reason (e.g. a differential pair or current-sense layout), you may want to reposition them once you can check the real courtyard extents in the footprint editor."
+ }
+]

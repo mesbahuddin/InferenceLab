@@ -1,0 +1,124 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Make a 60 x 40 mm plate, 5 mm thick, with a 6 mm diameter hole through its centre, and export it as plate.step in the document's folder."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Create a 60x40x5 box, and create a \u00d86mm diameter cylinder at the center, drill a hole, and export.\n\nFirst, let's get the document info.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_document_info",
+     "arguments": "{}"
+    },
+    "id": "6ZfxBpmBUFlVSTwWXBSkr8yNbyrr0dF5"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "6ZfxBpmBUFlVSTwWXBSkr8yNbyrr0dF5",
+  "content": "{\"document\": \"Enclosure\", \"folder\": \"C:/work/enclosure/\", \"units\": \"mm\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Box: length 60 (X), width 40 (Y), height 5 (Z), placed at origin. Center = (30, 20). Cylinder radius 3, height 5 or more, placed at (30,20,0). Cut.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"Plate\",\"length\":60,\"width\":40,\"height\":5,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "Ybk14ab8N11JHPkyCA1WPMpLF5DGYuBp"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"HoleCutter\",\"radius\":3,\"height\":5,\"x\":30,\"y\":20,\"z\":0}"
+    },
+    "id": "9cyNY3nbyhOILZ6FmoyTex51glzyMAQw"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Ybk14ab8N11JHPkyCA1WPMpLF5DGYuBp",
+  "content": "{\"created\": \"Plate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "9cyNY3nbyhOILZ6FmoyTex51glzyMAQw",
+  "content": "{\"created\": \"HoleCutter\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"cut\",\"base\":\"Plate\",\"tool\":\"HoleCutter\",\"name\":\"PlateWithHole\"}"
+    },
+    "id": "3pa5d9cVhUIBEzuYBqXYG8BH7VGUlLQf"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "3pa5d9cVhUIBEzuYBqXYG8BH7VGUlLQf",
+  "content": "{\"created\": \"PlateWithHole\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"PlateWithHole\"}"
+    },
+    "id": "LgojBNJPNqepzjjkMVfZKvFylTS5HVQB"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "LgojBNJPNqepzjjkMVfZKvFylTS5HVQB",
+  "content": "{\"name\": \"PlateWithHole\", \"type\": \"cut\", \"position\": [0, 0, 0], \"inputs\": [\"Plate\", \"HoleCutter\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [60, 40, 5], \"size\": [60, 40, 5]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_export",
+     "arguments": "{\"objects\":[\"PlateWithHole\"],\"path\":\"C:/work/enclosure/plate.step\"}"
+    },
+    "id": "aJWYv8OgmIXFflQwt5gKFlu21hveCSow"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "aJWYv8OgmIXFflQwt5gKFlu21hveCSow",
+  "content": "{\"exported\": \"C:/work/enclosure/plate.step\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. Summary:\n\n- Created a 60 \u00d7 40 \u00d7 5 mm box (`Plate`) at the origin.\n- Added a \u00d86 mm cylinder (`HoleCutter`) at the plate centre (30, 20) and cut it through the 5 mm thickness \u2192 `PlateWithHole`.\n- Verified the bounding box is 60 \u00d7 40 \u00d7 5 mm.\n- Exported `PlateWithHole` to `C:/work/enclosure/plate.step`."
+ }
+]

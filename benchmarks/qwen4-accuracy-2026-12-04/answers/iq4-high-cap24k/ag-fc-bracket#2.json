@@ -1,0 +1,87 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Let me think about the geometry. A base plate laid flat: 50 x 30 mm, 4 mm thick. The upright wall is 4 mm thick along one 50 mm edge, and the total height of the bracket is 30 mm.\n\nThe base plate is placed on the XY plane at Z=0 to 4, with X=50, Y=30. The upright wall is along one 50 mm edge \u2014 the edge at Y=0 (or Y=30). The wall thickness is 4 mm, and the height from the bottom is 30 mm? \"The overall height of the bracket is 30 mm\" \u2014 total height 30 mm. So the wall extends up to Z=30. The wall can be at X=0..50, Y=0..4, Z=0..30 (overlapping with the base at the bottom). Fuse these.\n\nWall: length 50 (X), width 4 (Y), height 30 (Z), position (0,0,0). Base: length 50, width 30, height 4, position (0,0,0). Cut or fuse? The user says \"fuse into a single object.\" The wall sits on top of the base's region, overlapping from Z 0-4. Fusing is no problem. But should the wall sit on top of the base (Z=4..34, total height 34)? Total height is specified as 30, so the wall's top edge is at Z=30. Fusing the overlapping boxes still works.\n\nAs an alternative, one could make the wall Z=4..30 and the base Z=0..4 to avoid overlap, but fusing would still work fine. The simplest approach: two boxes sharing an overlap, fused together.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "fteFw7KgK4CaXswNbNIw8u64Pyd5fRug"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":30,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "o1ZPv01zzPZ1C73IcFOMmZAUwmYchoKr"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "fteFw7KgK4CaXswNbNIw8u64Pyd5fRug",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "o1ZPv01zzPZ1C73IcFOMmZAUwmYchoKr",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Both parts are placed: the base plate (50\u00d730\u00d74) lies flat, and the upright wall (50\u00d74\u00d730) rises along the Y=0 edge, giving an overall height of 30 mm. Now I'll fuse them:",
+  "reasoning_content": "Now, I'll fuse them.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "1vfSPiSFKxSkZJvz1ZD3PaSJBqsIRnJ2"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "1vfSPiSFKxSkZJvz1ZD3PaSJBqsIRnJ2",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "9eMY0RZig4VwpY7FzJ8aHAGz4bNx9la0"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "9eMY0RZig4VwpY7FzJ8aHAGz4bNx9la0",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "**Done.** The Bracket is modeled and fused into a single object:\n\n- **BasePlate:** 50 \u00d7 30 mm, 4 mm thick, lying flat from Z = 0 to 4 mm\n- **UprightWall:** 4 mm thick along the 50 mm edge at Y = 0, rising to Z = 30 mm\n- **Fused result \"Bracket\":** bounding box 50 \u00d7 30 \u00d7 30 mm \u2014 confirming the 30 mm overall height with the wall standing on one long edge of the base plate.",
+  "reasoning_content": "Wait \u2014 bounding box height 30, base width 30, length 50. But is the overall height really 30? The walls go up to Z=30, the base up to Z=4 \u2014 the total height is 30 \u2713."
+ }
+]

@@ -1,0 +1,90 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Put a 2 mm fillet on all edges of the Lid."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_list_objects",
+     "arguments": "{}"
+    },
+    "id": "yTjQ2bi5RfRT3UhOksrzILQK402Lpwhf"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "yTjQ2bi5RfRT3UhOksrzILQK402Lpwhf",
+  "content": "[{\"name\": \"Lid\", \"type\": \"box\", \"visible\": true}]"
+ },
+ {
+  "role": "assistant",
+  "content": "...",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_fillet",
+     "arguments": "{\"name\":\"Fillet\",\"object\":\"Lid\",\"radius\":2}"
+    },
+    "id": "bDtS7bmk6dtVupr89noLkvh4UrJtx05c"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "bDtS7bmk6dtVupr89noLkvh4UrJtx05c",
+  "content": "{\"error\": \"BRep_API: command not done (fillet radius 2 too large for the edges of 'Lid'; must be below 1.25)\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "...",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Lid\"}"
+    },
+    "id": "Gnz8IUjsiUvVVKDZNdI64leM4r0ibYOT"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Gnz8IUjsiUvVVKDZNdI64leM4r0ibYOT",
+  "content": "{\"name\": \"Lid\", \"type\": \"box\", \"Length\": 80, \"Width\": 50, \"Height\": 2.5, \"position\": [0, 0, 0], \"inputs\": [], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [80, 50, 2.5], \"size\": [80, 50, 2.5]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "...",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_fillet",
+     "arguments": "{\"name\":\"Fillet\",\"object\":\"Lid\",\"radius\":1.24}"
+    },
+    "id": "0Z5aei0MY8DLgcAJzjC7i1xnmStw6noy"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "0Z5aei0MY8DLgcAJzjC7i1xnmStw6noy",
+  "content": "{\"created\": \"Fillet\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "I wasn't able to apply a 2 mm fillet to the Lid because its height is only 2.5 mm, which means a 2 mm fillet would be too large for some of the edges (the maximum possible radius is just under 1.25 mm).\n\nInstead, I applied a **1.24 mm fillet** to all edges of the Lid, which is the largest practical fillet that fits within the geometry. The result is saved as the object \"Fillet\".\n\nIf you need a true 2 mm fillet, the Lid would need to be made thicker (at least ~4 mm tall) so that the fillet radius can fit without errors. Let me know if you'd like me to adjust the dimensions or try something else!"
+ }
+]

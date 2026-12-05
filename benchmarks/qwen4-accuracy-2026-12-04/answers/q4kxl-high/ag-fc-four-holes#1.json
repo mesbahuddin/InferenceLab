@@ -1,0 +1,222 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Create MountPlate: an 80 x 50 x 3 mm plate with four M3 clearance holes (3.2 mm) whose centres are 5 mm in from both edges at each corner. Export it as STEP to the project folder."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Create a box of 80 x 50 x 3, place four cylinders of diameter 3.2 (r=1.6) with centers 5mm from the edges: (5,5), (75,5), (5,45), (75,45). Cut them out and export to STEP. What is the \"project folder\"? Need document info for the folder on disk.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_document_info",
+     "arguments": "{}"
+    },
+    "id": "4n2NJaexZ3RwopNNUflnD7NzsehlEdXo"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "4n2NJaexZ3RwopNNUflnD7NzsehlEdXo",
+  "content": "{\"document\": \"Enclosure\", \"folder\": \"C:/work/enclosure/\", \"units\": \"mm\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Create a box and 4 cylinders, then cut them with a boolean operation (only one at a time). Create the cylinder with height 3, or make it longer for a clean cut (for example, height 5, z=-1). Cylinder placement: since the center of the bottom face is at the specified position, place at z=-1, height 5.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"Plate\",\"length\":80,\"width\":50,\"height\":3,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "QyzLo4qrpca0we2miEj6NgTh2B8SXTJy"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"Hole1\",\"radius\":1.6,\"height\":5,\"x\":5,\"y\":5,\"z\":-1}"
+    },
+    "id": "cSopb8PYWYyXKGQoiGKwslmtbwYQBPAM"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"Hole2\",\"radius\":1.6,\"height\":5,\"x\":75,\"y\":5,\"z\":-1}"
+    },
+    "id": "dcaOjBSpr92ncvXS9EdBeilknhmUh1Cs"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"Hole3\",\"radius\":1.6,\"height\":5,\"x\":5,\"y\":45,\"z\":-1}"
+    },
+    "id": "W1S5gbvt6n2mqyoHbZTJtxCru5AReOWw"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"Hole4\",\"radius\":1.6,\"height\":5,\"x\":75,\"y\":45,\"z\":-1}"
+    },
+    "id": "C89JoKAtSmKOOKAksKZpY9SENwqQouI9"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "QyzLo4qrpca0we2miEj6NgTh2B8SXTJy",
+  "content": "{\"created\": \"Plate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "cSopb8PYWYyXKGQoiGKwslmtbwYQBPAM",
+  "content": "{\"created\": \"Hole1\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "dcaOjBSpr92ncvXS9EdBeilknhmUh1Cs",
+  "content": "{\"created\": \"Hole2\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "W1S5gbvt6n2mqyoHbZTJtxCru5AReOWw",
+  "content": "{\"created\": \"Hole3\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "C89JoKAtSmKOOKAksKZpY9SENwqQouI9",
+  "content": "{\"created\": \"Hole4\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Now I'll cut the four holes from the plate, one at a time:",
+  "reasoning_content": "Next, execute the cuts sequentially. Combine the holes into one object? Boolean operations only accept two inputs. Cut the plate with Hole1 \u2192 Cut1, Cut1 and Hole2 \u2192 Cut2, and so on.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"cut\",\"base\":\"Plate\",\"tool\":\"Hole1\",\"name\":\"Cut1\"}"
+    },
+    "id": "w3aaLHPTWnhef7CB1JQtF3qSSvmH22Y9"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "w3aaLHPTWnhef7CB1JQtF3qSSvmH22Y9",
+  "content": "{\"created\": \"Cut1\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"cut\",\"base\":\"Cut1\",\"tool\":\"Hole2\",\"name\":\"Cut2\"}"
+    },
+    "id": "NoWFEUhdGdtP72cskNMaa1Y5kXfpEznk"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "NoWFEUhdGdtP72cskNMaa1Y5kXfpEznk",
+  "content": "{\"created\": \"Cut2\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"cut\",\"base\":\"Cut2\",\"tool\":\"Hole3\",\"name\":\"Cut3\"}"
+    },
+    "id": "7by4idkavYWFAny8flUsTG3rAKbwwnI9"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "7by4idkavYWFAny8flUsTG3rAKbwwnI9",
+  "content": "{\"created\": \"Cut3\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"cut\",\"base\":\"Cut3\",\"tool\":\"Hole4\",\"name\":\"MountPlate\"}"
+    },
+    "id": "pxbVvqHDhUBP23ZlvZuyumZxmHKDVHXH"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "pxbVvqHDhUBP23ZlvZuyumZxmHKDVHXH",
+  "content": "{\"created\": \"MountPlate\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"MountPlate\"}"
+    },
+    "id": "Da99pCYPCpPqg0V7JH2aV1JmKuoZC8GM"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Da99pCYPCpPqg0V7JH2aV1JmKuoZC8GM",
+  "content": "{\"name\": \"MountPlate\", \"type\": \"cut\", \"position\": [0, 0, 0], \"inputs\": [\"Cut3\", \"Hole4\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [80, 50, 3], \"size\": [80, 50, 3]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "The geometry checks out (80 \u00d7 50 \u00d7 3 mm bounding box). Now exporting to STEP:",
+  "reasoning_content": "Check the bounding box: 80 x 50 x 3. Export it as STEP.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_export",
+     "arguments": "{\"objects\":[\"MountPlate\"],\"path\":\"C:/work/enclosure/MountPlate.step\"}"
+    },
+    "id": "4OMfZU4UtVV6zzJ9ol063uBpDcyAIopz"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "4OMfZU4UtVV6zzJ9ol063uBpDcyAIopz",
+  "content": "{\"exported\": \"C:/work/enclosure/MountPlate.step\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. Summary:\n\n- **MountPlate** created: 80 \u00d7 50 \u00d7 3 mm plate (bounding box verified).\n- **Four M3 clearance holes** (\u23003.2 mm, r = 1.6 mm) cut through the plate at the corners with centres 5 mm in from both edges: (5, 5), (75, 5), (5, 45), (75, 45).\n- **Exported** to `C:/work/enclosure/MountPlate.step` in the project folder."
+ }
+]

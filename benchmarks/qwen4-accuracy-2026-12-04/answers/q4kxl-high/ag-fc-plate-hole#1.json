@@ -1,0 +1,125 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Make a 60 x 40 mm plate, 5 mm thick, with a 6 mm diameter hole through its centre, and export it as plate.step in the document's folder."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "First, let me get the document info to find the folder.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_document_info",
+     "arguments": "{}"
+    },
+    "id": "65yY9HZKhPNuqJkwGLCqkRvwxFjpvCzG"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "65yY9HZKhPNuqJkwGLCqkRvwxFjpvCzG",
+  "content": "{\"document\": \"Enclosure\", \"folder\": \"C:/work/enclosure/\", \"units\": \"mm\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Create a 60x40x5 box centered? Easier approach: make a box 60x40x5 with corner at (0,0,0), then a cylinder through the center. Hole diameter 6mm, center at (30,20). Cylinder axis is in Z direction, position is center of bottom face \u2014 so place cylinder at (30,20,0), height 5 (or larger). Then subtract cylinder from box using boolean cut.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"PlateBase\",\"length\":60,\"width\":40,\"height\":5}"
+    },
+    "id": "taZoR6JEI2WE5kCbyrQtfFcBFIxYYk4H"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"HoleCutter\",\"radius\":3,\"height\":5,\"x\":30,\"y\":20}"
+    },
+    "id": "1tvhRiVkPkuOSqjkQzNRZTBaHsdD0m7j"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "taZoR6JEI2WE5kCbyrQtfFcBFIxYYk4H",
+  "content": "{\"created\": \"PlateBase\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "1tvhRiVkPkuOSqjkQzNRZTBaHsdD0m7j",
+  "content": "{\"created\": \"HoleCutter\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"cut\",\"base\":\"PlateBase\",\"tool\":\"HoleCutter\",\"name\":\"Plate\"}"
+    },
+    "id": "QmSgJtpUmT2mFu8bU2gjegQQPgdvGJ3N"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "QmSgJtpUmT2mFu8bU2gjegQQPgdvGJ3N",
+  "content": "{\"created\": \"Plate\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Plate\"}"
+    },
+    "id": "ME1z1bnpunjxXov0Iouko8bHQtVeFQor"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "ME1z1bnpunjxXov0Iouko8bHQtVeFQor",
+  "content": "{\"name\": \"Plate\", \"type\": \"cut\", \"position\": [0, 0, 0], \"inputs\": [\"PlateBase\", \"HoleCutter\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [60, 40, 5], \"size\": [60, 40, 5]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_export",
+     "arguments": "{\"objects\":[\"Plate\"],\"path\":\"C:/work/enclosure/plate.step\"}"
+    },
+    "id": "4vYY8AiVl1DKQLcG4SrfT3vHbnfYNw7a"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "4vYY8AiVl1DKQLcG4SrfT3vHbnfYNw7a",
+  "content": "{\"exported\": \"C:/work/enclosure/plate.step\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. I created:\n\n- **PlateBase** \u2013 a 60 \u00d7 40 \u00d7 5 mm box (corner at origin)\n- **HoleCutter** \u2013 a \u00d86 mm cylinder centred at (30, 20), spanning the full thickness\n- **Plate** \u2013 the box with the cylinder cut through, giving a 60 \u00d7 40 \u00d7 5 mm plate with a \u00d86 mm hole through its centre (verified bounding box: 60 \u00d7 40 \u00d7 5 mm)\n\nThe plate was exported as **C:/work/enclosure/plate.step** in the document's folder.",
+  "reasoning_content": "Done. Summary."
+ }
+]

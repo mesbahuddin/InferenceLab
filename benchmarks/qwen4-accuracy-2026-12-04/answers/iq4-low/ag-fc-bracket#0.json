@@ -1,0 +1,86 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Base plate: 50 x 30 x 4, placed at origin. Upright wall along the 50 mm edge: thickness 4 mm, height 30 mm overall \u2192 wall is 50 x 4 x 30? Wall height: overall 30 mm tall, so wall goes from z=0 to 30 (30 mm height) or sits on top of the plate 4\u219230 (26 tall)? \"Overall bracket height is 30 mm\" \u2192 wall height 30 mm from the bottom face. So the wall is along y=0 edge, length 50 in X, thickness 4 in Y, height 30 in Z, z=0..30. Fuse with base.\n\nBase: 50x30x4, z 0..4. Wall: 50x4x30, x 0..50, y 0..4, z 0..30. Fuse.\n\nCreate the two primitives then fuse. The primitives are independent of each other \u2192 both in the same block.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "ApAunZhyubfco6NCi9hdpyrMZWcOO7KH"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":30,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "DgksJ7UBEo82g97IpN3CkPuCUXo2ODiy"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "ApAunZhyubfco6NCi9hdpyrMZWcOO7KH",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "DgksJ7UBEo82g97IpN3CkPuCUXo2ODiy",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "JHGkIVPK2SulEofruG03cdeTgTVXwSuJ"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "JHGkIVPK2SulEofruG03cdeTgTVXwSuJ",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "BygvOYMLXqZcIWNtQcgXFvUYveh1fnvo"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "BygvOYMLXqZcIWNtQcgXFvUYveh1fnvo",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. I modeled the L-bracket as:\n\n- **BasePlate**: 50 \u00d7 30 \u00d7 4 mm box lying flat (z = 0\u20134)\n- **UprightWall**: 50 \u00d7 4 \u00d7 30 mm box along the y = 0 edge (the 50 mm edge), spanning z = 0\u201330 so the overall height is 30 mm\n- **Bracket**: fused result, verified bounding box 50 \u00d7 30 \u00d7 30 mm, a single solid object.",
+  "reasoning_content": "Wait \u2014 the overall height is 30 mm: the bounding box's z max = 30. But does the wall stand on the base plate, or does it overlap? The wall's z goes from 0 to 30, and the plate goes from 0 to 4 \u2014 they overlap in the region where y is 0\u20134, and it's fused into a single solid. The overall height is 30. No problem. However, since the base plate occupies y 0\u201330 and the wall occupies y 0\u20134, the height of the wall standing on top of the plate is... the effective wall portion above the plate is 26 mm. Acceptable interpretation: overall height 30. Done."
+ }
+]

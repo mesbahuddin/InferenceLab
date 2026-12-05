@@ -1,0 +1,87 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Let me think about this. The base plate is 50 x 30 x 4, lying flat (L=50 in X direction, W=30 in Y direction, thickness 4 in Z direction). The vertical wall runs along one of the 50mm edges, with thickness 4, overall height 30. So the wall is 50 (X) x 4 (Y) x 30 (Z)? Wall thickness is 4mm \u2014 if placed at the back edge (y=0..4), its footprint overlaps with the base. Wall: x 0..50, y 0..4, z 0..30. Base: x 0..50, y 0..30, z 0..4. Union: overall height 30. Good.\n\nCreating the primitives and doing a boolean union (fuse).",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "MNAWPH5Sn9eFBuXmZWfugDfjHzpsIFdu"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":30,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "UUnR5HVK7XBXor4vGoMvDuCg45MKWM6v"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "MNAWPH5Sn9eFBuXmZWfugDfjHzpsIFdu",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "UUnR5HVK7XBXor4vGoMvDuCg45MKWM6v",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Next, I'll fuse them. The wall is located along the 50mm edge at y=0, sharing the bottom with the base. If I fuse them, a single L-shaped solid will be created.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "uWVWgEmmfDj1VcfPR4PpESxDw0F5V0VV"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "uWVWgEmmfDj1VcfPR4PpESxDw0F5V0VV",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "U1u7Qky0ikya4pTmPbSyelF1TbKJZbX4"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "U1u7Qky0ikya4pTmPbSyelF1TbKJZbX4",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. I built the L-bracket as a single fused solid:\n\n- **BasePlate**: 50 \u00d7 30 mm footprint, 4 mm thick, lying flat (z = 0\u20134).\n- **UprightWall**: 50 mm long, 4 mm thick, running along the 50 mm edge at the back (y = 0), spanning the full 30 mm height (z = 0\u201330).\n- **Bracket**: the two are fused into one object, with the overlapping 50 \u00d7 4 mm strip shared between them so there are no internal faces.\n\nVerified bounding box: 50 \u00d7 30 \u00d7 30 mm \u2014 correct 30 mm overall height, with the base plate occupying the bottom 4 mm.",
+  "reasoning_content": "The bounding box is 50 x 30 x 30, with an overall height of 30. The base plate is 4 in thickness (z 0\u20134), and the wall spans the entire height from 0\u201330 along the edge at y=0. Done."
+ }
+]

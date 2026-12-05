@@ -1,0 +1,129 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Add a USB-C receptacle as J2 on the top side, centred vertically on the board, with its centre 3 mm in from the left board edge."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by getting the board information and checking what USB-C footprints are available in the library.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "A709pmF9Vs6n3IBp27ujCVavbsrUjQiA"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"USB-C\"}"
+    },
+    "id": "FlJotAfSauM6OSMaprSRjNrNryKXxPpZ"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "A709pmF9Vs6n3IBp27ujCVavbsrUjQiA",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 40, \"y_max\": 25}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "FlJotAfSauM6OSMaprSRjNrNryKXxPpZ",
+  "content": "{\"results\": [], \"note\": \"nothing matched; try fewer or shorter words\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "No results for \"USB-C\". Let me try broader searches.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"USB\"}"
+    },
+    "id": "H94iYjNjEVhAvqBHHXV7VpFWPXBT6jbz"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"Type-C\"}"
+    },
+    "id": "cCRHZ5k6xH3eAQNn7RgTmTXGwSS2atwr"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "H94iYjNjEVhAvqBHHXV7VpFWPXBT6jbz",
+  "content": "[\"Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P\", \"Connector_USB:USB_Micro-B_Molex-105017-0001\"]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "cCRHZ5k6xH3eAQNn7RgTmTXGwSS2atwr",
+  "content": "{\"results\": [], \"note\": \"nothing matched; try fewer or shorter words\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Found a suitable USB-C receptacle. Now let me place it:\n\n- **Board:** 40 mm \u00d7 25 mm (x: 0\u201340, y: 0\u201325)\n- **Vertical centre:** y = 12.5 mm\n- **3 mm from left edge:** x = 3 mm",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_place_footprint",
+     "arguments": "{\"reference\":\"J2\",\"footprint\":\"Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P\",\"x\":3,\"y\":12.5,\"side\":\"top\"}"
+    },
+    "id": "dNHzN64ku79B81daTxipMgj3wmxTuLlP"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "dNHzN64ku79B81daTxipMgj3wmxTuLlP",
+  "content": "{\"placed\": \"J2\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "J2 has been placed. Let me verify it's correctly positioned and run a DRC check.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "EHRv5sMTeLxFGBwo2dClOQ9FHdOSOM5z"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "r3G7E5coNHga8GWB1a8zwAdtk2aTPGaP"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "EHRv5sMTeLxFGBwo2dClOQ9FHdOSOM5z",
+  "content": "[{\"reference\": \"J2\", \"footprint\": \"Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P\", \"x\": 3, \"y\": 12.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 26, \"y\": 12.5, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "r3G7E5coNHga8GWB1a8zwAdtk2aTPGaP",
+  "content": "{\"violations\": [\"Courtyard too close to board edge or outside it: J2\"], \"count\": 1}"
+ },
+ {
+  "role": "assistant",
+  "content": "The USB-C receptacle **J2** has been successfully placed on the **top side** at:\n\n- **X = 3 mm** (3 mm from the left board edge)\n- **Y = 12.5 mm** (centred vertically on the 25 mm board)\n- **Footprint:** `Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P`\n\n**Note:** The DRC flags a courtyard violation \u2014 the connector's courtyard extends beyond the board edge. This is expected for a USB-C receptacle placed only 3 mm from the edge, as the footprint's mechanical outline (including the connector body that protrudes) is larger than that margin. You may want to either move it further inboard or confirm that the courtyard clearance rule can be relaxed for this component."
+ }
+]

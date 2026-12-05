@@ -1,0 +1,148 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Run DRC and fix every violation. Don't move U1 and don't delete anything."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by running the DRC to see what violations exist.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "KTRa8AGoXzpH71dXRvhHVRMzeSOeue5F"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "KTRa8AGoXzpH71dXRvhHVRMzeSOeue5F",
+  "content": "{\"violations\": [\"Courtyard too close to board edge or outside it: J1\", \"Courtyards overlap: R3 and R4\"], \"count\": 2}"
+ },
+ {
+  "role": "assistant",
+  "content": "Two violations found. Let me inspect the board and the relevant footprints to plan fixes.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "fpEec4VGxtXiYdBTyNXachHp4H6Gw3Tr"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "VA5A0jxJl0eRQlQW0TxsHV9JeXgAQ7IH"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "fpEec4VGxtXiYdBTyNXachHp4H6Gw3Tr",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 60, \"y_max\": 40}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "VA5A0jxJl0eRQlQW0TxsHV9JeXgAQ7IH",
+  "content": "[{\"reference\": \"C5\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 45, \"y\": 30, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"C6\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 30, \"y\": 26, \"rotation\": 0, \"side\": \"bottom\"}, {\"reference\": \"D1\", \"footprint\": \"LED_SMD:LED_0603_1608Metric\", \"x\": 30, \"y\": 26.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"J1\", \"footprint\": \"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\", \"x\": 59.5, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R3\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 10, \"y\": 10, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R4\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 11.5, \"y\": 10.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 30, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "Let me check the footprint dimensions in the libraries so I can size the moves correctly.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"PinHeader_1x04_P2.54mm_Vertical\"}"
+    },
+    "id": "lve0IqfvRV7YRiZRGqa0gRSQfA6VPDGy"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"R_0603_1608Metric\"}"
+    },
+    "id": "D3LrMAr8apozhLq1RLAOgl0up9F5b7CM"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "lve0IqfvRV7YRiZRGqa0gRSQfA6VPDGy",
+  "content": "[\"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\"]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "D3LrMAr8apozhLq1RLAOgl0up9F5b7CM",
+  "content": "[\"Resistor_SMD:R_0603_1608Metric\"]"
+ },
+ {
+  "role": "assistant",
+  "content": "I'll move J1 inboard from the right edge and separate R3/R4 (rotating R4 so its courtyards no longer overlap).",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"J1\",\"x\":57.5,\"y\":20}"
+    },
+    "id": "ecbOO9AR5MAFHbomJ0oZiJpzJJnWkueT"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"R4\",\"x\":10,\"y\":13,\"rotation\":90}"
+    },
+    "id": "kQES3mlDsetPsDhFUBnHSRf3tgXRURDy"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "ecbOO9AR5MAFHbomJ0oZiJpzJJnWkueT",
+  "content": "{\"moved\": \"J1\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "kQES3mlDsetPsDhFUBnHSRf3tgXRURDy",
+  "content": "{\"moved\": \"R4\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "AZyj5zMxbaxHESRtzI5sWWS2biBWCGET"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "AZyj5zMxbaxHESRtzI5sWWS2biBWCGET",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "DRC is now clean.\n\n**Violations found and fixed:**\n\n1. **J1 courtyard at/outside the board edge** \u2014 J1 (PinHeader_1x04_P2.54mm_Vertical) was centred at X=59.5 mm on a 60 mm wide board, so its courtyard ran past the right edge. Moved it inboard to **X=57.5 mm, Y=20 mm** (2 mm shift), keeping it fully inside the outline with clearance.\n\n2. **Courtyards overlap: R3 / R4** \u2014 R3 (10, 10) and R4 (11.5, 10.5) were only 1.5 mm apart, overlapping. Moved **R4 to X=10, Y=13 mm and rotated it 90\u00b0**, placing it 3 mm clear of R3 on a different axis.\n\n**Constraints respected:** U1 was not moved, and no footprints were deleted \u2014 both issues were resolved purely by moving/rotating parts.\n\n**Verification:** Re-ran DRC \u2192 0 violations."
+ }
+]

@@ -1,0 +1,106 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Round all edges of Block with a 1 mm fillet and save the rounded part as an STL in the project folder."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "The block needs to be found and filleted, and then exported to the project folder. The project folder is needed from the document info.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_document_info",
+     "arguments": "{}"
+    },
+    "id": "OKyVvvc80VqEQ63NZFVdC9lQpcpRFJsG"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_list_objects",
+     "arguments": "{}"
+    },
+    "id": "Zjp9wL3eLwfgIw383V81ivpu7iVhMFCq"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "OKyVvvc80VqEQ63NZFVdC9lQpcpRFJsG",
+  "content": "{\"document\": \"Enclosure\", \"folder\": \"C:/work/enclosure/\", \"units\": \"mm\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Zjp9wL3eLwfgIw383V81ivpu7iVhMFCq",
+  "content": "[{\"name\": \"Block\", \"type\": \"box\", \"visible\": true}]"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_fillet",
+     "arguments": "{\"object\":\"Block\",\"radius\":1,\"name\":\"BlockRounded\"}"
+    },
+    "id": "vS3nSX0ywPZdFM2mGcibOxUHZ8oxtFVi"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "vS3nSX0ywPZdFM2mGcibOxUHZ8oxtFVi",
+  "content": "{\"created\": \"BlockRounded\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"BlockRounded\"}"
+    },
+    "id": "5nOCtsVor2bYYDD2fkmSKlLY5YIYbzne"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "5nOCtsVor2bYYDD2fkmSKlLY5YIYbzne",
+  "content": "{\"name\": \"BlockRounded\", \"type\": \"fillet\", \"Radius\": 1, \"position\": [0, 0, 0], \"inputs\": [\"Block\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [20, 20, 4], \"size\": [20, 20, 4]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "The bounding box is unchanged (the fillet doesn't change the bbox, it just rounds the edges) \u2014 this is fine. Export the STL to C:/work/enclosure/.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_export",
+     "arguments": "{\"objects\":[\"BlockRounded\"],\"path\":\"C:/work/enclosure/BlockRounded.stl\"}"
+    },
+    "id": "DC7hEfG9Pa5jA5yOKMIYF36cEFwhFqEI"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "DC7hEfG9Pa5jA5yOKMIYF36cEFwhFqEI",
+  "content": "{\"exported\": \"C:/work/enclosure/BlockRounded.stl\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. Here's a summary:\n\n- Applied a 1 mm fillet to all edges of **Block**, creating a new object **BlockRounded** (20 \u00d7 20 \u00d7 4 mm, same bounding box as the original since fillets only round the edges).\n- Exported the rounded part as **C:/work/enclosure/BlockRounded.stl**.",
+  "reasoning_content": "Complete. Summarize."
+ }
+]

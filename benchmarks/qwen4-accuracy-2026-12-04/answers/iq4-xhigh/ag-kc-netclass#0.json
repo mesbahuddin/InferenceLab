@@ -1,0 +1,101 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Put all the power nets (supplies and ground) in a net class with 0.5 mm tracks and 0.2 mm clearance. Signal nets stay in Default."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by looking at the board's nets and design rules.",
+  "reasoning_content": "First, let me list out the nets.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_nets",
+     "arguments": "{}"
+    },
+    "id": "buJ44J1eTASfsu0bpKqUCIQPFFgtnhhr"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "kb5mcQ5s3UAo7HZocPTzw0cKjG7jvxZ3"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "buJ44J1eTASfsu0bpKqUCIQPFFgtnhhr",
+  "content": "[{\"net\": \"GND\", \"class\": \"Default\"}, {\"net\": \"+3V3\", \"class\": \"Default\"}, {\"net\": \"+5V\", \"class\": \"Default\"}, {\"net\": \"VBUS\", \"class\": \"Default\"}, {\"net\": \"/USB_D+\", \"class\": \"Default\"}, {\"net\": \"/USB_D-\", \"class\": \"Default\"}, {\"net\": \"/SWDIO\", \"class\": \"Default\"}, {\"net\": \"/SWCLK\", \"class\": \"Default\"}, {\"net\": \"/NRST\", \"class\": \"Default\"}, {\"net\": \"Net-(R1-Pad2)\", \"class\": \"Default\"}, {\"net\": \"/VBUS_SENSE\", \"class\": \"Default\"}, {\"net\": \"/LED_GND_RET\", \"class\": \"Default\"}, {\"net\": \"/I2C_SDA\", \"class\": \"Default\"}]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "kb5mcQ5s3UAo7HZocPTzw0cKjG7jvxZ3",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 60, \"y_max\": 40}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Nets and rules retrieved. Now I'll create the power class with the four clear power nets (GND, +3V3, +5V, VBUS).",
+  "reasoning_content": "Nets: power nets = GND, +3V3, +5V, VBUS. Others: /VBUS_SENSE is a sense signal (not a power supply net itself \u2014 it's a signal). /LED_GND_RET \u2014 is that ground? \"LED_GND_RET\" could be a return path net for LED ground \u2014 possibly a ground-ish net, but it's named as a signal return. Hmm. The user said \"power nets (supplies and ground)\". GND is definitely ground. /LED_GND_RET is ambiguous \u2014 it's likely a local return net connecting LED ground pins, not the main GND. It's a routing net named as a return. I'd argue it's not a \"supply\" net. It's not a global ground/supply; it's a signal-level net. I should flag ambiguity.\n\n/VBUS_SENSE is clearly a sense signal \u2014 not power.\n\nSo power nets: GND, +3V3, +5V, VBUS.\n\nQuestion: Should I create a new class \"Power\" with those nets, 0.5mm track width, 0.2mm clearance. Also, signal nets stay in Default \u2014 they're already in Default, so nothing to do. But careful: assigning a net to a new class removes it from Default automatically.\n\nLet me do it.\n\nAlso I should consider whether the class needs to be applied and whether DRC passes. Let's assign then run DRC.\n\nRegarding /LED_GND_RET \u2014 I'll mention it and ask, but proceed with the four clear ones. Actually maybe I should check whether LED_GND_RET is a ground net used for return current. Let me look at footprints to see which components use it. That could help but the tool list doesn't have net-to-pin info. kicad_list_footprints gives footprints only. So can't determine. I'll note it.\n\nLet's proceed.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_assign_net_class",
+     "arguments": "{\"class_name\":\"Power\",\"nets\":[\"GND\", \"+3V3\", \"+5V\", \"VBUS\"],\"track_width_mm\":0.5,\"clearance_mm\":0.2}"
+    },
+    "id": "PnJXbTkROWPmf8c6AAenokzQVDDCeGSq"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "PnJXbTkROWPmf8c6AAenokzQVDDCeGSq",
+  "content": "{\"class\": \"Power\", \"nets\": [\"GND\", \"+3V3\", \"+5V\", \"VBUS\"]}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Now verify with list_nets and run DRC.\n\nNote: track width 0.5mm is above min_track 0.15, clearance 0.2 above board_edge... fine. But wait \u2014 board edge clearance 0.3 mm and clearance 0.2 mm... that's a different rule. DRC may flag existing tracks that were routed at Default width (probably 0.25 mm) \u2014 actually changing the net class track width doesn't retroactively change routed tracks unless re-routed. DRC may flag \"track width out of tolerance\"? KiCad DRC doesn't check track width by default. Let's run DRC.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_nets",
+     "arguments": "{}"
+    },
+    "id": "fGh4zy9yxuJ77YE3hr75s9aClje7Qxqn"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "R0C3KvzsL8AdS8iFXX99SZVTCPmNawls"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "fGh4zy9yxuJ77YE3hr75s9aClje7Qxqn",
+  "content": "[{\"net\": \"GND\", \"class\": \"Power\"}, {\"net\": \"+3V3\", \"class\": \"Power\"}, {\"net\": \"+5V\", \"class\": \"Power\"}, {\"net\": \"VBUS\", \"class\": \"Power\"}, {\"net\": \"/USB_D+\", \"class\": \"Default\"}, {\"net\": \"/USB_D-\", \"class\": \"Default\"}, {\"net\": \"/SWDIO\", \"class\": \"Default\"}, {\"net\": \"/SWCLK\", \"class\": \"Default\"}, {\"net\": \"/NRST\", \"class\": \"Default\"}, {\"net\": \"Net-(R1-Pad2)\", \"class\": \"Default\"}, {\"net\": \"/VBUS_SENSE\", \"class\": \"Default\"}, {\"net\": \"/LED_GND_RET\", \"class\": \"Default\"}, {\"net\": \"/I2C_SDA\", \"class\": \"Default\"}]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "R0C3KvzsL8AdS8iFXX99SZVTCPmNawls",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done \u2014 power nets are now in their own class and DRC is clean.\n\n**New `Power` net class (0.5 mm track / 0.2 mm clearance):**\n- `GND`\n- `+3V3`\n- `+5V`\n- `VBUS`\n\n**Left in `Default` (signal):** `/USB_D+`, `/USB_D-`, `/SWDIO`, `/SWCLK`, `/NRST`, `/I2C_SDA`, `/VBUS_SENSE`, `/LED_GND_RET`, `Net-(R1-Pad2)`.\n\nDRC after the change: 0 violations. Both values are within the board's design rules (min track 0.15 mm), so nothing was tightened below what the board allows.\n\nTwo things worth your confirmation:\n\n1. **`/LED_GND_RET`** \u2014 the name suggests an LED ground return, but it's a local return net rather than a supply rail or the main ground. I left it in `Default`. If it carries significant return current (e.g. an LED string), say the word and I'll move it into `Power`.\n2. **`/VBUS_SENSE`** \u2014 I treated this as a signal (a sense/feedback line), not a power delivery net, so it stayed in `Default`. That's the usual convention, but if you route it as a power-class trace, let me know.\n\nOne caveat: changing a net class sets the rules for *new* routing. Any tracks already laid down on these nets keep their original physical width until they're re-routed \u2014 I don't have a track-level tool here, so if those power nets were routed at the default width you may want to re-route (or widen) them in the editor to actually benefit from the 0.5 mm width.",
+  "reasoning_content": "Done. DRC clean. Note ambiguity about /LED_GND_RET and /VBUS_SENSE, and Net-(R1-Pad2).\n\nI should report. Also note that existing routed tracks keep their physical width until re-routed \u2014 the class applies to new routing. I can't verify tracks here (no track tool), so I'll mention it as a caveat."
+ }
+]

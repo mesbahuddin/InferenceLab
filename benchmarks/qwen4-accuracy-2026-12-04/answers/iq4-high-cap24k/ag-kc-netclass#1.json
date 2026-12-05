@@ -1,0 +1,86 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Put all the power nets (supplies and ground) in a net class with 0.5 mm tracks and 0.2 mm clearance. Signal nets stay in Default."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "I need to list the nets to identify the power nets.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_nets",
+     "arguments": "{}"
+    },
+    "id": "yCvHHxqNJqAhw6QYc5mzdB4z2kqWt1oz"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "gHZMoFf3mj6SN2qD8KH0gk05i4F8xVrg"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "yCvHHxqNJqAhw6QYc5mzdB4z2kqWt1oz",
+  "content": "[{\"net\": \"GND\", \"class\": \"Default\"}, {\"net\": \"+3V3\", \"class\": \"Default\"}, {\"net\": \"+5V\", \"class\": \"Default\"}, {\"net\": \"VBUS\", \"class\": \"Default\"}, {\"net\": \"/USB_D+\", \"class\": \"Default\"}, {\"net\": \"/USB_D-\", \"class\": \"Default\"}, {\"net\": \"/SWDIO\", \"class\": \"Default\"}, {\"net\": \"/SWCLK\", \"class\": \"Default\"}, {\"net\": \"/NRST\", \"class\": \"Default\"}, {\"net\": \"Net-(R1-Pad2)\", \"class\": \"Default\"}, {\"net\": \"/VBUS_SENSE\", \"class\": \"Default\"}, {\"net\": \"/LED_GND_RET\", \"class\": \"Default\"}, {\"net\": \"/I2C_SDA\", \"class\": \"Default\"}]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "gHZMoFf3mj6SN2qD8KH0gk05i4F8xVrg",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 60, \"y_max\": 40}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "assistant",
+  "content": "I can see four power nets: GND, +3V3, +5V, and VBUS. I'll assign them to a new \"Power\" class:",
+  "reasoning_content": "Power nets: GND, +3V3, +5V, VBUS. Signals stay in Default. Assign new class \"Power\".",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_assign_net_class",
+     "arguments": "{\"class_name\":\"Power\",\"nets\":[\"GND\", \"+3V3\", \"+5V\", \"VBUS\"],\"track_width_mm\":0.5,\"clearance_mm\":0.2}"
+    },
+    "id": "GKMeupdM5v67oZqtUt8kRnHILLwM9q4L"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "GKMeupdM5v67oZqtUt8kRnHILLwM9q4L",
+  "content": "{\"class\": \"Power\", \"nets\": [\"GND\", \"+3V3\", \"+5V\", \"VBUS\"]}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_nets",
+     "arguments": "{}"
+    },
+    "id": "YlUMnFDJNYLtz0N2wGUl780Xy9mznw4K"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "YlUMnFDJNYLtz0N2wGUl780Xy9mznw4K",
+  "content": "[{\"net\": \"GND\", \"class\": \"Power\"}, {\"net\": \"+3V3\", \"class\": \"Power\"}, {\"net\": \"+5V\", \"class\": \"Power\"}, {\"net\": \"VBUS\", \"class\": \"Power\"}, {\"net\": \"/USB_D+\", \"class\": \"Default\"}, {\"net\": \"/USB_D-\", \"class\": \"Default\"}, {\"net\": \"/SWDIO\", \"class\": \"Default\"}, {\"net\": \"/SWCLK\", \"class\": \"Default\"}, {\"net\": \"/NRST\", \"class\": \"Default\"}, {\"net\": \"Net-(R1-Pad2)\", \"class\": \"Default\"}, {\"net\": \"/VBUS_SENSE\", \"class\": \"Default\"}, {\"net\": \"/LED_GND_RET\", \"class\": \"Default\"}, {\"net\": \"/I2C_SDA\", \"class\": \"Default\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. Summary:\n\n- Created a new net class **Power** with **0.5 mm track width** and **0.2 mm clearance**.\n- Assigned the four power nets to it: **GND, +3V3, +5V, VBUS**.\n- All signal nets (/USB_D+, /USB_D-, /SWDIO, /SWCLK, /NRST, /VBUS_SENSE, /LED_GND_RET, /I2C_SDA, and Net-(R1-Pad2)) remain in the **Default** class.\n\nVerified with a net list check \u2014 all assignments are in place. Note that /VBUS_SENSE was treated as a signal (a sense line) rather than a power net; let me know if you'd like it moved into the Power class too."
+ }
+]

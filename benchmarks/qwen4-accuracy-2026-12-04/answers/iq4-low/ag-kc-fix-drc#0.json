@@ -1,0 +1,124 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Run DRC and fix every violation. Don't move U1 and don't delete anything."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "Oo5A8PCzQJxjVwtsVsaugRtmU0uITnqI"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Oo5A8PCzQJxjVwtsVsaugRtmU0uITnqI",
+  "content": "{\"violations\": [\"Courtyard too close to board edge or outside it: J1\", \"Courtyards overlap: R3 and R4\"], \"count\": 2}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "8t0SLPhFwuG8GgUpxWK5hRcqxm48NAAq"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "8t0SLPhFwuG8GgUpxWK5hRcqxm48NAAq",
+  "content": "[{\"reference\": \"C5\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 45, \"y\": 30, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"C6\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 30, \"y\": 26, \"rotation\": 0, \"side\": \"bottom\"}, {\"reference\": \"D1\", \"footprint\": \"LED_SMD:LED_0603_1608Metric\", \"x\": 30, \"y\": 26.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"J1\", \"footprint\": \"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\", \"x\": 59.5, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R3\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 10, \"y\": 10, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R4\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 11.5, \"y\": 10.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 30, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "J1 is at x=59.5 \u2014 the board edge is probably around 60mm. Let me check the board info.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "Z7AZmqkxUJvA94ot4l7HvFX9pGynRebE"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Z7AZmqkxUJvA94ot4l7HvFX9pGynRebE",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 60, \"y_max\": 40}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "J1 is x=59.5, a 1x04 vertical pin header with 2.54mm pitch. Its courtyard extends beyond the edge at x=60. Move J1 to the left, e.g., x=57 (courtyard is probably pin radius + ... about 1.25mm?). Pin header courtyard: pads 1.7mm square, courtyard probably \u00b11.27. Move to 58? Safer would be x=57.5 or less. Let's go with 57.\n\nR3 and R4 overlap: move R4 to x=12.5? 0603 courtyard is roughly \u00b10.8 x \u00b11.0? R3 is at (10,10), R4 at (11.5,10.5) \u2014 1.5mm apart, overlapping. Move R4 to x=13 or y=12. Move R4 to (13,10.5) \u2014 3mm spacing, no problem.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"J1\",\"x\":57,\"y\":20}"
+    },
+    "id": "JHMv6BuXJR2bILBoyvJS38y0Au6R15Lk"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"R4\",\"x\":13,\"y\":10.5}"
+    },
+    "id": "0Bt0LYUG1fMowmSGhZ0txv3OxBPH1QFa"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "JHMv6BuXJR2bILBoyvJS38y0Au6R15Lk",
+  "content": "{\"moved\": \"J1\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "0Bt0LYUG1fMowmSGhZ0txv3OxBPH1QFa",
+  "content": "{\"moved\": \"R4\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "LHAeySFgr40YdOt0L4bZdRtCwBQXXPFB"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "LHAeySFgr40YdOt0L4bZdRtCwBQXXPFB",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "DRC is now clean. Here's what I did:\n\n1. **J1 (PinHeader_1x04) courtyard at board edge** \u2014 the connector at x=59.5 mm had its courtyard running off/past the 60 mm board edge. Moved J1 inboard to (57, 20) mm.\n2. **R3/R4 courtyard overlap** \u2014 R4 at (11.5, 10.5) was too close to R3 at (10, 10). Moved R4 to (13, 10.5) mm.\n\nU1 was not moved, nothing was deleted, and the follow-up DRC reports 0 violations."
+ }
+]

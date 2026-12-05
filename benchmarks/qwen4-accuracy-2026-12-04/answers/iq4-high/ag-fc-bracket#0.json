@@ -1,0 +1,86 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "I need an L-bracket: base plate is 50 x 30 x 4, vertical wall runs along one of the 50 mm edges, 4 mm thick, total height 30 mm.\n\nBase plate: length 50 (X), width 30 (Y), height 4 (Z), placed at origin.\nVertical wall: runs along the 50 mm edge. The 50 mm edge is the X-direction edge. The wall has thickness 4 (Y), height goes up to a total of 30 mm... The overall height is 30 mm, and since the base is 4 mm, the wall's height is 26 mm from z=0 to z=30, or 26 on top of the base. Simply, the wall: length 50 (X), width 4 (Y), height 30 (Z), placed at y=0, z=0. Then fuse. Total height is 30.\n\nBut wait: \"base plate is 30 mm wide... the bracket's overall height is 30 mm\" \u2014 is the base plate 50 x 30 in plan view? A base plate with thickness 4 lying flat, 50 x 30. Hmm, \"a 50 x 30 mm base plate\" \u2014 50 x 30 in plan, thickness 4. The vertical wall along one of the 50 mm edges, thickness 4 mm, overall height 30 mm. So the wall runs along the X direction, length 50. If the base extends 30 in the Y direction, then the wall thickness is 4 in the Y direction... but the total height of the bracket is 30 mm. So the wall height = 30 (from z=0). Or wall height 26 from top of base? Total height 30 means the topmost point is at z=30. The wall could be 26 on top of the 4-thick base, or 30 from z=0. Either way the total is 30. Fusing a wall at y=0 spanning z=0 to 30 with the base at z=0..4 \u2014 that's fine.\n\nActually wait \u2014 the base plate is 50x30 in plan, and \"overall height 30\" is... the wall runs along the 50 edge, the base is 30 in the Y direction. The overall bounding box is 50 x 30 x 30. OK.\n\nCreate a box Base 50x30x4 at (0,0,0), Wall 50x4x30 at (0,0,0), and fuse them as \"Bracket\".",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "ylrN0FBgYKMZav8dDOgwIZ6I7WK631ov"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":30,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "GPGWC3t0B6XYbOgQQpThmSg3SKocrFLa"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "ylrN0FBgYKMZav8dDOgwIZ6I7WK631ov",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "GPGWC3t0B6XYbOgQQpThmSg3SKocrFLa",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Now fuse them into one Bracket object:",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "HVbY4LxSiz4KWBAUGkwR8bwnsIBuEHwC"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "HVbY4LxSiz4KWBAUGkwR8bwnsIBuEHwC",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "7U20RKchmFqZRhZZXH35c073IxPUs6P0"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "7U20RKchmFqZRhZZXH35c073IxPUs6P0",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. I created the L-bracket as follows:\n\n- **BasePlate**: 50 \u00d7 30 \u00d7 4 mm box lying flat (z = 0 to 4)\n- **UprightWall**: 50 \u00d7 4 \u00d7 30 mm box along the 50 mm edge at y = 0 (z = 0 to 30)\n- Fused both into a single object named **Bracket**\n\nThe bounding box confirms the result: 50 \u00d7 30 mm footprint, 30 mm overall height, with 4 mm thick base and upright wall.",
+  "reasoning_content": "I've confirmed the bounding box: 50 \u00d7 30 \u00d7 30. Done."
+ }
+]

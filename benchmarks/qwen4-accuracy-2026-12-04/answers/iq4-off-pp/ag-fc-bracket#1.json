@@ -1,0 +1,84 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll model this L-bracket step by step. Let me start by creating the two parts:\n\n1. **Base plate**: 50 \u00d7 30 \u00d7 4 mm (flat on XY plane)\n2. **Upright wall**: 50 \u00d7 4 \u00d7 26 mm (sitting on top of one 50 mm edge, so total height = 4 + 26 = 30 mm)",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "Z28HMb0S9jl6JrYaL5rogSLfFV8hmQCY"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":26,\"x\":0,\"y\":0,\"z\":4}"
+    },
+    "id": "WnFEA6L2MhNpw2TQhQbRC00tlJY2wm2C"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Z28HMb0S9jl6JrYaL5rogSLfFV8hmQCY",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "WnFEA6L2MhNpw2TQhQbRC00tlJY2wm2C",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Now let me fuse them into a single object:",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "vE9cZqUvkaG7qwukB4vecxiU5JDkXkQ3"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "vE9cZqUvkaG7qwukB4vecxiU5JDkXkQ3",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Let me verify the result:",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "QrovkjuO2VflNxwADaWPJnv0d7iYIShk"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "QrovkjuO2VflNxwADaWPJnv0d7iYIShk",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "The L-bracket is complete. Here's a summary:\n\n- **Base plate**: 50 \u00d7 30 \u00d7 4 mm lying flat (Z = 0 to 4)\n- **Upright wall**: 50 \u00d7 4 \u00d7 26 mm along the Y=0 edge, sitting on top of the base (Z = 4 to 30)\n- **Fused into one object** named \"Bracket\"\n\nThe bounding box confirms the overall dimensions are **50 \u00d7 30 \u00d7 30 mm**, with a 30 mm total height as requested."
+ }
+]

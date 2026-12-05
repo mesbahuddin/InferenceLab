@@ -1,0 +1,204 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Add two 100 nF decoupling capacitors, C1 and C2, in 0402 on the top side, each within 2 mm of U1's courtyard. Make sure DRC is clean when you're done."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by getting the board info and finding U1's location, plus searching for an appropriate 0402 footprint.",
+  "reasoning_content": "I need to find U1's position and search for the 0402 footprint library.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "h5GxqWLpoXU4jfnvkd2OK4UKJM0KDuwH"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "OIQsosfSGy0v6YcrMQkwmms5NH0o95Lv"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"0402\"}"
+    },
+    "id": "3rfeSphyEVugl5L8Eke2nWYafvCXhZHL"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "h5GxqWLpoXU4jfnvkd2OK4UKJM0KDuwH",
+  "content": "{\"outline\": {\"x_min\": 100, \"y_min\": 100, \"x_max\": 150, \"y_max\": 130}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "OIQsosfSGy0v6YcrMQkwmms5NH0o95Lv",
+  "content": "[{\"reference\": \"J1\", \"footprint\": \"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\", \"x\": 104, \"y\": 115, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 125, \"y\": 115, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "3rfeSphyEVugl5L8Eke2nWYafvCXhZHL",
+  "content": "[\"Capacitor_SMD:C_0402_1005Metric\", \"Capacitor_SMD:C_0402_1005Metric_Pad0.74x0.62mm_HandSolder\", \"Resistor_SMD:R_0402_1005Metric\"]"
+ },
+ {
+  "role": "assistant",
+  "content": "U1 is an LQFP-48 (7\u00d77 mm) centered at (125, 115). Its courtyard extends roughly \u00b14.2 mm from center, so I'll place the 0402 caps near its corners, within 2 mm of the courtyard edge, on the top side.",
+  "reasoning_content": "U1 is an LQFP-48 7x7mm, located at (125, 115). The courtyard extends a little beyond the 7x7 body \u2014 probably around 8.4 x 8.4 mm or so. Within 2mm from the courtyard means placing the capacitor's center within about 2mm of the courtyard edge. The courtyard edge is approximately \u00b14.2mm from the center (half of 7 = 3.5, plus about 0.5\u20130.7 for the courtyard margin). Safe placement: place the capacitor just outside the body but near the corner, e.g. at (125 \u00b1 5.5, 115 \u00b1 5.5)? That might exceed the 2mm range from the courtyard.\n\nLet's play it conservative: place the capacitor 1.5mm outside the assumed courtyard edge. Assume the courtyard is 8.4x8.4 (typical KiCad LQFP-48 7x7 courtyard: body 7x7, courtyard about 8.6?). Actually, a common value: LQFP-48_7x7mm courtyard is about 9x9? To be safe, place the capacitor at a diagonal position: x = 125 \u00b1 5.0, y = 115 \u00b1 5.0. That way it's within about 2mm of the corner. Even if the courtyard edge is at \u00b14.2, a capacitor at (130, 120) is 0.8mm away from the corner region. The board extends to x 100\u2013150, y 100\u2013130, so 130,120 is fine, and edge clearance is 0.3mm \u2014 0402 is very tiny (about 1.0 x 1.4mm), so it's fine.\n\nAlso, must not overlap with J1 (104,115) \u2014 far away, so no problem.\n\nPlacement:\n- C1 at (130, 110) or (120, 110)? Let's pick two positions: C1 at (130.5, 110) (bottom right), C2 at (119.5, 120) (top left). Actually, diagonal opposite corners: C1 at (130, 120), C2 at (120, 110). Either works. Rotation: C1 0, C2 90.\n\nThen run DRC.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_place_footprint",
+     "arguments": "{\"reference\":\"C1\",\"footprint\":\"Capacitor_SMD:C_0402_1005Metric\",\"x\":129.5,\"y\":119.5,\"rotation\":0,\"side\":\"top\"}"
+    },
+    "id": "vFEdnwymeRVvPvx29dmmCja635MOpZ5Y"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_place_footprint",
+     "arguments": "{\"reference\":\"C2\",\"footprint\":\"Capacitor_SMD:C_0402_1005Metric\",\"x\":120.5,\"y\":110.5,\"rotation\":90,\"side\":\"top\"}"
+    },
+    "id": "FCX2BTKYZ8ELQLSe2SGzXOWy9Hpo753t"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "vFEdnwymeRVvPvx29dmmCja635MOpZ5Y",
+  "content": "{\"placed\": \"C1\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "FCX2BTKYZ8ELQLSe2SGzXOWy9Hpo753t",
+  "content": "{\"placed\": \"C2\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Both capacitors are placed. Now let me verify the design passes DRC.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "2UUZyB5D1qdhaX8jrioeyQeWskBYY5SQ"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "2UUZyB5D1qdhaX8jrioeyQeWskBYY5SQ",
+  "content": "{\"violations\": [\"Courtyards overlap: C1 and U1\", \"Courtyards overlap: C2 and U1\"], \"count\": 2}"
+ },
+ {
+  "role": "assistant",
+  "content": "The caps ended up inside U1's courtyard. I'll move them just outside the courtyard corner while still keeping them within 2 mm of it.",
+  "reasoning_content": "The courtyard overlaps with U1 \u2014 the capacitor is too close. U1's courtyard should be larger than expected (for the 7x7 LQFP-48, the courtyard is probably around \u00b14.5 to 5 mm?). LQFP-48_7x7mm_P0.5mm's courtyard: pad span is about 8.2? Actually, the pin tips extend to about 8.0\u20138.2 mm (body 7 + leads on both sides totaling 1.0\u20131.2). The courtyard would be about 9 x 9, so the edge would be about \u00b14.5.\n\nI placed C1 at (129.5, 119.5): dx=4.5, dy=4.5. C_0402 footprint: body 1.0x1.4 mm (pads extend to about 2.0? No \u2014 the pads are about 0.55 wide, 0.62 tall, and the center-to-center spacing is 0.65? The overall footprint width including pads is about 1.9 mm? Actually, 1005Metric: overall X about 2.0 mm? Let me think: pad 0.65x1.11? Hmm. In the case of C_0402_1005Metric, the pads are 0.65 mm wide, center-to-center spacing is\u2026 the courtyard is typically about 1.96 x 1.24? Anyway, let me move the capacitor further out.\n\nNeed to be within 2 mm of U1's courtyard but not overlapping. U1's courtyard edge is about \u00b14.5. Capacitor half-size is about 1.0. To avoid overlap: center must be at least 4.5 + 1.0 = 5.5 mm away from the edge in the relevant direction. To be within 2 mm of the courtyard edge: the distance from the courtyard boundary is \u2264 2. So place the center at \u00b1(4.5 + 1.0 + small margin) \u2248 \u00b15.6? This is within 2 mm of the edge (1.1 mm clearance\u2026 wait, distance from courtyard edge = 5.6 - 4.5 = 1.1 \u2264 2, no problem).\n\nHowever, if the footprint's courtyard is 2.0 mm wide in X, the corner overlap check becomes diagonal\u2026 The easiest thing: move C1 to (130.7, 119.5)? dx = 5.7. Hmm, but the corner check: the courtyard rectangles overlap when X ranges intersect AND Y ranges also intersect. C1's Y range: 119.5 \u00b1 about 0.7 = 118.8\u2013120.2, which is within U1's Y range (110.5\u2013119.5)? U1's courtyard is y 110.5 to 119.5. C1's y range 118.8\u2013120.2 overlaps with U1's y range (up to 119.5). So X also has to be separated. Move C1 to (130.7, 119.5): x range is about 129.7\u2013131.7, U1's x max is 129.5. Gap 0.2. Cutting it close. Safer: 131.0.\n\nAlternatively, place it further out diagonally so both coordinates are clear. But \"within 2 mm\" \u2014 the distance from the courtyard edge to the nearest point of the capacitor. If the capacitor is at (130.7, 120.2)\u2026 it gets complicated. Simple approach: move C1 to (131, 120.5)? Distance from courtyard corner (129.5, 119.5): dx=1.5, dy=1.0 \u2192 the nearest point of the capacitor courtyard would be\u2026 if the footprint's courtyard is 1.96x1.24 centered on (131, 120.5): x range 130.02\u2013131.98, y range 119.88\u2013121.12. U1's courtyard: 120.5\u2013129.5? Wait, U1's center is (125,115), courtyard \u00b14.5: x 120.5\u2013129.5, y 110.5\u2013119.5. No overlap (x: 130.02 > 129.5, y: 119.88 > 119.5). Distance from U1's courtyard edge: gap in x direction = 0.52 mm, within 2mm.\n\nBut I don't know U1's courtyard exactly. Let me iterate: move the part outward, run DRC, adjust.\n\nFirst move: C1 to (130.8, 120.0), C2 to (119.2, 110.0)? C2 is currently at (120.5, 110.5), rotated 90 degrees: footprint dimensions are swapped. Move C2 to (119.2, 109.2)? Hmm.\n\nLet me estimate U1's courtyard from the overlap: C1 at (129.5, 119.5) overlaps. C1's courtyard is 0 degrees: 1.96 wide (x), 1.24 tall? Actually, I think C_0402_1005Metric's courtyard is about 1.96 x 1.24? Not sure. C1's x range: 128.52\u2013130.48. Overlapping with U1 means U1's courtyard reaches at least x 128.52? No wait, for overlap both X and Y need to intersect. C1's y range: 118.88\u2013120.12. U1's courtyard y range must reach \u2265118.88 (probably yes, \u00b14.5 = up to 119.5). And U1's x max \u2265 128.52 (yes, \u2265129.5). So it's consistent with \u00b14.5.\n\nMove C1 to (130.8, 120.1): x range 129.82\u2013131.78 > 129.5 \u2713 (if U1's courtyard is \u00b14.5). Gap 0.32 mm \u2014 probably less than the 0.3 clearance requirement? The courtyard clearance rule is usually 0. For now let me move both outward and run DRC.\n\nC1: (130.9, 120.2) \u2192 x 129.92\u2013131.88, y 119.58\u2013120.82.\nC2: (119.1, 109.8) rotated 90 degrees \u2192 x range \u00b10.62: 118.48\u2013119.72 < 120.5 \u2713, y range \u00b10.98: 108.82\u2013110.78\u2026 overlaps with U1's y range (110.5\u2013119.5)? y max 110.78 > 110.5, but x is already separated (119.72 < 120.5) so no overlap. Good.\n\nDistance check within 2mm: C2's nearest point to the courtyard: corner (120.5, 110.5); C2's x max 119.72, distance 0.78 \u2713.\n\nAlso confirm it stays within the board: board is x 100\u2013150, y 100\u2013130. C1 is at (130.9, 120.2), no problem. Edge clearance 0.3 \u2014 plenty of margin.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"C1\",\"x\":130.9,\"y\":120.2}"
+    },
+    "id": "IjGebcjWtazEfHm8zWSSiyK2CMcEZQ8r"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"C2\",\"x\":119.1,\"y\":109.8}"
+    },
+    "id": "LgUghUDQnSOgWpaXurWYcuKMyqcoVjZ7"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "IjGebcjWtazEfHm8zWSSiyK2CMcEZQ8r",
+  "content": "{\"moved\": \"C1\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "LgUghUDQnSOgWpaXurWYcuKMyqcoVjZ7",
+  "content": "{\"moved\": \"C2\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "JwSCnhMFhhuFRrvz5kktsRG62HfpqEY6"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "JwSCnhMFhhuFRrvz5kktsRG62HfpqEY6",
+  "content": "{\"violations\": [\"Courtyards overlap: C1 and U1\"], \"count\": 1}"
+ },
+ {
+  "role": "assistant",
+  "content": "C2 is clear now; C1 still slightly overlaps. I'll nudge it a bit further out.",
+  "reasoning_content": "C2 is now clean, C1 is still overlapping. Move C1 further out: (131.5, 120.2)? x range 130.52\u2013132.48. U1's courtyard must extend to 130.52 or more? Wait, it was overlapping at x129.92. Maybe U1's courtyard is \u00b14.6, or the footprint's courtyard is wider. For now, move to (131.6, 120.3) and re-check.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"C1\",\"x\":131.7,\"y\":120.3}"
+    },
+    "id": "9T5tSNq01DNwc7qt0iLuaQnXTsZc19MK"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "9T5tSNq01DNwc7qt0iLuaQnXTsZc19MK",
+  "content": "{\"moved\": \"C1\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "oP6YxUm7dQxlDt6kGeZKe3D3mUwkk8v4"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "oP6YxUm7dQxlDt6kGeZKe3D3mUwkk8v4",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "DRC is clean. Here's a summary of what was done:\n\n**Placed components (top side):**\n- **C1** \u2014 `Capacitor_SMD:C_0402_1005Metric` at (131.7, 120.3), near U1's top-right corner, ~1\u20132 mm from its courtyard\n- **C2** \u2014 `Capacitor_SMD:C_0402_1005Metric` at (119.1, 109.8), near U1's bottom-left corner, < 1 mm from its courtyard\n\n**Process:**\n1. Located U1 (LQFP-48 7\u00d77 mm at 125, 115) and found the 0402 capacitor footprint in the library.\n2. Initial placement just outside the QFP body triggered courtyard overlap violations, so I moved both caps outward diagonally until they cleared U1's courtyard while remaining within the 2 mm proximity requirement.\n3. Final DRC run: **0 violations** \u2014 no overlaps, no clearance or edge issues.\n\nThe two decoupling caps sit on opposite corners of U1, which gives good spread for decoupling multiple power pins of the QFP.",
+  "reasoning_content": "C1 is at (131.7, 120.3): distance from U1's courtyard (assuming \u00b14.5: x 129.5, y 119.5). C1's courtyard is about 1.96x1.24, at 0\u00b0: x 130.72\u2013132.68, gap from 129.5 = 1.22mm; y 119.68\u2013120.92, gap from 119.5 = 0.18. Nearest distance to the courtyard: since the y gap is 0.18, well within the 2mm range. Good.\n\nC2 is at (119.1, 109.8): 0.78mm from the courtyard's corner. Good. Done."
+ }
+]

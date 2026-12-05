@@ -1,0 +1,118 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Run DRC and fix every violation. Don't move U1 and don't delete anything."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Let's start by running DRC and getting the board information.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "jAsFWANozMhsgQpsxYKifNV20M5P3Ryx"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "4sJDSJHy46I5GPBi2riyRoDaihMJQOJw"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "jAsFWANozMhsgQpsxYKifNV20M5P3Ryx",
+  "content": "{\"violations\": [\"Courtyard too close to board edge or outside it: J1\", \"Courtyards overlap: R3 and R4\"], \"count\": 2}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "4sJDSJHy46I5GPBi2riyRoDaihMJQOJw",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 60, \"y_max\": 40}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "LGxDjHe4Bxl4MkM200bUrVrJCLlfg7Jk"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "LGxDjHe4Bxl4MkM200bUrVrJCLlfg7Jk",
+  "content": "[{\"reference\": \"C5\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 45, \"y\": 30, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"C6\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 30, \"y\": 26, \"rotation\": 0, \"side\": \"bottom\"}, {\"reference\": \"D1\", \"footprint\": \"LED_SMD:LED_0603_1608Metric\", \"x\": 30, \"y\": 26.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"J1\", \"footprint\": \"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\", \"x\": 59.5, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R3\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 10, \"y\": 10, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R4\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 11.5, \"y\": 10.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 30, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "Two violations found: J1's courtyard runs off the right board edge (it's at x=59.5 with a 1\u00d704 header extending ~8.9 mm), and R3/R4 courtyards overlap near (10, 10). I'll move both without touching U1 or deleting anything.",
+  "reasoning_content": "Two violations:\n1. J1's courtyard is too close to / outside the board edge: J1 is at x=59.5, y=20. Board's x_max = 60. PinHeader 1x04 P2.54 vertical \u2014 the footprint's pad spacing is 2.54, with 4 pins arranged along... Rotation 0 means the pins are lined up horizontally? PinHeader 1x04 with P2.54 \u2014 pins are 0 to 7.62 in the X direction from pin 1, and the origin is normally at pin 1. Actually, KiCad's footprint origin is at pin 1. The courtyard extends past the right edge at x=60. If x=59.5, pin 1 is at 59.5 and other pins are at 62.04 or beyond \u2192 they go outside the board.\n\nHmm, wait, actually for PinHeader_1x04_P2.54mm_Vertical, pad 1 is at (0,0) and the others are at x=2.54, 5.08, 7.62. The courtyard extends about 1.27mm in all directions. Therefore the extent of the courtyard is from x-1.27 to x+8.89.\n\nTo fix: move J1 so the courtyard is inside. If pins go in the X direction: the courtyard's right edge is x + 7.62 + 1.27 = x + 8.89 \u2264 60 - 0.3? Actually, the courtyard needs to fit inside the board with edge clearance? The rule board_edge_clearance is 0.3. Also, the courtyard needs to fit completely inside the board, and in many cases the clearance rule applies to courtyard and board edge.\n\nOptions: move J1 to x = 60 - 8.89 - margin. If margin is 0.5: x \u2264 50.6. However, we also need to avoid U1 (U1 is at 30,20, LQFP 7x7, and the courtyard is about 9x9mm \u2192 the extent is about 25.5-34.5). So J1 at x=50.6, y=20 has no problem.\n\nAlternatively, rotate J1 90\u00b0 to make the pins face the Y direction. Rotating 90\u00b0, the pins line up in the +Y direction? Rotation 90 is counterclockwise: pin 1 stays at the origin, pin 4 is at (0, 7.62)? Rotating point (7.62,0) by 90\u00b0 gives (0,7.62). Then the courtyard extends in the Y direction from y-1.27 to y+8.89. If y=20, the range is 18.73 to 28.89 \u2014 inside the board, and the x range is 59.5\u00b11.27 \u2192 58.23 to 60.77 \u2014 still outside the right edge! x=59.5 still has a problem.\n\nThe simplest approach: move J1 to the left. Place it at x=50, y=20. The courtyard becomes 48.73 to 58.89 in the X direction, and 18.73 to 21.27 in the Y direction \u2014 clears the board edge with room to spare, and clears U1 too (U1's courtyard right edge is about 34.5).\n\nActually, let's verify the orientation \u2014 we don't need to worry about the wiring. Moving it should be enough.\n\n2. Overlap between R3 and R4 courtyards: R3 is at (10,10), R4 is at (11.5,10.5). 0603 courtyards are about 3.2x1.4? Actually, R_0603's courtyard is about 1.4 x 1.6? The courtyard of R_0603_1608Metric is about -0.95 to 0.95 in the X direction, -1.5? No \u2014 the courtyard is about 1.55 x 0.9? KiCad's R_0603 courtyard: rectangle from (-0.8,-0.4) to? Roughly, 1.6mm x 0.85mm plus margin. The two are 1.5mm apart in the X direction and 0.5mm in the Y direction. Rotating R4 by 90\u00b0 doesn't solve the X-direction proximity. Move R4 further away: R3's courtyard x range is about 9.05-10.95 (if half-width is about 0.95). Separating 2mm should be enough. Move R4 to (12.5, 10), or just shift it to the right. Keep y at 10? The overlap is probably mainly in the X direction. R3's courtyard is x: 10\u00b1about 0.95 \u2192 9.05-10.95; R4 is 11.5\u00b10.95 \u2192 10.55-12.45; Y overlap is 10.5\u00b1about 0.7 vs 10\u00b10.7 \u2192 overlap. Move R4 to (12.5, 10.5): X range 11.55-13.45, gap 0.6mm > 0. This should be fine. Or, for more margin, (13, 10.5).\n\nLet's move both and then re-run DRC.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"J1\",\"x\":50,\"y\":20}"
+    },
+    "id": "6NP6WtfbFLfZY3noiOg7TUYqjRp9wdPG"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"R4\",\"x\":13,\"y\":10.5}"
+    },
+    "id": "KVvrhULHaOdCJwBYDEJ75WzSeEqJL7f4"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "6NP6WtfbFLfZY3noiOg7TUYqjRp9wdPG",
+  "content": "{\"moved\": \"J1\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "KVvrhULHaOdCJwBYDEJ75WzSeEqJL7f4",
+  "content": "{\"moved\": \"R4\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "1t1AH5VWU9XbrGwFkUPdpaejMfQtB4lg"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "1t1AH5VWU9XbrGwFkUPdpaejMfQtB4lg",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "DRC is clean. Summary of fixes:\n\n1. **J1 courtyard outside board edge** \u2014 J1 (PinHeader 1\u00d704, vertical) was at x=59.5 mm with its pins and courtyard extending well past the 60 mm right edge. Moved J1 to **(50, 20) mm**; it now sits fully inside the board with comfortable edge clearance and stays clear of U1.\n\n2. **R3/R4 courtyard overlap** \u2014 R4 was 1.5 mm from R3, overlapping its 0603 courtyard. Moved R4 to **(13, 10.5) mm**, giving ~2 mm of separation between the two resistor courtyards.\n\nU1 was not moved and nothing was deleted. The follow-up DRC reports **0 violations**."
+ }
+]

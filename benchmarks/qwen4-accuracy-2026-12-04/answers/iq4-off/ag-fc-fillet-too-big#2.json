@@ -1,0 +1,71 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Put a 2 mm fillet on all edges of the Lid."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_list_objects",
+     "arguments": "{}"
+    },
+    "id": "MWT4wu456POwmn02Xu9OhLXgvqnF9qgi"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "MWT4wu456POwmn02Xu9OhLXgvqnF9qgi",
+  "content": "[{\"name\": \"Lid\", \"type\": \"box\", \"visible\": true}]"
+ },
+ {
+  "role": "assistant",
+  "content": "...",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_fillet",
+     "arguments": "{\"name\":\"Lid_fillet\",\"object\":\"Lid\",\"radius\":2}"
+    },
+    "id": "4qgqZh1VTOmgM8lSTS1VueTXaXOMCjKO"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "4qgqZh1VTOmgM8lSTS1VueTXaXOMCjKO",
+  "content": "{\"error\": \"BRep_API: command not done (fillet radius 2 too large for the edges of 'Lid'; must be below 1.25)\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "...",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Lid\"}"
+    },
+    "id": "y6vIQEIizZepxDqGE1Vluqs5bNPAk7xg"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "y6vIQEIizZepxDqGE1Vluqs5bNPAk7xg",
+  "content": "{\"name\": \"Lid\", \"type\": \"box\", \"Length\": 80, \"Width\": 50, \"Height\": 2.5, \"position\": [0, 0, 0], \"inputs\": [], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [80, 50, 2.5], \"size\": [80, 50, 2.5]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "The \"Lid\" is a box with dimensions 80 \u00d7 50 \u00d7 2.5 mm. A 2 mm fillet on all edges is not possible because the height (2.5 mm) is too small \u2014 the fillet radius must be less than half the smallest dimension, which limits it to under 1.25 mm.\n\nWould you like me to:\n1. Apply a smaller fillet (e.g., 1 mm)?\n2. Increase the height of the Lid so a 2 mm fillet fits?\n3. Something else?"
+ }
+]

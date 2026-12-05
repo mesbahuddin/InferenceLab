@@ -1,0 +1,362 @@
+[
+ {
+  "id": "lcb-abc394_a",
+  "difficulty": "easy",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-3704",
+  "difficulty": "easy",
+  "platform": "leetcode",
+  "tests": 34
+ },
+ {
+  "id": "lcb-abc389_b",
+  "difficulty": "easy",
+  "platform": "atcoder",
+  "tests": 42
+ },
+ {
+  "id": "lcb-3731",
+  "difficulty": "easy",
+  "platform": "leetcode",
+  "tests": 33
+ },
+ {
+  "id": "lcb-3799",
+  "difficulty": "easy",
+  "platform": "leetcode",
+  "tests": 35
+ },
+ {
+  "id": "lcb-3778",
+  "difficulty": "easy",
+  "platform": "leetcode",
+  "tests": 33
+ },
+ {
+  "id": "lcb-3736",
+  "difficulty": "easy",
+  "platform": "leetcode",
+  "tests": 34
+ },
+ {
+  "id": "lcb-abc395_a",
+  "difficulty": "easy",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-abc398_a",
+  "difficulty": "easy",
+  "platform": "atcoder",
+  "tests": 42
+ },
+ {
+  "id": "lcb-abc390_a",
+  "difficulty": "easy",
+  "platform": "atcoder",
+  "tests": 44
+ },
+ {
+  "id": "lcb-3759",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 42
+ },
+ {
+  "id": "lcb-abc394_c",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-abc397_c",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 42
+ },
+ {
+  "id": "lcb-3793",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 44
+ },
+ {
+  "id": "lcb-3714",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 43
+ },
+ {
+  "id": "lcb-3795",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 44
+ },
+ {
+  "id": "lcb-abc397_b",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-3722",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 42
+ },
+ {
+  "id": "lcb-abc395_c",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-abc400_c",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-arc195_a",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-3805",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 44
+ },
+ {
+  "id": "lcb-abc398_c",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 42
+ },
+ {
+  "id": "lcb-3677",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 42
+ },
+ {
+  "id": "lcb-abc389_d",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-abc391_d",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 42
+ },
+ {
+  "id": "lcb-arc194_a",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-3809",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 43
+ },
+ {
+  "id": "lcb-3760",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 43
+ },
+ {
+  "id": "lcb-abc396_c",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-3785",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 43
+ },
+ {
+  "id": "lcb-abc388_d",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-3750",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 42
+ },
+ {
+  "id": "lcb-abc392_d",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 42
+ },
+ {
+  "id": "lcb-3737",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 42
+ },
+ {
+  "id": "lcb-3771",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 43
+ },
+ {
+  "id": "lcb-abc400_d",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 44
+ },
+ {
+  "id": "lcb-abc390_d",
+  "difficulty": "medium",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-3794",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 43
+ },
+ {
+  "id": "lcb-3743",
+  "difficulty": "medium",
+  "platform": "leetcode",
+  "tests": 43
+ },
+ {
+  "id": "lcb-3744",
+  "difficulty": "hard",
+  "platform": "leetcode",
+  "tests": 42
+ },
+ {
+  "id": "lcb-3692",
+  "difficulty": "hard",
+  "platform": "leetcode",
+  "tests": 44
+ },
+ {
+  "id": "lcb-abc392_f",
+  "difficulty": "hard",
+  "platform": "atcoder",
+  "tests": 42
+ },
+ {
+  "id": "lcb-arc195_c",
+  "difficulty": "hard",
+  "platform": "atcoder",
+  "tests": 5
+ },
+ {
+  "id": "lcb-arc195_e",
+  "difficulty": "hard",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-abc389_e",
+  "difficulty": "hard",
+  "platform": "atcoder",
+  "tests": 42
+ },
+ {
+  "id": "lcb-abc397_g",
+  "difficulty": "hard",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-abc389_f",
+  "difficulty": "hard",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-arc194_c",
+  "difficulty": "hard",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-abc390_f",
+  "difficulty": "hard",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-3783",
+  "difficulty": "hard",
+  "platform": "leetcode",
+  "tests": 43
+ },
+ {
+  "id": "lcb-3687",
+  "difficulty": "hard",
+  "platform": "leetcode",
+  "tests": 42
+ },
+ {
+  "id": "lcb-3733",
+  "difficulty": "hard",
+  "platform": "leetcode",
+  "tests": 44
+ },
+ {
+  "id": "lcb-3717",
+  "difficulty": "hard",
+  "platform": "leetcode",
+  "tests": 42
+ },
+ {
+  "id": "lcb-arc190_a",
+  "difficulty": "hard",
+  "platform": "atcoder",
+  "tests": 44
+ },
+ {
+  "id": "lcb-abc391_e",
+  "difficulty": "hard",
+  "platform": "atcoder",
+  "tests": 42
+ },
+ {
+  "id": "lcb-abc390_g",
+  "difficulty": "hard",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-arc192_e",
+  "difficulty": "hard",
+  "platform": "atcoder",
+  "tests": 43
+ },
+ {
+  "id": "lcb-abc395_e",
+  "difficulty": "hard",
+  "platform": "atcoder",
+  "tests": 44
+ },
+ {
+  "id": "lcb-3784",
+  "difficulty": "hard",
+  "platform": "leetcode",
+  "tests": 42
+ }
+]

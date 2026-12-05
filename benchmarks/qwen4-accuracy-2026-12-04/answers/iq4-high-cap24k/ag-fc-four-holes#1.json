@@ -1,0 +1,221 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Create MountPlate: an 80 x 50 x 3 mm plate with four M3 clearance holes (3.2 mm) whose centres are 5 mm in from both edges at each corner. Export it as STEP to the project folder."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Create a box of 80 x 50 x 3, place four cylinders of diameter 3.2 (r=1.6) passing through it, and cut them out. The hole centers are at (5,5), (75,5), (5,45), (75,45). After that, use booleans to cut (cut them in sequence or cut all of them). Then export STEP to the project folder \u2014 the folder name is needed from get_document_info.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_document_info",
+     "arguments": "{}"
+    },
+    "id": "hz2MlwOPwAOTRBEsnR3gt7cAJnOXd99E"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "hz2MlwOPwAOTRBEsnR3gt7cAJnOXd99E",
+  "content": "{\"document\": \"Enclosure\", \"folder\": \"C:/work/enclosure/\", \"units\": \"mm\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Create the plate and the 4 cylinders (r=1.6, h goes from z=-1 to 4). Then, cut them sequentially. After that, export to C:/work/enclosure/MountPlate.step.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"PlateBase\",\"length\":80,\"width\":50,\"height\":3}"
+    },
+    "id": "lGeKk1imS38of7Op1CT4zu3Uq8UsWHfg"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"Hole1\",\"radius\":1.6,\"height\":5,\"x\":5,\"y\":5,\"z\":-1}"
+    },
+    "id": "z6yhPSuDZuqrPd5a8APqPEiWVsGv2L3p"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"Hole2\",\"radius\":1.6,\"height\":5,\"x\":75,\"y\":5,\"z\":-1}"
+    },
+    "id": "OOOTGKRJencpNE6AjQ97n5TSvC7Pzwmc"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"Hole3\",\"radius\":1.6,\"height\":5,\"x\":5,\"y\":45,\"z\":-1}"
+    },
+    "id": "Zo2EFgk4Xlm2Kr6a5klfvVSZYut8YyXm"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"Hole4\",\"radius\":1.6,\"height\":5,\"x\":75,\"y\":45,\"z\":-1}"
+    },
+    "id": "wPheNl6x0b70cg43mNyxcZY02FLmVuuU"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "lGeKk1imS38of7Op1CT4zu3Uq8UsWHfg",
+  "content": "{\"created\": \"PlateBase\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "z6yhPSuDZuqrPd5a8APqPEiWVsGv2L3p",
+  "content": "{\"created\": \"Hole1\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "OOOTGKRJencpNE6AjQ97n5TSvC7Pzwmc",
+  "content": "{\"created\": \"Hole2\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Zo2EFgk4Xlm2Kr6a5klfvVSZYut8YyXm",
+  "content": "{\"created\": \"Hole3\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "wPheNl6x0b70cg43mNyxcZY02FLmVuuU",
+  "content": "{\"created\": \"Hole4\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Now cutting the holes from the plate, one at a time:",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"cut\",\"base\":\"PlateBase\",\"tool\":\"Hole1\",\"name\":\"Cut1\"}"
+    },
+    "id": "Z7sxCJbpiusp48z74I0wM9kDq4qwhGU6"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Z7sxCJbpiusp48z74I0wM9kDq4qwhGU6",
+  "content": "{\"created\": \"Cut1\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"cut\",\"base\":\"Cut1\",\"tool\":\"Hole2\",\"name\":\"Cut2\"}"
+    },
+    "id": "uIqspRCgo9rS0FyvtgsVVdAGY9U9LpzP"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "uIqspRCgo9rS0FyvtgsVVdAGY9U9LpzP",
+  "content": "{\"created\": \"Cut2\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"cut\",\"base\":\"Cut2\",\"tool\":\"Hole3\",\"name\":\"Cut3\"}"
+    },
+    "id": "BruzG9NsULYSOVpI2t5lshvbQgsIISSY"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "BruzG9NsULYSOVpI2t5lshvbQgsIISSY",
+  "content": "{\"created\": \"Cut3\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"cut\",\"base\":\"Cut3\",\"tool\":\"Hole4\",\"name\":\"MountPlate\"}"
+    },
+    "id": "NZkFQWTLA7bhVvkiPV1F7bOODdNc7yib"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "NZkFQWTLA7bhVvkiPV1F7bOODdNc7yib",
+  "content": "{\"created\": \"MountPlate\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"MountPlate\"}"
+    },
+    "id": "RYdWwaVf92n5apGor78Ee3VAtGEbw88p"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "RYdWwaVf92n5apGor78Ee3VAtGEbw88p",
+  "content": "{\"name\": \"MountPlate\", \"type\": \"cut\", \"position\": [0, 0, 0], \"inputs\": [\"Cut3\", \"Hole4\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [80, 50, 3], \"size\": [80, 50, 3]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Bounding box confirms 80 \u00d7 50 \u00d7 3 mm. Exporting to STEP:",
+  "reasoning_content": "Verified the dimensions. Exporting STEP to C:/work/enclosure/MountPlate.step.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_export",
+     "arguments": "{\"objects\":[\"MountPlate\"],\"path\":\"C:/work/enclosure/MountPlate.step\"}"
+    },
+    "id": "LhKgC4VGNUcRoH7ofFvAxUdl38NjyL20"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "LhKgC4VGNUcRoH7ofFvAxUdl38NjyL20",
+  "content": "{\"exported\": \"C:/work/enclosure/MountPlate.step\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. Summary:\n\n- **MountPlate** created: 80 \u00d7 50 \u00d7 3 mm plate (bounding box verified).\n- **Four M3 clearance holes** (\u00d83.2 mm, through-cut) centred 5 mm in from both edges at each corner: (5, 5), (75, 5), (5, 45), (75, 45).\n- **Exported** to `C:/work/enclosure/MountPlate.step` in the project folder."
+ }
+]

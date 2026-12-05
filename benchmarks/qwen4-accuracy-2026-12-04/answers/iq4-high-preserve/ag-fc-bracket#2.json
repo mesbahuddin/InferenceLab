@@ -1,0 +1,86 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll create the base plate and upright wall, then fuse them.\n\n**Base plate:** 50 \u00d7 30 \u00d7 4 mm at the origin.\n**Upright wall:** along the 50 mm edge (Y = 0 side), 50 \u00d7 4 \u00d7 30 mm tall overall, so it overlaps the base plate at the corner.",
+  "reasoning_content": "Let me think about the geometry. L-shaped bracket: the base plate is 50 (X) x 30 (Y) x 4 (Z), placed flat with Z from 0 to 4. The vertical wall runs along one edge of length 50mm, thickness 4mm, total height 30mm. The wall runs along the 50mm edge (the X-direction edge). Wall: 50 long in the X direction, 4 thick in the Y direction, total height 30 in the Z direction \u2014 or should the wall stand on top of the base plate, or does it include the base plate? \"Total height 30mm\" \u2014 the wall is 30mm tall from the base. Options: wall from Z=0 to 30, X=0 to 50, Y=0 to 4. Base plate X=0..50, Y=0..30, Z=0..4. Union (fuse) gives an L-shape, total height 30.\n\nAlternatively, sit the wall on top of the plate, height 26, total height 30. But the simpler one is: wall full height 30, fused.\n\nCreate a box Base: length 50, width 30, height 4, placed at origin. Wall: length 50, width 4, height 30, placed at (0,0,0). Fuse \u2192 Bracket.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "XqUY1ANKft2L13cvjICWuLi0uBTtq5aE"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":30,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "p3IrbQVC7McDgpOY2zLUBonO1O7hYiJx"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "XqUY1ANKft2L13cvjICWuLi0uBTtq5aE",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "p3IrbQVC7McDgpOY2zLUBonO1O7hYiJx",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Now fuse them into a single object:",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "Xag7qO2iTW152WtebiyD8IjnFuVhgbDJ"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Xag7qO2iTW152WtebiyD8IjnFuVhgbDJ",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Let me verify the fused result:",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "arjWpEzy6ZrnIWgR33UWjqkugDyN8iTe"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "arjWpEzy6ZrnIWgR33UWjqkugDyN8iTe",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. I modeled the L-bracket as requested:\n\n- **BasePlate:** 50 \u00d7 30 \u00d7 4 mm box lying flat (Z from 0 to 4)\n- **UprightWall:** 50 \u00d7 4 \u00d7 30 mm box standing along the 50 mm edge at Y = 0 (Z from 0 to 30)\n- **Bracket:** the two boxes fused into a single solid\n\nVerification confirms the fused object's bounding box is 50 \u00d7 30 \u00d7 30 mm \u2014 the base plate footprint with 30 mm overall height, with the wall overlapping the plate at the corner for a clean single solid.",
+  "reasoning_content": "The bounding box is 50\u00d730\u00d730, which is correct. Complete."
+ }
+]

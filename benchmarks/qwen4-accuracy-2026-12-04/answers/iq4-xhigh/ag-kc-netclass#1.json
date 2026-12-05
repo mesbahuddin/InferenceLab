@@ -1,0 +1,125 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Put all the power nets (supplies and ground) in a net class with 0.5 mm tracks and 0.2 mm clearance. Signal nets stay in Default."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by looking at the board and its nets.",
+  "reasoning_content": "Let me start by listing nets and board info.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_nets",
+     "arguments": "{}"
+    },
+    "id": "LWlE9bNFW1ite7GjATx3GpVAIUeWElYH"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "2nwQVZDoKzd67nueo18Zak5M6jiYWT4C"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "LWlE9bNFW1ite7GjATx3GpVAIUeWElYH",
+  "content": "[{\"net\": \"GND\", \"class\": \"Default\"}, {\"net\": \"+3V3\", \"class\": \"Default\"}, {\"net\": \"+5V\", \"class\": \"Default\"}, {\"net\": \"VBUS\", \"class\": \"Default\"}, {\"net\": \"/USB_D+\", \"class\": \"Default\"}, {\"net\": \"/USB_D-\", \"class\": \"Default\"}, {\"net\": \"/SWDIO\", \"class\": \"Default\"}, {\"net\": \"/SWCLK\", \"class\": \"Default\"}, {\"net\": \"/NRST\", \"class\": \"Default\"}, {\"net\": \"Net-(R1-Pad2)\", \"class\": \"Default\"}, {\"net\": \"/VBUS_SENSE\", \"class\": \"Default\"}, {\"net\": \"/LED_GND_RET\", \"class\": \"Default\"}, {\"net\": \"/I2C_SDA\", \"class\": \"Default\"}]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "2nwQVZDoKzd67nueo18Zak5M6jiYWT4C",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 60, \"y_max\": 40}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "The nets: GND, +3V3, +5V, VBUS are power nets. \n\nQuestionable ones: /VBUS_SENSE \u2014 that's a sense signal, not a power net per se. It's a signal net (a feedback/sense line). /LED_GND_RET \u2014 a \"ground return\" for LED, which is arguably a power/ground net. Hmm. Let me think carefully.\n\nThe user said \"all the power nets (supplies and ground)\". Clear supplies: +3V3, +5V, VBUS, GND.\n\nAmbiguous: /LED_GND_RET \u2014 name suggests a ground return path for LED, which carries current \u2014 arguably a ground net. But it's a net named with a slash (hierarchical label naming like signals). /VBUS_SENSE is a sense signal \u2014 high impedance, not power.\n\nI should be careful and note ambiguity. Let me look at the footprints to see how these nets are used, which might help decide. Let me list footprints to see what's connected.\n\nActually, listing footprints gives references and positions but maybe not pin nets. Let's check.\n\nThe safest approach: put the four unambiguous power nets (GND, +3V3, +5V, VBUS) in the \"Power\" class, and flag /LED_GND_RET and /VBUS_SENSE as ambiguous for the user to confirm.\n\nActually, let me consider /LED_GND_RET more. \"GND_RET\" = ground return. If it's a return path for LED current, it carries LED current, so it's more like a power/ground net. But it might be a sense resistor connection. Let me look at footprints to gather context.\n\nLet me call kicad_list_footprints.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "n6TZ8sQs818WqpTEMjVwqKZcPIaZY6vW"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "n6TZ8sQs818WqpTEMjVwqKZcPIaZY6vW",
+  "content": "[]"
+ },
+ {
+  "role": "assistant",
+  "content": "Board has 13 nets, all currently in `Default`. I'll create a `Power` class for the clear supply/ground nets.",
+  "reasoning_content": "No footprints on the board (empty board, or the tool returns nothing). So I can't inspect usage. \n\nSo I'll decide based on net names. The clear power nets: GND, +3V3, +5V, VBUS.\n\nAmbiguous: /VBUS_SENSE (a sense/feedback signal \u2014 high-impedance, not a power delivery net), /LED_GND_RET (named like a ground return but formatted as a signal label).\n\nI'll create the \"Power\" class with the four clear ones, and flag the two ambiguous nets. Let me also verify after assignment with list_nets, and run DRC perhaps not needed since no tracks/footprints. Actually running DRC could be useful but board is empty. I'll just assign and verify.\n\nLet me assign.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_assign_net_class",
+     "arguments": "{\"class_name\":\"Power\",\"nets\":[\"GND\", \"+3V3\", \"+5V\", \"VBUS\"],\"track_width_mm\":0.5,\"clearance_mm\":0.2}"
+    },
+    "id": "aE7cX0YdsO80MSYkNiMAwwXH9FZkyUww"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "aE7cX0YdsO80MSYkNiMAwwXH9FZkyUww",
+  "content": "{\"class\": \"Power\", \"nets\": [\"GND\", \"+3V3\", \"+5V\", \"VBUS\"]}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_nets",
+     "arguments": "{}"
+    },
+    "id": "XRWFEmHTPuIS5tBzyyUXd1jKIwcViOjK"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "XRWFEmHTPuIS5tBzyyUXd1jKIwcViOjK",
+  "content": "[{\"net\": \"GND\", \"class\": \"Power\"}, {\"net\": \"+3V3\", \"class\": \"Power\"}, {\"net\": \"+5V\", \"class\": \"Power\"}, {\"net\": \"VBUS\", \"class\": \"Power\"}, {\"net\": \"/USB_D+\", \"class\": \"Default\"}, {\"net\": \"/USB_D-\", \"class\": \"Default\"}, {\"net\": \"/SWDIO\", \"class\": \"Default\"}, {\"net\": \"/SWCLK\", \"class\": \"Default\"}, {\"net\": \"/NRST\", \"class\": \"Default\"}, {\"net\": \"Net-(R1-Pad2)\", \"class\": \"Default\"}, {\"net\": \"/VBUS_SENSE\", \"class\": \"Default\"}, {\"net\": \"/LED_GND_RET\", \"class\": \"Default\"}, {\"net\": \"/I2C_SDA\", \"class\": \"Default\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "DxoiUvNI0DhHcXDig6tVXUwswD8sIKiP"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "DxoiUvNI0DhHcXDig6tVXUwswD8sIKiP",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done.\n\n**Created net class `Power`** \u2014 0.5 mm track width, 0.2 mm clearance:\n- `GND`\n- `+3V3`\n- `+5V`\n- `VBUS`\n\n**Left in `Default`** (9 signal nets): `/USB_D+`, `/USB_D-`, `/SWDIO`, `/SWCLK`, `/NRST`, `Net-(R1-Pad2)`, `/VBUS_SENSE`, `/LED_GND_RET`, `/I2C_SDA`.\n\nDRC is clean (0 violations). Note the board currently has no footprints placed, so the new class widths only apply to tracks once routing is added.\n\n\u26a0\ufe0f **Two nets I deliberately left out \u2014 please confirm:**\n\n1. **`/VBUS_SENSE`** \u2014 carries \"VBUS\" in the name but it's a sense/feedback line (high impedance, near-zero current), so I treated it as a signal. If it's actually a supply rail feeding a connector or a Kelvin sense pair you want widened, say so and I'll move it.\n2. **`/LED_GND_RET`** \u2014 a ground *return* for LED current. It's arguably ground/power rather than signal, and if it carries real LED current it may want the 0.5 mm treatment. But I couldn't verify: the footprint list came back empty, so I have no schematic or pin-level context to check what current actually flows through it. My call was to leave it in `Default` (the conservative, non-destructive option) rather than guess.\n\nTell me which of those two belong in `Power` and I'll reassign them."
+ }
+]

@@ -1,0 +1,87 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Base plate: 50 x 30 mm footprint, 4 mm thick. Upright wall along one of the 50 mm edges: wall thickness 4, height... total height 30. The wall occupies a full height of 30 including the base? Base is 0-4. The wall goes along one of the 50 mm edges (the X edge at y=0), thickness 4 in the y direction, total height 30. The wall could be z 0-30 or 4-30; if fused into a single object either works. Should I make the wall 4 x 30 x 30? The wall's length is 50 along the X direction. Let's place the wall at x 0-50, y 0-4, z 0-30 (or 4-30). The easiest is to place the wall at z=4, height 26, on top of the base. Fuse them.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "IUrImgtHkYKBogWA9n93r2nmcBRwu3Ux"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":26,\"x\":0,\"y\":0,\"z\":4}"
+    },
+    "id": "uBu9kM4SlkuCH9i1UelyJf7UM6WGafmw"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "IUrImgtHkYKBogWA9n93r2nmcBRwu3Ux",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "uBu9kM4SlkuCH9i1UelyJf7UM6WGafmw",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "CLo5MyNwBzn2T9broitNZfrdRUi88gik"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "CLo5MyNwBzn2T9broitNZfrdRUi88gik",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Should I rename it to Bracket? The name has already been given as Bracket. Let me check the bounding box.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "8J8fQxub8trm55WwqnH5nIa5pfHvCHgc"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "8J8fQxub8trm55WwqnH5nIa5pfHvCHgc",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. The bracket is modeled as requested:\n\n- **BasePlate**: 50 \u00d7 30 mm footprint, 4 mm thick (z = 0\u20134), lying flat\n- **UprightWall**: 50 mm long along the edge at y = 0, 4 mm thick, sitting on the base and extending up to z = 30\n- **Bracket**: the two are fused into a single object\n\nVerification: the bounding box of `Bracket` is exactly 50 \u00d7 30 \u00d7 30 mm \u2014 30 mm overall height as specified.",
+  "reasoning_content": "The bounding box is 50\u00d730\u00d730 \u2014 correct. Wait, but the user said the name should be \"Bracket\". The fuse's name is already Bracket. Done."
+ }
+]

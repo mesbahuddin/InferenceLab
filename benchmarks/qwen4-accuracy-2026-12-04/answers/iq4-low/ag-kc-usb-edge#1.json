@@ -1,0 +1,87 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Add a USB-C receptacle as J2 on the top side, centred vertically on the board, with its centre 3 mm in from the left board edge."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by checking the board info and finding a suitable USB-C footprint.",
+  "reasoning_content": "I need to grab the board info and the footprint library.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "Pty95piKNrVFnxFeTCRi1xi3n60VL1vR"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"USB C receptacle\"}"
+    },
+    "id": "23xLevFV1c7voObiiueY2ErUWt0SXWux"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Pty95piKNrVFnxFeTCRi1xi3n60VL1vR",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 40, \"y_max\": 25}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "23xLevFV1c7voObiiueY2ErUWt0SXWux",
+  "content": "[\"Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P\"]"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Board 40 x 25. Centre vertically: y = 12.5. 3 mm in from left edge: x = 3.\n\nCheck footprint pads extent? GCT USB4105 has body extending beyond pads. Let me check existing footprints too, maybe not needed. Just place it. But board edge clearance 0.3mm \u2014 footprint pads probably centered around x=3? The connector body would extend left past edge. But the user asked specifically. Let me look at the footprint's pad positions... no tool for that. Just place at (3, 12.5) top.\n\nMaybe check DRC after.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_place_footprint",
+     "arguments": "{\"reference\":\"J2\",\"footprint\":\"Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P\",\"x\":3,\"y\":12.5,\"side\":\"top\",\"rotation\":0}"
+    },
+    "id": "OFeAPY7akKslXVyvjDMpUfK5ILqp3IfT"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "OFeAPY7akKslXVyvjDMpUfK5ILqp3IfT",
+  "content": "{\"placed\": \"J2\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "3tINvM2PyfBJH10CY8nChvX3K6fZhbZy"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "3tINvM2PyfBJH10CY8nChvX3K6fZhbZy",
+  "content": "{\"violations\": [\"Courtyard too close to board edge or outside it: J2\"], \"count\": 1}"
+ },
+ {
+  "role": "assistant",
+  "content": "Placed. One thing to flag:\n\n**Done**\n- **J2** = `Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P`, top side, at **x = 3 mm, y = 12.5 mm** (board is 40 \u00d7 25 mm, so vertically centred), 3 mm in from the left edge as requested, rotation 0\u00b0.\n\n**DRC**\n- 1 violation: *\"Courtyard too close to board edge or outside it: J2\"*. The GCT USB4105 body/courtyard extends further left than its pad centre, so with the pad centre only 3 mm from the edge the connector courtyard crosses the board outline (edge clearance rule is 0.3 mm).\n\nThe placement is exactly what you specified, so I left it there. If you want it manufacturable as-is, tell me how much you can spare and I'll shift it \u2014 moving J2 to roughly x \u2248 6 mm should bring the courtyard inside the outline, or I can also add a board-edge notch/route-in for the connector if you'd rather keep it flush with the edge.",
+  "reasoning_content": "As expected: the connector body extends left of the edge. The user asked for centre 3 mm in from the left edge. Options: report and ask, or move. I should report and let user decide; but maybe I can offer. I'll keep it as specified and flag the DRC violation, offering to move it inward (need ~? mm). The USB4105 footprint body extends about 3 mm behind pad centre? Actually the receptacle protrudes; pads centre ~ x offset. Body extends ~ -3.3 mm from mount. Suggest moving to x\u22485-6 mm to clear.\n\nI'll report without further changes."
+ }
+]

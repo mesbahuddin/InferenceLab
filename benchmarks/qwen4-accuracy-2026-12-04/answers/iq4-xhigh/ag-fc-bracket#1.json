@@ -1,0 +1,134 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by checking the current document state.",
+  "reasoning_content": "The user wants an L-bracket named \"Bracket\": base plate 50 x 30 mm, 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, bracket is 30 mm tall overall. Fuse into one object.\n\nSo base plate: 50 (X) x 30 (Y) x 4 (Z). Upright wall along one 50 mm edge \u2014 the wall runs along the 50 mm edge (i.e., length 50 in X), 4 mm thick (in Y), and height... overall height 30 mm. So wall height total 30 mm. If wall sits on top of base plate, wall height = 30 - 4 = 26. Or the wall spans full 30 mm height and base plate is at the bottom... Let's think.\n\n\"30 mm tall overall\" \u2014 overall height is 30 mm. The base plate is 4 mm thick lying flat. The upright wall along one 50 mm edge is 4 mm thick. If wall extends from bottom (z=0) to z=30, then its height is 30 mm. The base plate occupies z=0 to 4, x=0 to 50, y=0 to 30. Wall at y=0 to 4, x=0 to 50, z=0 to 30. Then they overlap in region y 0-4, z 0-4. Fuse gives union. Overall height = 30 mm. That's clean: wall height 30 mm.\n\nAlternatively wall from z=0 to 30 is simplest. Let's do that.\n\nBase plate: box length 50 (X), width 30 (Y), height 4 (Z) at (0,0,0).\nUpright wall: box length 50 (X), width 4 (Y), height 30 (Z) at (0,0,0).\n\nFuse \u2192 one object named \"Bracket\".\n\nLet me check document first, then create primitives, then fuse.\n\nActually the fuse creates a new object; I should name it \"Bracket\". Let me create both primitives then fuse into \"Bracket\".\n\nLet me first list objects to check document state.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_document_info",
+     "arguments": "{}"
+    },
+    "id": "uhyS9MhdIiMvAnHuLzk0KrfGtYeAmYzM"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_list_objects",
+     "arguments": "{}"
+    },
+    "id": "RXbIZeurjJmJI7w2V5yJR1YIhDca3bPE"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "uhyS9MhdIiMvAnHuLzk0KrfGtYeAmYzM",
+  "content": "{\"document\": \"Enclosure\", \"folder\": \"C:/work/enclosure/\", \"units\": \"mm\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "RXbIZeurjJmJI7w2V5yJR1YIhDca3bPE",
+  "content": "[]"
+ },
+ {
+  "role": "assistant",
+  "content": "Empty document. I'll create the two parts of the L-bracket: a flat base plate and the upright wall sharing the same 50 mm edge.",
+  "reasoning_content": "Empty document. Create the two primitives.\n\nBase plate: 50 x 30 x 4 at (0,0,0).\nUpright wall: 50 x 4 x 30 at (0,0,0).\n\nBoth independent \u2014 create in same block.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "IyZPx3JyEZxSjJfdCLP1IznNo7rKEFEe"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":30,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "sJiEi3YfVRPC1GYabKKTObyw5m1mw5Rn"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "IyZPx3JyEZxSjJfdCLP1IznNo7rKEFEe",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "sJiEi3YfVRPC1GYabKKTObyw5m1mw5Rn",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Both parts share the corner region (0\u20134 mm in Y, 0\u20134 mm in Z), so they'll merge cleanly. Now fusing them into a single object named \"Bracket\".",
+  "reasoning_content": "The wall rises from z=0 to z=30, so overall height 30 mm. Wall thickness 4 mm in Y, spanning full 50 mm length in X. They overlap in the corner region (y 0-4, z 0-4), which is fine for a fuse.\n\nNow fuse into \"Bracket\".",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "3AUZJVA3Q4UaAdr5UtTjp1R2WNXXzSzi"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "3AUZJVA3Q4UaAdr5UtTjp1R2WNXXzSzi",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Now verify: check properties of Bracket, bounding box should be 50 x 30 x 30. Also check that BasePlate and UprightWall are hidden. Let me get properties.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "lyIkJiBS8oOwpvntxJpDp2mhAgkMbHhy"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_list_objects",
+     "arguments": "{}"
+    },
+    "id": "amUN4r01MqwsylXKtTH5DisyJU1HeucR"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "lyIkJiBS8oOwpvntxJpDp2mhAgkMbHhy",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "amUN4r01MqwsylXKtTH5DisyJU1HeucR",
+  "content": "[{\"name\": \"BasePlate\", \"type\": \"box\", \"visible\": false}, {\"name\": \"UprightWall\", \"type\": \"box\", \"visible\": false}, {\"name\": \"Bracket\", \"type\": \"fuse\", \"visible\": true}]"
+ },
+ {
+  "role": "assistant",
+  "content": "The bracket is complete and verified.\n\n**What I built:**\n\n| Feature | Dimensions | Placement |\n|---|---|---|\n| Base plate | 50 (X) \u00d7 30 (Y) \u00d7 4 (Z) mm | flat, bottom at z = 0 |\n| Upright wall | 50 (X) \u00d7 4 (Y) \u00d7 30 (Z) mm | along the y = 0 edge, full 50 mm length |\n\n- The wall rises from z = 0 to z = 30, so it spans the base plate's thickness and gives exactly **30 mm overall height** (not 34, which would result if the wall were stacked on top of the plate).\n- The two solids overlap in the 50 \u00d7 4 \u00d7 4 mm corner region, so the fuse produces a clean single solid with no coincident-face artifacts.\n\n**Result:** one fused object named **`Bracket`**, bounding box 50 \u00d7 30 \u00d7 30 mm at the origin. The two source primitives (`BasePlate`, `UprightWall`) remain as hidden inputs, so the design stays parametric \u2014 you can still edit either wall thickness or plate size and the bracket will update.\n\nExpected volume check: 6000 + 6000 \u2212 800 (overlap) = 11 200 mm\u00b3.",
+  "reasoning_content": "The bounding box is 50 x 30 x 30 as required. The fuse is a single object named \"Bracket\", with the two inputs hidden.\n\nLet me verify the geometry more: base plate 50x30x4 flat, wall 4 thick x 50 long x 30 tall. Overall height 30 mm. \u2713\n\nEverything checks out. Maybe I could also verify volume. Volume expected: base plate 50*30*4 = 6000; wall 50*4*30 = 6000; overlap 50*4*4 = 800. Union = 6000 + 6000 - 800 = 11200 mm\u00b3. I can't directly query volume with tools available. The bounding box confirms dimensions. Good enough.\n\nDone. Provide summary."
+ }
+]

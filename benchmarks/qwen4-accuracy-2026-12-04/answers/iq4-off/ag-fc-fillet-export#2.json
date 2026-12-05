@@ -1,0 +1,90 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Round all edges of Block with a 1 mm fillet and save the rounded part as an STL in the project folder."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_list_objects",
+     "arguments": "{}"
+    },
+    "id": "fixB8kMGHRM4VkzTUakggT8MeVgfaL4I"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "fixB8kMGHRM4VkzTUakggT8MeVgfaL4I",
+  "content": "[{\"name\": \"Block\", \"type\": \"box\", \"visible\": true}]"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_fillet",
+     "arguments": "{\"object\":\"Block\",\"radius\":1,\"name\":\"Block_Rounded\"}"
+    },
+    "id": "Clj3rnsfHcqOeA2LN4qpCuIZE4wLiAfA"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Clj3rnsfHcqOeA2LN4qpCuIZE4wLiAfA",
+  "content": "{\"created\": \"Block_Rounded\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_document_info",
+     "arguments": "{}"
+    },
+    "id": "nF92othLXEQ3MmIU6oHtH5kTWRFaWv2W"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "nF92othLXEQ3MmIU6oHtH5kTWRFaWv2W",
+  "content": "{\"document\": \"Enclosure\", \"folder\": \"C:/work/enclosure/\", \"units\": \"mm\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_export",
+     "arguments": "{\"objects\":[\"Block_Rounded\"],\"path\":\"C:/work/enclosure/Block_Rounded.stl\"}"
+    },
+    "id": "fRPhRmXadMbynqP6asWyc4KgTSUsn9Ic"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "fRPhRmXadMbynqP6asWyc4KgTSUsn9Ic",
+  "content": "{\"exported\": \"C:/work/enclosure/Block_Rounded.stl\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "I rounded all edges of **Block** with a 1 mm fillet (creating **Block_Rounded**) and exported the result as **Block_Rounded.stl** in the project folder `C:/work/enclosure/`."
+ }
+]

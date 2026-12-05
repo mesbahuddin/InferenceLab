@@ -1,0 +1,87 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll model the L-bracket: a base plate and an upright wall, then fuse them.",
+  "reasoning_content": "Base plate: 50 x 30 x 4, placed flat. The upright wall is along one 50mm edge, thickness 4mm, overall height 30mm \u2192 wall height above the base = 26mm? Total height 30mm. The wall runs along the 50mm edge. The wall is 50 x 4 x 30 in height? Or 26 above the base? Fuse them together \u2014 either way the outer dimensions are 30mm in height. Simplest approach: base box 50x30x4 (position 0,0,0), wall box 50x4x30 placed at (0,26,0)? Wall along the 50mm edge: the 50mm edges are the ones along the X direction at y=0 and y=30. The wall is thickness 4mm in the Y direction, height 30mm from z=0 to 30. Place it at y=26..30 (or y=0..4). Fuse them.\n\nLet's create the objects and fuse them.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "Njg2250sLXk6Fca0CJXTIa9TdZn3WF9m"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":30,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "cLYCFN3wS9NSRrEgoGXS0H3YAKUpOLZB"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Njg2250sLXk6Fca0CJXTIa9TdZn3WF9m",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "cLYCFN3wS9NSRrEgoGXS0H3YAKUpOLZB",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Now fuse the two into one object named Bracket:",
+  "reasoning_content": "The wall runs along the y=0 edge, from y=0..4, with a height of 30 from z=0 to 30 (including the overlap with the base). Fuse.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "gzGcanjxu2kisZhfnmGgtH7urNFq9xCx"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "gzGcanjxu2kisZhfnmGgtH7urNFq9xCx",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "SPpGzqQBvvp36np3WEmT3Vz9RR6no8YR"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "SPpGzqQBvvp36np3WEmT3Vz9RR6no8YR",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. The model checks out:\n\n- **BasePlate**: 50 \u00d7 30 \u00d7 4 mm box lying flat on the XY plane\n- **UprightWall**: 50 \u00d7 4 \u00d7 30 mm wall along one 50 mm edge (at y = 0), overlapping the base plate\n- **Bracket**: the two fused into a single solid object\n\nVerified bounding box: 50 \u00d7 30 \u00d7 30 mm \u2014 a 4 mm base plate with a 4 mm upright wall, 30 mm tall overall, exactly as specified.",
+  "reasoning_content": "I need to investigate this further. Let me check the details."
+ }
+]

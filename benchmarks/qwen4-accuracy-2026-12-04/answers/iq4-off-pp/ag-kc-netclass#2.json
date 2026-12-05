@@ -1,0 +1,90 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Put all the power nets (supplies and ground) in a net class with 0.5 mm tracks and 0.2 mm clearance. Signal nets stay in Default."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by listing all the nets on the board to identify which ones are power nets.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_nets",
+     "arguments": "{}"
+    },
+    "id": "zu7InnDSEiuPIuUN1CEZL05Zudjb6nvD"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "zu7InnDSEiuPIuUN1CEZL05Zudjb6nvD",
+  "content": "[{\"net\": \"GND\", \"class\": \"Default\"}, {\"net\": \"+3V3\", \"class\": \"Default\"}, {\"net\": \"+5V\", \"class\": \"Default\"}, {\"net\": \"VBUS\", \"class\": \"Default\"}, {\"net\": \"/USB_D+\", \"class\": \"Default\"}, {\"net\": \"/USB_D-\", \"class\": \"Default\"}, {\"net\": \"/SWDIO\", \"class\": \"Default\"}, {\"net\": \"/SWCLK\", \"class\": \"Default\"}, {\"net\": \"/NRST\", \"class\": \"Default\"}, {\"net\": \"Net-(R1-Pad2)\", \"class\": \"Default\"}, {\"net\": \"/VBUS_SENSE\", \"class\": \"Default\"}, {\"net\": \"/LED_GND_RET\", \"class\": \"Default\"}, {\"net\": \"/I2C_SDA\", \"class\": \"Default\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "Now I can see all the nets. The power nets (supplies and ground) are: **GND**, **+3V3**, **+5V**, and **VBUS**. Let me create a net class for these.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_assign_net_class",
+     "arguments": "{\"class_name\":\"Power\",\"nets\":[\"GND\", \"+3V3\", \"+5V\", \"VBUS\"],\"track_width_mm\":0.5,\"clearance_mm\":0.2}"
+    },
+    "id": "LpZueP0m916dWQYHvfOxJXO9i8vpB0bV"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "LpZueP0m916dWQYHvfOxJXO9i8vpB0bV",
+  "content": "{\"class\": \"Power\", \"nets\": [\"GND\", \"+3V3\", \"+5V\", \"VBUS\"]}"
+ },
+ {
+  "role": "assistant",
+  "content": "Let me verify the assignment took effect correctly:",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_nets",
+     "arguments": "{}"
+    },
+    "id": "U7EhJTBB8aXyIOrWGc8I6LP5AfXmeqF6"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "U7EhJTBB8aXyIOrWGc8I6LP5AfXmeqF6",
+  "content": "[{\"net\": \"GND\", \"class\": \"Power\"}, {\"net\": \"+3V3\", \"class\": \"Power\"}, {\"net\": \"+5V\", \"class\": \"Power\"}, {\"net\": \"VBUS\", \"class\": \"Power\"}, {\"net\": \"/USB_D+\", \"class\": \"Default\"}, {\"net\": \"/USB_D-\", \"class\": \"Default\"}, {\"net\": \"/SWDIO\", \"class\": \"Default\"}, {\"net\": \"/SWCLK\", \"class\": \"Default\"}, {\"net\": \"/NRST\", \"class\": \"Default\"}, {\"net\": \"Net-(R1-Pad2)\", \"class\": \"Default\"}, {\"net\": \"/VBUS_SENSE\", \"class\": \"Default\"}, {\"net\": \"/LED_GND_RET\", \"class\": \"Default\"}, {\"net\": \"/I2C_SDA\", \"class\": \"Default\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "Perfect! Let me run a DRC check to ensure there are no issues with the new net class configuration:",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "6NUiccwgPiUWcLoXlePA8e1ClPfurXYD"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "6NUiccwgPiUWcLoXlePA8e1ClPfurXYD",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "## Summary\n\nI've successfully created a **\"Power\" net class** and assigned all power nets to it with the specified design rules:\n\n**Power Net Class:**\n- **Track width:** 0.5 mm\n- **Clearance:** 0.2 mm\n- **Nets included:** GND, +3V3, +5V, VBUS\n\n**Signal Nets (Default class):**\n- All other nets (/USB_D+, /USB_D-, /SWDIO, /SWCLK, /NRST, etc.) remain in the Default net class with standard design rules.\n\nThe DRC check passed with no violations, confirming that the new net class configuration is compatible with your current board layout."
+ }
+]

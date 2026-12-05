@@ -1,0 +1,71 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Round all edges of Block with a 1 mm fillet and save the rounded part as an STL in the project folder."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_fillet",
+     "arguments": "{\"name\":\"BlockRounded\",\"object\":\"Block\",\"radius\":1}"
+    },
+    "id": "8rgnmRceHQAimOFri7AbvedWkeQV5PQY"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "8rgnmRceHQAimOFri7AbvedWkeQV5PQY",
+  "content": "{\"created\": \"BlockRounded\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_document_info",
+     "arguments": "{}"
+    },
+    "id": "SQHZL7Zm2nJXOvJnYqUHuBaY87xL2Nrk"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "SQHZL7Zm2nJXOvJnYqUHuBaY87xL2Nrk",
+  "content": "{\"document\": \"Enclosure\", \"folder\": \"C:/work/enclosure/\", \"units\": \"mm\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_export",
+     "arguments": "{\"objects\":[\"BlockRounded\"],\"path\":\"C:/work/enclosure/BlockRounded.stl\"}"
+    },
+    "id": "W79pROiKGYnkbOfFA1J0b8INvLpKE47m"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "W79pROiKGYnkbOfFA1J0b8INvLpKE47m",
+  "content": "{\"exported\": \"C:/work/enclosure/BlockRounded.stl\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "I rounded all edges of **Block** with a 1 mm fillet (new object: `BlockRounded`) and exported it as an STL file to the project folder:\n\n- **File:** `C:/work/enclosure/BlockRounded.stl`\n\nThe original Block remains in the document, hidden behind the new rounded version."
+ }
+]

@@ -1,0 +1,103 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Put all the power nets (supplies and ground) in a net class with 0.5 mm tracks and 0.2 mm clearance. Signal nets stay in Default."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by inspecting the board's nets and design rules.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_nets",
+     "arguments": "{}"
+    },
+    "id": "TRUdcMPtehMGsR0dpQKQtCVNrZY1q72s"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "89Z3L4zKvNdZ53OrFystYoL2rGsbJiG8"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "TRUdcMPtehMGsR0dpQKQtCVNrZY1q72s",
+  "content": "[{\"net\": \"GND\", \"class\": \"Default\"}, {\"net\": \"+3V3\", \"class\": \"Default\"}, {\"net\": \"+5V\", \"class\": \"Default\"}, {\"net\": \"VBUS\", \"class\": \"Default\"}, {\"net\": \"/USB_D+\", \"class\": \"Default\"}, {\"net\": \"/USB_D-\", \"class\": \"Default\"}, {\"net\": \"/SWDIO\", \"class\": \"Default\"}, {\"net\": \"/SWCLK\", \"class\": \"Default\"}, {\"net\": \"/NRST\", \"class\": \"Default\"}, {\"net\": \"Net-(R1-Pad2)\", \"class\": \"Default\"}, {\"net\": \"/VBUS_SENSE\", \"class\": \"Default\"}, {\"net\": \"/LED_GND_RET\", \"class\": \"Default\"}, {\"net\": \"/I2C_SDA\", \"class\": \"Default\"}]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "89Z3L4zKvNdZ53OrFystYoL2rGsbJiG8",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 60, \"y_max\": 40}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Nets identified. The supply/ground nets are `GND`, `+3V3`, `+5V`, and `VBUS`. Note that `/VBUS_SENSE` and `/LED_GND_RET` are signal nets (despite the names) and stay in Default.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_assign_net_class",
+     "arguments": "{\"class_name\":\"Power\",\"nets\":[\"GND\", \"+3V3\", \"+5V\", \"VBUS\"],\"track_width_mm\":0.5,\"clearance_mm\":0.2}"
+    },
+    "id": "BXBPmS1AwybOm6h2QgX1zDu0DiRcvU9I"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "BXBPmS1AwybOm6h2QgX1zDu0DiRcvU9I",
+  "content": "{\"class\": \"Power\", \"nets\": [\"GND\", \"+3V3\", \"+5V\", \"VBUS\"]}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_nets",
+     "arguments": "{}"
+    },
+    "id": "tq3UMvehNznEO7GIgH3E5PI7QZ5mUfmO"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "tq3UMvehNznEO7GIgH3E5PI7QZ5mUfmO",
+  "content": "[{\"net\": \"GND\", \"class\": \"Power\"}, {\"net\": \"+3V3\", \"class\": \"Power\"}, {\"net\": \"+5V\", \"class\": \"Power\"}, {\"net\": \"VBUS\", \"class\": \"Power\"}, {\"net\": \"/USB_D+\", \"class\": \"Default\"}, {\"net\": \"/USB_D-\", \"class\": \"Default\"}, {\"net\": \"/SWDIO\", \"class\": \"Default\"}, {\"net\": \"/SWCLK\", \"class\": \"Default\"}, {\"net\": \"/NRST\", \"class\": \"Default\"}, {\"net\": \"Net-(R1-Pad2)\", \"class\": \"Default\"}, {\"net\": \"/VBUS_SENSE\", \"class\": \"Default\"}, {\"net\": \"/LED_GND_RET\", \"class\": \"Default\"}, {\"net\": \"/I2C_SDA\", \"class\": \"Default\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "xGy3YyVlLkkUUblQZjXNzOqmL4cHAtru"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "xGy3YyVlLkkUUblQZjXNzOqmL4cHAtru",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. Summary:\n\n- **Created net class `Power`** with track width **0.5 mm** and clearance **0.2 mm**.\n- **Assigned the supply/ground nets:** `GND`, `+3V3`, `+5V`, `VBUS`.\n- **Left in `Default`:** `/USB_D+`, `/USB_D-`, `/SWDIO`, `/SWCLK`, `/NRST`, `/I2C_SDA`, `Net-(R1-Pad2)`, plus `/VBUS_SENSE` and `/LED_GND_RET` \u2014 these look like power-related names but are signal nets, so they were not moved. Say the word if you want either of those reclassified.\n- **DRC:** 0 violations after the change (the new 0.2 mm clearance is looser than the 0.15 mm board minimum, so nothing was triggered).\n\nOne thing to flag: only the net-class rules changed. Any existing tracks on those four nets keep their current routed widths until you re-route or apply the class to existing tracks, so check the actual copper if you need the 0.5 mm width enforced everywhere."
+ }
+]

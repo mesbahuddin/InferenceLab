@@ -1,0 +1,129 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Delete every object that Enclosure doesn't use, then tell me Enclosure's overall size."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by listing all objects in the document and getting the document info.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_list_objects",
+     "arguments": "{}"
+    },
+    "id": "WLq2zIF44oTptFUrpV5OuJauss34fwSj"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "WLq2zIF44oTptFUrpV5OuJauss34fwSj",
+  "content": "[{\"name\": \"Shell\", \"type\": \"box\", \"visible\": false}, {\"name\": \"Cavity\", \"type\": \"box\", \"visible\": false}, {\"name\": \"CableHole\", \"type\": \"cylinder\", \"visible\": false}, {\"name\": \"Box001\", \"type\": \"box\", \"visible\": true}, {\"name\": \"Sphere\", \"type\": \"sphere\", \"visible\": true}, {\"name\": \"OldLid\", \"type\": \"box\", \"visible\": true}, {\"name\": \"Body1\", \"type\": \"cut\", \"visible\": false}, {\"name\": \"Enclosure\", \"type\": \"cut\", \"visible\": true}]"
+ },
+ {
+  "role": "assistant",
+  "content": "Now let me check what Enclosure uses as inputs, and get its properties.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Enclosure\"}"
+    },
+    "id": "R0PslrcP3bVUYOv4MDGM1Tf0LAbVonwD"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Body1\"}"
+    },
+    "id": "lB6GdyU2ipIXy76EMwcYhMDMc7sgP3kx"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "R0PslrcP3bVUYOv4MDGM1Tf0LAbVonwD",
+  "content": "{\"name\": \"Enclosure\", \"type\": \"cut\", \"position\": [0, 0, 0], \"inputs\": [\"Body1\", \"CableHole\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [80, 60, 35], \"size\": [80, 60, 35]}}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "lB6GdyU2ipIXy76EMwcYhMDMc7sgP3kx",
+  "content": "{\"name\": \"Body1\", \"type\": \"cut\", \"position\": [0, 0, 0], \"inputs\": [\"Shell\", \"Cavity\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [80, 60, 35], \"size\": [80, 60, 35]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Now I can trace the dependency chain:\n- **Enclosure** uses: **Body1**, **CableHole**\n- **Body1** uses: **Shell**, **Cavity**\n\nSo the objects Enclosure uses are: **Shell, Cavity, CableHole, Body1, Enclosure**.\n\nObjects NOT used: **Box001, Sphere, OldLid**. Let me delete them.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_delete",
+     "arguments": "{\"name\":\"Box001\"}"
+    },
+    "id": "p3E1maFIU0EC1bRF26DyaGNJgQwchjdD"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_delete",
+     "arguments": "{\"name\":\"Sphere\"}"
+    },
+    "id": "6s27UD1k60wvnifLc86dWTbGVbq2Jfwo"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_delete",
+     "arguments": "{\"name\":\"OldLid\"}"
+    },
+    "id": "eokBc751EdPJ7QJx6z1BupXMWfIs3pHt"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "p3E1maFIU0EC1bRF26DyaGNJgQwchjdD",
+  "content": "{\"deleted\": \"Box001\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "6s27UD1k60wvnifLc86dWTbGVbq2Jfwo",
+  "content": "{\"deleted\": \"Sphere\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "eokBc751EdPJ7QJx6z1BupXMWfIs3pHt",
+  "content": "{\"deleted\": \"OldLid\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "All three unused objects have been deleted. Let me verify the remaining objects.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_list_objects",
+     "arguments": "{}"
+    },
+    "id": "kEPQjDcvJmBSlEgFvNppe1aiHKg31F6B"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "kEPQjDcvJmBSlEgFvNppe1aiHKg31F6B",
+  "content": "[{\"name\": \"Shell\", \"type\": \"box\", \"visible\": false}, {\"name\": \"Cavity\", \"type\": \"box\", \"visible\": false}, {\"name\": \"CableHole\", \"type\": \"cylinder\", \"visible\": false}, {\"name\": \"Body1\", \"type\": \"cut\", \"visible\": false}, {\"name\": \"Enclosure\", \"type\": \"cut\", \"visible\": true}]"
+ },
+ {
+  "role": "assistant",
+  "content": "Everything looks clean. Here's a summary:\n\n**Deleted objects** (not used by Enclosure):\n- **Box001**\n- **Sphere**\n- **OldLid**\n\n**Enclosure's overall size:**\n- **Length (X):** 80 mm\n- **Width (Y):** 60 mm\n- **Height (Z):** 35 mm"
+ }
+]

@@ -1,0 +1,125 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Run DRC and fix every violation. Don't move U1 and don't delete anything."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "First, let's run the DRC.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "FEvPNHN0tMKSM8KcpJRl6Tdr8JALJtkR"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "FEvPNHN0tMKSM8KcpJRl6Tdr8JALJtkR",
+  "content": "{\"violations\": [\"Courtyard too close to board edge or outside it: J1\", \"Courtyards overlap: R3 and R4\"], \"count\": 2}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "jICtk0lo6VbMjSV9WmGSPA9tJNEO9JH3"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "jICtk0lo6VbMjSV9WmGSPA9tJNEO9JH3",
+  "content": "[{\"reference\": \"C5\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 45, \"y\": 30, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"C6\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 30, \"y\": 26, \"rotation\": 0, \"side\": \"bottom\"}, {\"reference\": \"D1\", \"footprint\": \"LED_SMD:LED_0603_1608Metric\", \"x\": 30, \"y\": 26.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"J1\", \"footprint\": \"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\", \"x\": 59.5, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R3\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 10, \"y\": 10, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R4\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 11.5, \"y\": 10.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 30, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Get the board info and figure out the board dimensions in order to move J1 away from the edge.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "ha077OKGXdIRiQe9RS07YsGGbI1YkxtO"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "ha077OKGXdIRiQe9RS07YsGGbI1YkxtO",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 60, \"y_max\": 40}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Two violations: J1's courtyard reaches past the board edge (board ends at x=60, J1 is centered at x=59.5), and R3/R4 courtyards overlap. I'll move J1 inboard and separate R4 from R3, leaving U1 untouched.",
+  "reasoning_content": "The board is 60 x 40 mm. J1 is a PinHeader 1x04 P2.54mm vertical type, with center at (59.5, 20). The footprint is 2.54mm square per pin, so roughly 2.54 x 10.16 mm. The center being at 59.5 means it extends up to around 60.77, going past the board edge of 60. Move J1 to the left, e.g. x = 58? Half-width is about 1.27 + courtyard. If the center is at 58, it fits within range: 58 + about 1.5 = 59.5 \u2264 59.7 (0.3 clearance). Let's place it at x = 58, y = 20.\n\nR3 is at (10,10), R4 is at (11.5,10.5). The 0603 courtyard is about 1.4 x 1.8? Actually R_0603_1608Metric's courtyard is about 2.7 x 1.6 mm? The 1608 (0603) body is 1.6 x 0.8, and the courtyard is about 1.4mm in one direction... The 0603 courtyard is typically about 2.7mm x 1.6mm (length x width). If both are rotation 0, then they overlap if centers are within about 2.7 in x and within about 1.6 in y. R3 (10,10), R4 (11.5,10.5): dx=1.5, dy=0.5 \u2014 overlap. Move R4 to (11.5, 12.5) or (14, 10.5). Move R4 to (13, 10.5): dx=3 \u2192 clearance. To be safer: (13.5, 10.5). However, R3/R4 are probably connected via traces, and since we don't have routing info, moving them is fine. Keep the spacing reasonable: place R4 at (13, 10.5) \u2014 center-to-center 3mm apart, courtyards are about 2.7 wide each (half is 1.35 each \u2192 2.7), so 3mm spacing gives about 0.3 gap. To be safer, (14, 10): align with R3's y, spacing 4mm. Let's place R4 at (14, 10.5).\n\nCheck other components too: R4 at (14,10.5) is far from everything else. No problem.\n\nMove J1 to (58, 20).",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"J1\",\"x\":58,\"y\":20}"
+    },
+    "id": "a23QZMTu1dnN1G9p4VCl7qMDKAYx75Va"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"R4\",\"x\":14,\"y\":10.5}"
+    },
+    "id": "2swrKEu3IE3Tia0oKvkhgOeQGQko6khI"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "a23QZMTu1dnN1G9p4VCl7qMDKAYx75Va",
+  "content": "{\"moved\": \"J1\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "2swrKEu3IE3Tia0oKvkhgOeQGQko6khI",
+  "content": "{\"moved\": \"R4\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "jywdwcXAwN6BsIwQP3cssgmryUmB8MbJ"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "jywdwcXAwN6BsIwQP3cssgmryUmB8MbJ",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "DRC is now clean. Summary:\n\n1. **J1 courtyard outside board edge** \u2013 The board is 60 \u00d7 40 mm, but J1 (4-pin header) was centered at x = 59.5, so its courtyard hung off the right edge. Moved it to (58, 20), giving it full clearance from the edge.\n2. **R3/R4 courtyard overlap** \u2013 The two 0603 resistors at (10, 10) and (11.5, 10.5) had overlapping courtyards. Moved R4 to (14, 10.5), giving comfortable separation.\n\nU1 was not moved and nothing was deleted. A final DRC run reports 0 violations."
+ }
+]

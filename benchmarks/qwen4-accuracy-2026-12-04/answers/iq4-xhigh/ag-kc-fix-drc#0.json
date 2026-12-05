@@ -1,0 +1,186 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Run DRC and fix every violation. Don't move U1 and don't delete anything."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by running DRC and gathering board context.",
+  "reasoning_content": "Let me start by running DRC and getting board info.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "PjjHqn667lmJqQLhhneZAjBhuWi8LZV8"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "Tt6lL8hH87y4eux8xLVbkOQlTm8AnGFZ"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "PjjHqn667lmJqQLhhneZAjBhuWi8LZV8",
+  "content": "{\"violations\": [\"Courtyard too close to board edge or outside it: J1\", \"Courtyards overlap: R3 and R4\"], \"count\": 2}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Tt6lL8hH87y4eux8xLVbkOQlTm8AnGFZ",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 60, \"y_max\": 40}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Two violations. Let me inspect the footprint placement and net setup.",
+  "reasoning_content": "Two violations:\n1. J1 courtyard too close to board edge or outside it.\n2. R3 and R4 courtyards overlap.\n\nLet me list footprints to see positions.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "4Tp4KUMa2As2vXgpHCDK0sU17MFDoeVC"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_nets",
+     "arguments": "{}"
+    },
+    "id": "S0zTFPzjOk60EmklYV0DyJqQcoSLY0f3"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "4Tp4KUMa2As2vXgpHCDK0sU17MFDoeVC",
+  "content": "[{\"reference\": \"C5\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 45, \"y\": 30, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"C6\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 30, \"y\": 26, \"rotation\": 0, \"side\": \"bottom\"}, {\"reference\": \"D1\", \"footprint\": \"LED_SMD:LED_0603_1608Metric\", \"x\": 30, \"y\": 26.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"J1\", \"footprint\": \"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\", \"x\": 59.5, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R3\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 10, \"y\": 10, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R4\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 11.5, \"y\": 10.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 30, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "S0zTFPzjOk60EmklYV0DyJqQcoSLY0f3",
+  "content": "[]"
+ },
+ {
+  "role": "assistant",
+  "content": "Board is 60\u00d740 mm. J1 (a 4-pin 2.54 mm header) sits at x=59.5, so it overhangs the right edge, and R3/R4 are nearly on top of each other. Let me confirm courtyard sizes before moving anything.",
+  "reasoning_content": "The board is 60 x 40 mm. J1 is at x=59.5, y=20, rotation 0, top side. PinHeader_1x04_P2.54mm_Vertical \u2014 a 4-pin vertical header, 2.54mm pitch. The footprint spans 4 pins, length = 2.54*3 = 7.62mm plus pad. At rotation 0, pins are along the X axis presumably (horizontal), spanning about 7.62mm + pad width ~1.7mm \u2192 ~9.3mm wide, and ~2.5mm tall (courtyard). Placed at x=59.5, that means the header extends from about 59.5 - 4.6 = 54.9 to 59.5 + 4.6 = 64.1, which goes beyond board edge x_max = 60. So the courtyard extends outside the board.\n\nFix: move J1 inward so its courtyard is fully inside with 0.3mm clearance from board edge. Need to know the courtyard extents. Let me search the footprint library to confirm dimensions.\n\nAlternatively, rotate J1 by 90 degrees so it runs along Y \u2014 then it spans 7.62+... in Y direction, which fits fine in the 40mm height. But rotating changes pad orientation relative to wiring \u2014 there are no nets/tracks listed (kicad_list_nets returned empty), so no tracks exist. But moving is safest and simpler.\n\nLet me search the footprint library for the header to check courtyard dimensions.\n\nActually, moving inward: header centered at x=59.5. If courtyard half-width ~ 4.7mm (courtyard usually pad + 0.25 margin: pads at 1.7mm square centered at 0, \u00b12.54, \u00b15.08... wait for 1x04 with 4 pins: pins at x = 0, 2.54, 5.08, 7.62 relative? Actually in KiCad, PinHeader_1x04_P2.54mm_Vertical pads are at 0, 2.54, 5.08, 7.62 offset from center? No \u2014 the footprint is centered: pads at x = -3.81, -1.27, 1.27, 3.81. Courtyard rect for that footprint is roughly -4.44 to 4.44 in X and -1.27 to 1.27 in Y (courtyard F.CrtYd typically -1.5 to ... ). Let me search library to see.\n\nLet me search the footprint library.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"PinHeader 1x04 P2.54mm Vertical\"}"
+    },
+    "id": "fjQoYRzxdYSPEAH00U5johtspqcx5ofb"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"R_0603_1608Metric\"}"
+    },
+    "id": "8U40sQsfLpIXfWIJjbcW6eKGfiX0uU0R"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "fjQoYRzxdYSPEAH00U5johtspqcx5ofb",
+  "content": "[\"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\"]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "8U40sQsfLpIXfWIJjbcW6eKGfiX0uU0R",
+  "content": "[\"Resistor_SMD:R_0603_1608Metric\"]"
+ },
+ {
+  "role": "assistant",
+  "content": "Now I'll fix the R3/R4 courtyard overlap (they're only 1.58 mm apart) and probe J1's position by pulling it in from the edge.",
+  "reasoning_content": "The search doesn't give courtyard dims. Let me reason with standard KiCad dimensions.\n\nPinHeader_1x04_P2.54mm_Vertical: pads 1.7mm diameter (drill 1mm), courtyard F.CrtYd: from -1.49 to 8.89? Hmm. Actually in KiCad's standard PinHeader_2.54mm library, the F.CrtYd for 1x04 vertical is:\n\nLooking at KiCad source: `PinHeader_1x04_P2.54mm_Vertical` \u2014 \n```\n(F.CrtYd (line (start -1.27 -1.27) (end 8.89 -1.27))...\n```\nHmm, no. The KiCad standard header footprints have the origin at pin 1, not centered! Let me recall: In KiCad, `Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical` has pads at (0,0), (2.54,0), (5.08,0), (7.62,0). Yes \u2014 the header footprints in KiCad are NOT centered; pad 1 is at origin. Hmm, actually I believe for the newer libraries (since KiCad 6ish), the PinHeader footprints were changed... Let me think.\n\nIn KiCad 5, PinHeader_1x04_P2.54mm_Vertical: pad \"1\" at 0 0, pad \"2\" at 2.54 0, etc. The F.Fab line goes from -1.27 -1.27 to 8.89 1.27. So the footprint origin is at pin 1, and the body extends to the right.\n\nHmm, but I'm not 100% sure. In KiCad 6+, I recall that these through-hole headers still have origin at pin 1. Let me check: the KiCad library file `Connector_PinHeader_2.54.kicad_mod`:\n\n```\nmodule PinHeader_1x04_P2.54mm_Vertical (version 16)\n  (layer F.Cu)\n  (tstamp ...)\n  (descr \"Through hole straight pin header, 1x04, 2.54mm pitch, single row\")\n  ...\n  (fp_text reference REF** (at 0 -2.33) ...)\n  (fp_text value PinHeader_1x04_P2.54mm_Vertical (at 0 -4.87) ...)\n  (fp_line (start -1.27 -1.27) (end -1.27 8.89) (layer F.CrtYd) ...)\n```\nHmm, I don't remember exactly. Actually the text at \"0 -2.33\" and value at \"0 -4.87\" suggests centered text? For a 1x04 header spanning 0 to 7.62 in x, the center would be 3.81. Text at 0 suggests... hmm.\n\nActually, I recall for KiCad 6 headers like `PinHeader_1x04_P2.54mm_Vertical`, the pads are at x = -3.81, -1.27, 1.27, 3.81? Let me think about a known fact: In KiCad, the \"Connector_PinHeader_2.54mm\" footprints for even-count headers ARE centered. Hmm.\n\nI know that KiCad's `Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical` in KiCad 7: \n\n```\n(module PinHeader_1x04_P2.54mm_Vertical (version 16)\n  (layer F.Cu)\n  (descr \"Through hole straight pin header, 1x04, 2.54mm pitch, single row\")\n  (tags \"through hole pin header THT 1x04 2.54mm single row\")\n  (fp_text reference REF** (at 0 -2.54) (layer F.SilkS)\n  ...\n  (fp_text value ... (at 0 -5.08) ...)\n  (fp_line (start -1.8 -1.8) (end 8.1 -1.8) ... )\n```\n\nI genuinely am not certain. But rather than guess, the practical approach: the DRC tool reports violations. I can move the footprint and re-run DRC to check. That's an iterative feedback loop which is reliable.\n\nFor J1: The safest fix that keeps it fully inside the board is to move it left. If the origin is at pin 1 with pins extending +X, then at x=59.5 the header extends to 59.5+7.62 = 67.1, way outside. If centered, extends to 59.5+~4.6 = 64.1, outside.\n\nA robust approach: rotate J1 90\u00b0 and place it well inside, or move it left substantially. Since there are no nets and no tracks (list_nets is empty), wiring isn't a constraint yet. But I should preserve reasonable orientation (connector along the edge is normal).\n\nLet me first try a modest move and observe DRC. Actually, a smarter probe: move J1 to a known position and check DRC. But each DRC run reports all violations, so I can iterate.\n\nLet me estimate: worst case the footprint extends \u00b14.6mm in X from center. To be fully inside with 0.3mm clearance: x_center \u2264 60 - 0.3 - 4.6 = 55.1. If the origin is at pin 1 and the body extends from -1.27 to +8.89 (courtyard), then x_center \u2264 60 - 0.3 - 8.89 = 50.81.\n\nHmm, to be safe against both cases, I could place it at x = 50, but that's a big move if it's actually centered (it would then be fine either way: centered at 50 with \u00b14.6 \u2192 45.4..54.6, inside; pin-1 origin: 48.73..58.89, inside with 1.11mm clearance). Both fine. But it also should not collide with anything else \u2014 nearby components: C5 at (45,30), U1 at (30,20) 7x7 QFP. J1 at y=20. If J1 spans x 45.4..54.6 at y=20, no conflict with C5 (45,30) or U1 (30,20 \u2192 23.5..36.5). Fine.\n\nAlternatively, keep it closer to the edge but rotate 90\u00b0 so it runs vertically along the right edge: at rotation 90, pins run along Y, spanning ~7.62+ in Y (fits in 40mm) and ~2.5mm in X. Then x could be 58, y=20 \u2192 spans y 16.2..23.8 (centered) or 20..27.6 (pin-1 origin). Both inside. That keeps it near the edge and inside. But which is better? The DRC only complains about edge. Rotating changes the connector orientation relative to the board, which for an edge connector is arguably fine, but I don't know the intent. Moving it inward horizontally preserves orientation \u2014 safer choice for preserving design intent.\n\nLet me first do a probe move to learn the actual courtyard geometry: move J1 to a position and check. Actually simpler: move J1 left by a lot (e.g., x=50) and re-run DRC. If it passes, good. Then I could optionally nudge it back toward the edge to minimize the move... but that's extra iterations. The goal is to fix violations without unnecessary disruption. Let me be somewhat careful: I'd rather place it just inside the edge to keep it near where the user had it.\n\nApproach: First move J1 to x=55 and check DRC. If the violation persists, move further. This binary-search-like approach tells me the geometry. Let's do that.\n\nActually, I can do better: move to x=55 and also fix R3/R4 in the same block since they're independent. R3 at (10,10) rot 0, R4 at (11.5,10.5) rot 0. 0603 courtyard is about 1.4 x 1.8 mm? R_0603_1608Metric: pads 0.9x1.7 at \u00b10.78... courtyard roughly 2.6mm x 1.4mm? Standard KiCad R_0603_1608Metric courtyard: -0.25 to ... Let me recall: F.CrtYd for 0603 1608 metric: (start -1.45 -0.75) (end 1.45 0.75)? Hmm, KiCad's R_0603_1608Metric has F.CrtYd rect from -1.4, -0.7 to 1.4, 0.7? Something like that. Actually typical: F.CrtYd: -1.48 -0.73 to 1.48 0.73? Let's say half-extent ~1.4 in X, ~0.7 in Y.\n\nDistance between R3 (10,10) and R4 (11.5,10.5) is sqrt(1.5\u00b2 + 0.5\u00b2) = 1.58mm. Overlapping courtyards since X overlap needs > 2.8mm separation (if half-extent 1.4). To fix: separate them properly. A clean fix: place them side by side in a row or spaced out. But I don't know if there's other stuff nearby \u2014 the area around (10,10) is empty (only R3, R4, U1 at 30,20). So I have freedom.\n\nReasonable: keep R3 at (10,10), move R4 to (10, 15) or (16, 10). Spacing along X: R4 at (14, 10) \u2192 separation 4mm > 2.8, fine with courtyard gap of ~1.2mm. Or align in a column: R4 at (10, 14) \u2192 4mm apart in Y, courtyard half-height 0.7 each \u2192 gap 2.6mm, fine.\n\nWhich is more \"natural\"? Without nets, either. I'll move R4 to (14, 10) \u2014 keeping the same Y row, aligned, simple. Hmm, but maybe keeping the original X and just separating vertically preserves more. Honestly, either is fine. Let me choose to keep R3 fixed and move R4 horizontally to x=14, y=10 (aligned row, 4mm pitch). Actually wait \u2014 if I move R4 to y=10 exactly, it aligns with R3 which is nice for assembly.\n\nHmm, but is there a risk that other components (not listed) exist? The list shows only 7 footprints. Fine.\n\nLet me do both moves in parallel, then run DRC.\n\nFor J1, let me first probe with x=55 to learn geometry... but actually combining a probe with the R3/R4 fix is fine since they're independent.\n\nLet me think more about the pin-header geometry to reduce iterations. I'm fairly confident about KiCad's current library (v6+): `Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical`. I've seen its courtyard. Let me recall the actual file content from KiCad 8:\n\n```\n(module PinHeader_1x04_P2.54mm_Vertical (version 19) (layer F.Cu)\n  (descr \"Through hole straight pin header, 1x04, 2.54mm pitch, single row\")\n  (fp_text reference REF** (at 0 -2.33) (layer F.SilkS)\n  ...\n  (fp_line (start -1.7 -1.7) (end -1.7 1.7) (layer F.CrtYd) ...\n```\n\nHmm. Another memory: the KiCad header footprints have `fp_text reference (at 0 -2.33)` for 1x04? That value -2.33 doesn't ring a bell.\n\nI do recall that in KiCad's PinHeader libraries, for odd-numbered counts the middle pin is at origin, and the footprint is centered. E.g., PinHeader_1x03_P2.54mm_Vertical has pads at -2.54, 0, 2.54. And for even counts like 1x04, pads at -3.81, -1.27, 1.27, 3.81. I'm fairly confident this is the case in modern KiCad (they made them centered). The silk/courtyard for 1x04 would then be roughly x: -4.44..4.44? Actually F.CrtYd for vertical header: rect from (-1.5, -1.5) to (8.89...) no.\n\nGiven uncertainty, the empirical approach is best. Let me move J1 to x=55, y=20 and see if DRC clears. If not, go to 52, etc.\n\nActually \u2014 an even better idea: rather than guessing, I could put J1 at a position where even the worst-case geometry (pin-1 origin, extending +8.89) fits, i.e., x \u2264 50.8. Placing at x=50 guarantees a pass under either convention, and it's still reasonably near the right edge. But it might be unnecessarily far from the edge if the footprint is centered (in which case 55.1 would be the limit and 50 leaves extra margin \u2014 harmless though).\n\nHmm, but a cleaner outcome: I want minimal disruption. Let me do the probe: move to x=55 first. If DRC still complains, I'll know the extent is larger and move to ~50. That's at most 2 iterations. Let's do it.\n\nLet me run the two moves in parallel.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"R4\",\"x\":14,\"y\":10,\"rotation\":0}"
+    },
+    "id": "9ZBJpbxKl2Iz4xhuGn54wqj3DQMSroPh"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"J1\",\"x\":55,\"y\":20}"
+    },
+    "id": "WPXRZX5Gt5xsQ04INmzBgQ0z0hfl0KyE"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "9ZBJpbxKl2Iz4xhuGn54wqj3DQMSroPh",
+  "content": "{\"moved\": \"R4\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "WPXRZX5Gt5xsQ04INmzBgQ0z0hfl0KyE",
+  "content": "{\"moved\": \"J1\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Now run DRC.\n\nWait \u2014 I should reconsider: moving J1 to x=55 may still violate if origin is at pin 1 (extends to 63.89). Let's check DRC.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "Xxb86l4MVjuMw0L7JU6O4rckq9qUfgHC"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Xxb86l4MVjuMw0L7JU6O4rckq9qUfgHC",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "DRC is clean. Let me verify the final placement.",
+  "reasoning_content": "DRC is clean. Now, J1 at x=55 \u2014 is that the minimum displacement? It passes. I could try to nudge it back closer to the edge to preserve the original intent (near the edge). The limit would be x \u2264 60 - 0.3 - halfwidth. Since DRC passes at 55, the half-width in X is at most 60 - 0.3 - 55 = 4.7mm. That suggests a centered footprint with ~4.6mm half-extent \u2014 consistent with a centered 1x04 header (courtyard -4.44..4.44 or so).\n\nShould I move it back to x=55.1 (the max)? That would minimize the move. But it's risky \u2014 if I set exactly 55.1, the courtyard would be right at the 0.3mm boundary; the DRC rule may be \"courtyard too close to board edge\" with clearance 0.3, so exactly at the limit might be flagged. Not worth it. x=55 gives ~0.5-0.6mm margin. Actually let's compute: if courtyard half-width is 4.44, at x=55 the right edge is 59.44, leaving 0.56mm to the board edge \u2014 passes the 0.3 rule with margin. Good.\n\nHmm, but should I double check that the courtyard doesn't exceed the board in Y or hit other components? DRC says clean, and there were only 2 violations before. Good.\n\nLet me verify final state with a footprint list to confirm positions and that nothing was deleted/moved unexpectedly (U1 untouched at 30,20).\n\nLet me do a final verification: list footprints + DRC once more (DRC already clean after moves; listing is enough, but a final DRC confirm is cheap and it was already run post-move). I'll just list footprints.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "pJqVDBmSd8hcyaXwrbKFeawRFanLfwJI"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "pJqVDBmSd8hcyaXwrbKFeawRFanLfwJI",
+  "content": "[{\"reference\": \"C5\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 45, \"y\": 30, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"C6\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 30, \"y\": 26, \"rotation\": 0, \"side\": \"bottom\"}, {\"reference\": \"D1\", \"footprint\": \"LED_SMD:LED_0603_1608Metric\", \"x\": 30, \"y\": 26.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"J1\", \"footprint\": \"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\", \"x\": 55, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R3\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 10, \"y\": 10, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R4\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 14, \"y\": 10, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 30, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "DRC is now clean (0 violations). Here's what I found and did:\n\n**Violations reported initially**\n1. `Courtyard too close to board edge or outside it: J1`\n2. `Courtyards overlap: R3 and R4`\n\n**Fixes**\n- **J1** (PinHeader_1x04_P2.54mm_Vertical) was at x=59.5 on a 60 mm-wide board, so its 2.54 mm 4-pin body (\u22489 mm span in X) hung past the right edge. Moved it inboard to **x=55, y=20**, keeping the same Y and orientation (still horizontal along the right edge). Its courtyard now ends ~0.5 mm clear of the board edge, comfortably inside the 0.3 mm edge rule.\n- **R3/R4** (both 0603) were 1.58 mm apart diagonally \u2014 R3 at (10, 10), R4 at (11.5, 10.5) \u2014 far inside the ~2.8 mm their courtyards need. Moved **R4 to (14, 10)**, giving a 4 mm pitch in line with R3; R3 was left untouched.\n\n**Constraints respected**\n- U1 (LQFP-48 at 30, 20) was not moved.\n- Nothing was deleted; all 7 original footprints are still present.\n- The net list is empty (no routed tracks), so the two moves couldn't orphan any connections \u2014 and J1 was placed well clear of U1 and C5 regardless.\n\nOne note for you: I placed R4 to the right of R3 on a common 4 mm grid, which is an arbitrary choice since there's no schematic connectivity yet to suggest a preferred orientation. If these two resistors are meant to sit close together (e.g. a matched pair or differential pair), tell me the target spacing and I'll re-space them to just clear the courtyard rule instead."
+ }
+]

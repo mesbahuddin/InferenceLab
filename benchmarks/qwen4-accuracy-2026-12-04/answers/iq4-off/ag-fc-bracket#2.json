@@ -1,0 +1,154 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll model the L-bracket step by step. Let me first check the current document state.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_document_info",
+     "arguments": "{}"
+    },
+    "id": "TeosE6bkr1aWcpLLKzfJAKD4HCUc42fl"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "TeosE6bkr1aWcpLLKzfJAKD4HCUc42fl",
+  "content": "{\"document\": \"Enclosure\", \"folder\": \"C:/work/enclosure/\", \"units\": \"mm\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Good, I have an empty document. Now let me work out the geometry:\n\n- **Base plate**: 50 mm long (X), 30 mm wide (Y), 4 mm thick (Z), lying flat at Z=0.\n- **Upright wall**: Along one 50 mm edge (the X-direction edge at Y=0), 4 mm thick (Y), and tall enough to bring total height to 30 mm. Since the base is 4 mm thick, the wall needs to be 30 \u2212 4 = 26 mm tall above the base, but actually the wall should sit on top of the base and extend from Z=0 to Z=30. So the wall is 50 mm long (X), 4 mm thick (Y), 30 mm tall (Z), positioned at the edge.\n\nLet me create both primitives:",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "5yR3wqXaWCEcoSmhD7Ne4HiXYRYBGK4Z"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":30,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "kAMPvIf0hildtIhYdtSLy362TjJOQBIY"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "5yR3wqXaWCEcoSmhD7Ne4HiXYRYBGK4Z",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "kAMPvIf0hildtIhYdtSLy362TjJOQBIY",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Both primitives are created. Let me verify their dimensions before fusing:",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"BasePlate\"}"
+    },
+    "id": "l23Hnay2Iclmtwf4K8u6YXfLqrsXl7RG"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"UprightWall\"}"
+    },
+    "id": "ShpxNpsN8StaYJwkc1nAm4Y6FricLu7b"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "l23Hnay2Iclmtwf4K8u6YXfLqrsXl7RG",
+  "content": "{\"name\": \"BasePlate\", \"type\": \"box\", \"Length\": 50, \"Width\": 30, \"Height\": 4, \"position\": [0, 0, 0], \"inputs\": [], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 4], \"size\": [50, 30, 4]}}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "ShpxNpsN8StaYJwkc1nAm4Y6FricLu7b",
+  "content": "{\"name\": \"UprightWall\", \"type\": \"box\", \"Length\": 50, \"Width\": 4, \"Height\": 30, \"position\": [0, 0, 0], \"inputs\": [], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 4, 30], \"size\": [50, 4, 30]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Both are correct:\n- **BasePlate**: 50\u00d730\u00d74 mm, from (0,0,0) to (50,30,4) \u2014 flat base plate.\n- **UprightWall**: 50\u00d74\u00d730 mm, from (0,0,0) to (50,4,30) \u2014 wall along the Y=0 edge, 30 mm tall.\n\nThey share the region from Z=0 to Z=4 along Y=0..4, so the fuse will create a clean L-shape. Now let me fuse them:",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "5bQeWj5T8N75skLIfHIPlZ2Szvlw8PB9"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "5bQeWj5T8N75skLIfHIPlZ2Szvlw8PB9",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Let me verify the final fused object:",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "4yZpjNiHmjk1HLZgJvSwFS4bM0ATXjlo"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "4yZpjNiHmjk1HLZgJvSwFS4bM0ATXjlo",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "The fused **Bracket** is correct. Let me confirm the object list:",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_list_objects",
+     "arguments": "{}"
+    },
+    "id": "l6vSEgc71mDLyzV23yUBCHo8Z97Sf3YD"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "l6vSEgc71mDLyzV23yUBCHo8Z97Sf3YD",
+  "content": "[{\"name\": \"BasePlate\", \"type\": \"box\", \"visible\": false}, {\"name\": \"UprightWall\", \"type\": \"box\", \"visible\": false}, {\"name\": \"Bracket\", \"type\": \"fuse\", \"visible\": true}]"
+ },
+ {
+  "role": "assistant",
+  "content": "Everything looks good. Here's a summary:\n\n### L-Bracket \"Bracket\" \u2014 Complete \u2705\n\n| Feature | Details |\n|---|---|\n| **Base plate** | 50 \u00d7 30 \u00d7 4 mm, lying flat (Z = 0\u20134) |\n| **Upright wall** | 50 \u00d7 4 \u00d7 30 mm, along the Y = 0 edge (the 50 mm edge) |\n| **Overall bounding box** | 50 \u00d7 30 \u00d7 30 mm |\n| **Result** | Single fused object named **Bracket** |\n\nThe bracket forms an L-shape: the 4 mm base plate extends 30 mm in Y, and the 4 mm upright wall rises 30 mm along one 50 mm edge, giving the bracket its 30 mm overall height. The two input primitives (BasePlate, UprightWall) are hidden as inputs to the fuse."
+ }
+]

@@ -1,0 +1,157 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Make a 60 x 40 mm plate, 5 mm thick, with a 6 mm diameter hole through its centre, and export it as plate.step in the document's folder."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Create a 60x40x5 box at the origin, drill a \u00d86 hole through the center, cut, and export.\n\nThe box is placed from (0,0,0) to (60,40,5). The center is (30,20). A \u00d86 hole going through the thickness: a cylinder with radius 3 and height 5 or more, positioned at (30,20,0), or starting slightly below 0 is fine too. Then, cut.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"PlateBase\",\"length\":60,\"width\":40,\"height\":5}"
+    },
+    "id": "JjTBN53v2zJuStJP5FfCcXw1mWtTdsHF"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"HoleCutter\",\"radius\":3,\"height\":5,\"x\":30,\"y\":20}"
+    },
+    "id": "EHrjYqGC2KEXkMlc9qxjdoHXMh8YPzyl"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "JjTBN53v2zJuStJP5FfCcXw1mWtTdsHF",
+  "content": "{\"created\": \"PlateBase\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "EHrjYqGC2KEXkMlc9qxjdoHXMh8YPzyl",
+  "content": "{\"created\": \"HoleCutter\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Cut the cylinder from the box. The cylinder's height is exactly 5, so there's a possibility of coincident faces occurring. Making it longer would be safer. Let's set the height to 7 and the z to -1.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_set_property",
+     "arguments": "{\"name\":\"HoleCutter\",\"property\":\"Height\",\"value\":7}"
+    },
+    "id": "BukkcxQCSjJreTdLlCoRwy40zIBw9fHo"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "BukkcxQCSjJreTdLlCoRwy40zIBw9fHo",
+  "content": "{\"ok\": true}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_set_property",
+     "arguments": "{\"name\":\"HoleCutter\",\"property\":\"Z\",\"value\":-1}"
+    },
+    "id": "GREHIQZ8BafzcjGeeDkVd7VLvuJ817py"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "GREHIQZ8BafzcjGeeDkVd7VLvuJ817py",
+  "content": "{\"ok\": true}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"cut\",\"base\":\"PlateBase\",\"tool\":\"HoleCutter\",\"name\":\"Plate\"}"
+    },
+    "id": "fba2ocYOHhq3xQUPy3ib22S1O1VufMzv"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "fba2ocYOHhq3xQUPy3ib22S1O1VufMzv",
+  "content": "{\"created\": \"Plate\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Plate\"}"
+    },
+    "id": "ul05TCPq6rpngPkQ47Ma8D8VtwST7nEQ"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_document_info",
+     "arguments": "{}"
+    },
+    "id": "qafkZGDLkS09nNgRJaZ1Fzz4k5YAVJDf"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "ul05TCPq6rpngPkQ47Ma8D8VtwST7nEQ",
+  "content": "{\"name\": \"Plate\", \"type\": \"cut\", \"position\": [0, 0, 0], \"inputs\": [\"PlateBase\", \"HoleCutter\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [60, 40, 5], \"size\": [60, 40, 5]}}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "qafkZGDLkS09nNgRJaZ1Fzz4k5YAVJDf",
+  "content": "{\"document\": \"Enclosure\", \"folder\": \"C:/work/enclosure/\", \"units\": \"mm\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_export",
+     "arguments": "{\"objects\":[\"Plate\"],\"path\":\"C:/work/enclosure/plate.step\"}"
+    },
+    "id": "z21shkNfYQyByFKBHbacRebNGz85CCnP"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "z21shkNfYQyByFKBHbacRebNGz85CCnP",
+  "content": "{\"exported\": \"C:/work/enclosure/plate.step\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. I created a 60 \u00d7 40 \u00d7 5 mm plate with a 6 mm diameter hole through its centre at (30, 20), verified the bounding box (60 \u00d7 40 \u00d7 5 mm), and exported it as **C:/work/enclosure/plate.step**.",
+  "reasoning_content": "Done. Quick summary."
+ }
+]

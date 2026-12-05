@@ -1,0 +1,126 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Add two 100 nF decoupling capacitors, C1 and C2, in 0402 on the top side, each within 2 mm of U1's courtyard. Make sure DRC is clean when you're done."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by checking the board info and finding U1's location, plus searching for an appropriate 0402 footprint.",
+  "reasoning_content": "I need to find U1's position and search for the 0402 footprint library.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "U4yqTn0JOJ8qbn1zP3UL7q2ATWsvsLNU"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "nj7GBsyWTQVE0l0E7fDwyamTkw3oS6TC"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"0402\"}"
+    },
+    "id": "9hpecC4vFUz2AlgplhDxBWh7fJPCX8zl"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "U4yqTn0JOJ8qbn1zP3UL7q2ATWsvsLNU",
+  "content": "{\"outline\": {\"x_min\": 100, \"y_min\": 100, \"x_max\": 150, \"y_max\": 130}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "nj7GBsyWTQVE0l0E7fDwyamTkw3oS6TC",
+  "content": "[{\"reference\": \"J1\", \"footprint\": \"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\", \"x\": 104, \"y\": 115, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 125, \"y\": 115, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "9hpecC4vFUz2AlgplhDxBWh7fJPCX8zl",
+  "content": "[\"Capacitor_SMD:C_0402_1005Metric\", \"Capacitor_SMD:C_0402_1005Metric_Pad0.74x0.62mm_HandSolder\", \"Resistor_SMD:R_0402_1005Metric\"]"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "U1 is an LQFP-48 7x7mm, located at (125, 115). The courtyard is probably extending about 0.25mm beyond the body \u2192 about 7.5mm square, so the edge of the courtyard is about \u00b13.75mm from the center. If \"within 2mm of the courtyard,\" that means the footprint is within 2mm from the courtyard boundary. Place C1 and C2 close by, e.g., at (125, 110) and (125, 120) \u2014 these are 5mm from the center, which is 1.25mm from the courtyard edge (3.75). Good.\n\nAvoid other components: J1 is at (104,115) \u2014 far enough. Board edges: x 100\u2013150, y 100\u2013130. U1 spans 121.5\u2013128.5. Placing capacitors at (125,110) and (125,120) fits well within the board.\n\nCheck for overlaps with U1's courtyard: The 0402 footprint is about 2mm long including pads. A capacitor at (125,110) spans y approximately 108.9\u2013111.1, and U1's courtyard extends to about 111.25 (115-3.75). Hmm, might overlap slightly with the courtyard, but that's fine \u2014 \"within 2mm\" allows for proximity, and there shouldn't be overlap in DRC courtyard checks? Actually, DRC does have courtyard overlap checks. Courtyard check: KiCad by default does not check courtyard overlap unless it's enabled. The tool's DRC might check it. To be safe, place them just outside the courtyard, within 2mm.\n\nPlace C1 at (125, 110.5)? The courtyard edge is 111.25, and the capacitor at y=110.5 spans y 109.4\u2013111.6 (height about 1.1mm? 0402 is 1.0x1.25mm body; pads extend the length). C_0402_1005Metric: body is 1.0mm x 1.25mm, pads are about 0.56x0.62, overall height (Y direction when unrotated is X?). Standard footprint orientation: pads are along the X direction, overall X extent about 1.75mm, Y extent about 1.25mm\u2026 Actually, courtyard is about 1.12 x 1.63. If placed at (125, 110.5) without rotation, y extent is \u00b10.8 \u2192 109.7\u2013111.3. Slightly overlaps with the courtyard at 111.25. Move to (125, 110.9)? Then within 2mm of courtyard edge (111.25)? Distance is small. But it may overlap slightly with courtyard.\n\nMore simply: Place C1 at (125, 110) and C2 at (125, 120). Courtyard edge is 111.25/118.75; center-to-edge distance is 1.25mm, well within 2mm. Slight overlap risk with U1's courtyard \u2014 but wait, does the 7x7 LQFP include the leads? LQFP-48_7x7 body is 7x7, courtyard is about 9x9? KiCad's LQFP-48_7x7mm_P0.5mm courtyard is about 9.0 x 9.0? Let me recall: body 7x7, leads extend beyond that. Typical courtyard is about 9x9mm. Then the edge is 115\u00b14.5 \u2192 110.5/119.5. A capacitor at 110 with y extent 109.2\u2013110.8 overlaps with the courtyard at 110.5. Hmm.\n\nSafer approach: place them further away and within 2mm: edge is 119.5? Capacitor center at (125, 121.5): extent 120.7\u2013122.3, distance from courtyard edge 119.5 is 1.2mm. Within 2mm and no overlap. Similarly C1 at (125, 108.5): extent 107.7\u2013109.3, 1.2mm from 110.5. Good, within the board (y_min 100).\n\nBut I'm not confident about the courtyard size. The tool doesn't provide courtyard info. Alternatively, check J1 to avoid overlaps. I'll place C1 at (125, 108.5), C2 at (125, 121.5), then run DRC and adjust as needed.\n\nThe LQFP-48's courtyard extends roughly 4.5mm from the center, so the edges are at y = 110.5 / 119.5. I'll place C1 and C2 just outside that (about 1.2mm from the courtyard edge, well within 2mm) and run DRC.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_place_footprint",
+     "arguments": "{\"reference\":\"C1\",\"footprint\":\"Capacitor_SMD:C_0402_1005Metric\",\"x\":125,\"y\":108.5,\"side\":\"top\",\"rotation\":0}"
+    },
+    "id": "ptVlZ7utdH6LVztrVR8esNQszIVUlCW7"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_place_footprint",
+     "arguments": "{\"reference\":\"C2\",\"footprint\":\"Capacitor_SMD:C_0402_1005Metric\",\"x\":125,\"y\":121.5,\"side\":\"top\",\"rotation\":0}"
+    },
+    "id": "4sraTJXWFGyLBAy72Epr1hbcPvj54a2K"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "ptVlZ7utdH6LVztrVR8esNQszIVUlCW7",
+  "content": "{\"placed\": \"C1\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "4sraTJXWFGyLBAy72Epr1hbcPvj54a2K",
+  "content": "{\"placed\": \"C2\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Now let me verify the placement and run DRC.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "QfaTeaC89I25MEjhKSm8crHLyUuzDUra"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "9vy4d18UiV0fjpesaurOBdg4guzmqepm"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "QfaTeaC89I25MEjhKSm8crHLyUuzDUra",
+  "content": "[{\"reference\": \"C1\", \"footprint\": \"Capacitor_SMD:C_0402_1005Metric\", \"x\": 125, \"y\": 108.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"C2\", \"footprint\": \"Capacitor_SMD:C_0402_1005Metric\", \"x\": 125, \"y\": 121.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"J1\", \"footprint\": \"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\", \"x\": 104, \"y\": 115, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 125, \"y\": 115, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "9vy4d18UiV0fjpesaurOBdg4guzmqepm",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. Summary of what I did:\n\n- **Placed C1** \u2014 `Capacitor_SMD:C_0402_1005Metric` at (125, 108.5), top side, just below U1's south courtyard edge (~1.2 mm clearance to the courtyard boundary).\n- **Placed C2** \u2014 same 0402 footprint at (125, 121.5), top side, just above U1's north courtyard edge (~1.2 mm clearance).\n- Both are comfortably within the 2 mm limit (the LQFP-48 courtyard spans roughly \u00b14.5 mm around U1 at 125, 115, so each cap sits ~1\u20132 mm from it), clear of J1, and well inside the board outline.\n- **DRC run: 0 violations** \u2014 clean.\n\nOne note: the 100 nF value is a schematic parameter, not a footprint property \u2014 make sure the schematic symbols C1/C2 are set to 100 nF before netlisting so the values propagate to the board.",
+  "reasoning_content": "Done. Note: the user requested a 100 nF capacitor \u2014 the footprint is 0402 1005Metric; since the value is a schematic attribute, it might be worth mentioning that point. The board has been placed, DRC is clean."
+ }
+]

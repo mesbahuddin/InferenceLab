@@ -1,0 +1,152 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Make a 60 x 40 mm plate, 5 mm thick, with a 6 mm diameter hole through its centre, and export it as plate.step in the document's folder."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Create a 60x40x5 box at the origin, and a cylinder with radius 3, height 5, centered at (30,20,0), then cut. Then export. First, get the document info to check the folder.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_document_info",
+     "arguments": "{}"
+    },
+    "id": "DMZL0hnXNYOmp80cXO5ExU2CpBBIFoCP"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"Plate\",\"length\":60,\"width\":40,\"height\":5}"
+    },
+    "id": "VHrdXj2t58CeqWhRDRH39s81sRctpAmD"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"Hole\",\"radius\":3,\"height\":5,\"x\":30,\"y\":20}"
+    },
+    "id": "BIjzmnD0ZGSeGe6egH7XThazBmzQJhCw"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "DMZL0hnXNYOmp80cXO5ExU2CpBBIFoCP",
+  "content": "{\"document\": \"Enclosure\", \"folder\": \"C:/work/enclosure/\", \"units\": \"mm\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "VHrdXj2t58CeqWhRDRH39s81sRctpAmD",
+  "content": "{\"created\": \"Plate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "BIjzmnD0ZGSeGe6egH7XThazBmzQJhCw",
+  "content": "{\"created\": \"Hole\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "The cylinder's height is 5, which matches the plate. However, to make a clean cut, should I extend the height beyond both sides? A cylinder from z=0 to z=5 will cut exactly, but coplanar faces might cause issues. Let me increase the height to 10 and shift z to -2.5. Actually, I can't change the placement Z via the tool (only X, Y, Z positions). fc_set_property allows Z. Let me set the height to 10 and Z to -2.5.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_set_property",
+     "arguments": "{\"name\":\"Hole\",\"property\":\"Height\",\"value\":10}"
+    },
+    "id": "UiC13YvuTXkS7QfYUHFAdnTYI1leRttY"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_set_property",
+     "arguments": "{\"name\":\"Hole\",\"property\":\"Z\",\"value\":-2.5}"
+    },
+    "id": "tDl05Z1HI1zJgo4gDBthGflFdYrx5mfC"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "UiC13YvuTXkS7QfYUHFAdnTYI1leRttY",
+  "content": "{\"ok\": true}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "tDl05Z1HI1zJgo4gDBthGflFdYrx5mfC",
+  "content": "{\"ok\": true}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"cut\",\"base\":\"Plate\",\"tool\":\"Hole\",\"name\":\"PlateWithHole\"}"
+    },
+    "id": "hra2LWE5Gaq1NDAjjdKGf4XlJOMMgQI9"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "hra2LWE5Gaq1NDAjjdKGf4XlJOMMgQI9",
+  "content": "{\"created\": \"PlateWithHole\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"PlateWithHole\"}"
+    },
+    "id": "RuD6o3enN2dhzDNn0OIrsPe39FUGvuB6"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "RuD6o3enN2dhzDNn0OIrsPe39FUGvuB6",
+  "content": "{\"name\": \"PlateWithHole\", \"type\": \"cut\", \"position\": [0, 0, 0], \"inputs\": [\"Plate\", \"Hole\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [60, 40, 5], \"size\": [60, 40, 5]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "The bounding box is correct (holes don't change the bbox). Next, export it to C:/work/enclosure/plate.step.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_export",
+     "arguments": "{\"objects\":[\"PlateWithHole\"],\"path\":\"C:/work/enclosure/plate.step\"}"
+    },
+    "id": "UUrQLkrJ9m4ommLJq1aT8TMj4aI0Yxme"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "UUrQLkrJ9m4ommLJq1aT8TMj4aI0Yxme",
+  "content": "{\"exported\": \"C:/work/enclosure/plate.step\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. I built the part and exported it:\n\n- **Plate**: 60 \u00d7 40 \u00d7 5 mm box\n- **Hole**: \u23006 mm cylinder placed at the plate centre (30, 20), extended beyond the plate so the cut is clean\n- **PlateWithHole**: boolean cut result, verified bounding box 60 \u00d7 40 \u00d7 5 mm\n- **Exported** to `C:/work/enclosure/plate.step` in the document's folder",
+  "reasoning_content": "Done. The tool doesn't have a function to check the number of holes, but the boolean cut was successful. Let me summarize."
+ }
+]

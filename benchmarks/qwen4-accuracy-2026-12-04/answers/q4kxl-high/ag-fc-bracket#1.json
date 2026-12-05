@@ -1,0 +1,87 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "We need an L-shaped bracket. The base plate is 50 x 30 mm and 4 mm thick, laid flat. The vertical wall has a thickness of 4 mm along one of the 50 mm edges, and the overall height is 30 mm.\n\nSo, the base box: length 50 (X), width 30 (Y), height 4 (Z), placed at the origin (0,0,0).\n\nThe vertical wall: along one of the 50 mm edges, i.e., along the X-direction edge at y=0. Thickness 4 mm in the Y direction, height 30 mm in the Z direction. The overall height is 30 mm, so the wall's height is 30 (including the base? \"overall height of the bracket is 30 mm\" \u2014 total height 30). So the wall box: length 50 (X), width 4 (Y), height 30 (Z), placed at (0,0,0). The overall bounding box height is 30. The wall occupies y from 0 to 4, and z from 0 to 30. The base occupies y from 0 to 30, z from 0 to 4. Union them \u2192 L-shape. The wall overlaps with the base in the region y 0-4, z 0-4, but the union handles this without any problem.\n\nCreate the boxes, then union them under the name Bracket.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "T7rblciSNR27vKsmBRjwaHt1ZniJ5EEZ"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":30,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "Yw0FV0e070soo950nVS1yM3dZCFKKriC"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "T7rblciSNR27vKsmBRjwaHt1ZniJ5EEZ",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "Yw0FV0e070soo950nVS1yM3dZCFKKriC",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Fuse them and give the result the name \"Bracket\".",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "QPMczvhjDVSFJqT6W8ccjju1bEeaM1lk"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "QPMczvhjDVSFJqT6W8ccjju1bEeaM1lk",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "W98EJshirlQRBAJhEjPP4y9gGTM4CI8h"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "W98EJshirlQRBAJhEjPP4y9gGTM4CI8h",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "The L-bracket is complete. Here's what I did:\n\n- **BasePlate**: 50 \u00d7 30 \u00d7 4 mm box lying flat at the origin (X = 50, Y = 30, Z = 4)\n- **UprightWall**: 50 \u00d7 4 \u00d7 30 mm box rising from the same origin edge, so it sits along the 50 mm edge at Y = 0 with a 4 mm wall thickness and full 30 mm overall height\n- Fused the two into a single object named **Bracket**\n\nVerified bounding box: 50 \u00d7 30 \u00d7 30 mm \u2014 the base extends 30 mm out from the wall, and the wall gives the bracket its full 30 mm height, with both plates 4 mm thick.",
+  "reasoning_content": "Bounding box is 50 x 30 x 30, correct. Done."
+ }
+]

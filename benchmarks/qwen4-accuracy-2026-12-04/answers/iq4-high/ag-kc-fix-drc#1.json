@@ -1,0 +1,118 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Run DRC and fix every violation. Don't move U1 and don't delete anything."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Let's run DRC first and get the board info.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "iJuN6z645ycIbTNVRHiLSAl5HhMmZr7a"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "O1bmbZ02wqMaeTHiLQHtIVpp40jIYKWB"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "iJuN6z645ycIbTNVRHiLSAl5HhMmZr7a",
+  "content": "{\"violations\": [\"Courtyard too close to board edge or outside it: J1\", \"Courtyards overlap: R3 and R4\"], \"count\": 2}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "O1bmbZ02wqMaeTHiLQHtIVpp40jIYKWB",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 60, \"y_max\": 40}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "oWsKbRjtXT1Ji2YOXJEMQIs7Orp9uapA"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "oWsKbRjtXT1Ji2YOXJEMQIs7Orp9uapA",
+  "content": "[{\"reference\": \"C5\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 45, \"y\": 30, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"C6\", \"footprint\": \"Capacitor_SMD:C_0603_1608Metric\", \"x\": 30, \"y\": 26, \"rotation\": 0, \"side\": \"bottom\"}, {\"reference\": \"D1\", \"footprint\": \"LED_SMD:LED_0603_1608Metric\", \"x\": 30, \"y\": 26.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"J1\", \"footprint\": \"Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical\", \"x\": 59.5, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R3\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 10, \"y\": 10, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"R4\", \"footprint\": \"Resistor_SMD:R_0603_1608Metric\", \"x\": 11.5, \"y\": 10.5, \"rotation\": 0, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 30, \"y\": 20, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "Two violations found: J1's courtyard is sticking out past the right edge of the board (board is 60mm wide, J1 is at x=59.5 with the pins facing right), and R3/R4 are too close (their courtyards overlap). Going to fix both:\n\n- **J1**: Rotate 180\u00b0 and move it to x=58 so the pin row faces inward and the courtyard fits within the edge of the board.\n- **R4**: Move it away from R3 (align it at x=13.5, y=10, giving sufficient courtyard clearance).",
+  "reasoning_content": "Two violations:\n1. J1's courtyard (courtyard) is too close to / outside the board edge. J1 is a PinHeader 1x04, P2.54 vertical placement, x=59.5, y=20. The board is 60\u00d740. The header's pads are placed along the row with a pitch of 2.54. At rotation 0, the pins are... PinHeader_1x04 normally has pins in the X direction (are pins horizontal from the origin?). The actual footprint is 1x04 vertical, pins at 0, 2.54, 5.08, 7.62 in the X direction, pad centers probably from 0 to 7.62, but the footprint's center is the origin (pin 1). The footprint's origin is at pin 1. In other words, the footprint extends from x=59.5 to 59.5+7.62=67.12 \u2014 outside the board (x_max=60). Also the courtyard extends beyond the 1.27mm pad radius.\n\nFix: Move J1 so it fits inside the board. If the footprint's origin is at pin 1 and the pins extend in the +X direction, then to fit within the 60mm board, it should be rotated 180 degrees so that the pins extend in the -X direction from the origin. Placing the origin at x=58, the pins extend from 58 to 50.42. The courtyard is roughly pad +0.635 \u2192 max x ~58.6+, within 60. Actually, the courtyard of a P2.54 header: half-spacing 1.27 + courtyard extension. The courtyard half-width in the row direction is ~1.27mm (or more). With rotation 180 and origin at x=58, the rightmost point is the pin 1 pad edge: pad radius ~1.27 (round pad 1.7 dia \u2192 0.85) + courtyard extension ~0.25 \u2192 ~1.1mm; so max x \u2248 59.1 < 60. No problem. Also y: the pins are at y=20, courtyard extends to ~21.1, no problem.\n\nHowever, the position of the footprint center relative to the origin \u2014 the reported position is the footprint's position, and for a 1x04 header it's pin 1. The current J1 is at 59.5 and its courtyard goes outside the edge \u2014 consistent with the pins extending in the +X direction. Rotating 180 degrees and moving it inward should fix it.\n\nActually, does rotation reverse the direction? Rotation 180 degrees around the origin: the pins extend in the -X direction. Set x=58.5: pins are at 58.5\u219250.88. Rightmost courtyard point ~58.5+1.1=59.6 <60-0.3? The edge clearance rule is 0.3mm for board edges (though normally it's 0.3 for tracks; the courtyard violation has its own courtyard-to-edge check). Keep the margin: x=58.2? For now let's go with x=58, rotation=180.\n\n2. The courtyards of R3 and R4 overlap. R3 is at (10,10), R4 at (11.5,10.5). 0603's courtyard is about 2.8mm wide? Standard 0603 courtyard: 1.6x0.8 body, courtyard ~2.85 x 1.8? Actually KiCad R_0603_1608Metric courtyard: about 1.4 wide, 1.68 tall? The courtyard rectangle is roughly x \u00b11.55? Let me recall: the body is 1.6\u00d70.8, courtyard is 2.7\u00d71.6? Spacing in x is 1.5mm, y is 0.5 \u2014 they overlap. If I move R4 to, say, (13.5, 10) \u2014 x spacing 3.5mm, should clear. But I shouldn't know about U1 or anything else... there's nothing nearby at (10,10). Move R4 to x=13, y=10? Courtyard half-width ~1.4 \u2192 R3's edge is 11.4; if R4 is at 13, its edge is 11.6. Tight. Let's use x=13.5, same y=10 to align the row. Safe.\n\nExecute the moves.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"J1\",\"x\":58,\"y\":20,\"rotation\":180}"
+    },
+    "id": "gna27icx95zEPWVnmaVhdEwWhL5ym5yC"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"R4\",\"x\":13.5,\"y\":10}"
+    },
+    "id": "T4JnCl9v4lX98kCKKACAHZMYLMXNjcp3"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "gna27icx95zEPWVnmaVhdEwWhL5ym5yC",
+  "content": "{\"moved\": \"J1\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "T4JnCl9v4lX98kCKKACAHZMYLMXNjcp3",
+  "content": "{\"moved\": \"R4\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "u7ZCPimfRiBzzWyfX3RNryCXA14t0WG4"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "u7ZCPimfRiBzzWyfX3RNryCXA14t0WG4",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done \u2014 DRC is now clean. Summary of fixes:\n\n1. **J1 (courtyard outside board edge):** The 1\u00d704 pin header at (59.5, 20) had its pins pointing toward the board edge (x_max = 60 mm). I rotated it 180\u00b0 and moved it to (58, 20), so the pin row now extends inward and the courtyard is fully inside the outline.\n\n2. **R3/R4 (overlapping courtyards):** R4 was only 1.5 mm from R3 with courtyards colliding. I moved R4 to (13.5, 10), aligning it with R3's row with plenty of separation.\n\nU1 was not touched, nothing was deleted, and a final DRC run confirms 0 violations."
+ }
+]

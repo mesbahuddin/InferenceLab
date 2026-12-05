@@ -1,0 +1,93 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Model an L-bracket named Bracket: a 50 x 30 mm base plate 4 mm thick lying flat, and a 4 mm thick upright wall along one 50 mm edge, so the bracket is 30 mm tall overall. Fuse it into one object."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Base plate: 50 x 30 mm, thickness 4 mm, lying flat: box of length 50 (X), width 30 (Y), height 4 (Z), placed at origin.\n\nVertical wall along one of the 50 mm edges: thickness 4 mm, height overall 30 mm. The wall runs along one 50 mm edge \u2014 for example, y goes from 26 to 30 (or y from 0 to 4). Overall height 30 mm. Wall: length 50 (X), width 4 (Y), height 30 (Z), placed at (0, 26, 0), or placed at 0 to avoid overlap... The wall spans the full height from z=0 to 30, overlapping with the base plate at z 0-4. Fuse them.\n\nIf the wall is placed at y=0..4, x=0..50, z=0..30, it will overlap with the base. Fuse. Let's place the wall along the edge y=0: box of length 50, width 4, height 30, placed at (0,0,0). Base plate at (0,0,0). Fuse \u2192 Bracket, overall height 30.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"BasePlate\",\"length\":50,\"width\":30,\"height\":4,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "gQJquwtPNoSLx19L1gGrIRFSHzy3BDi1"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "gQJquwtPNoSLx19L1gGrIRFSHzy3BDi1",
+  "content": "{\"created\": \"BasePlate\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Next up is the vertical wall: along the edge y=0 (50mm edge), thickness 4 (Y), height 30 (Z), width 50 (X), placed at the origin. Then fuse them.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"UprightWall\",\"length\":50,\"width\":4,\"height\":30,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "GX8qbhr5lUp7poJLIjdiBX4rYPrr26fC"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "GX8qbhr5lUp7poJLIjdiBX4rYPrr26fC",
+  "content": "{\"created\": \"UprightWall\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"BasePlate\",\"tool\":\"UprightWall\",\"name\":\"Bracket\"}"
+    },
+    "id": "ciILceAJFEIT1NOmMsbZOk12DrUuMDPg"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "ciILceAJFEIT1NOmMsbZOk12DrUuMDPg",
+  "content": "{\"created\": \"Bracket\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Bracket\"}"
+    },
+    "id": "xhZFxmXXflukYi0ccxMqOqCHcPqlZwZw"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "xhZFxmXXflukYi0ccxMqOqCHcPqlZwZw",
+  "content": "{\"name\": \"Bracket\", \"type\": \"fuse\", \"position\": [0, 0, 0], \"inputs\": [\"BasePlate\", \"UprightWall\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [50, 30, 30], \"size\": [50, 30, 30]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. Summary:\n\n- **BasePlate**: 50 \u00d7 30 \u00d7 4 mm box lying flat (z from 0 to 4).\n- **UprightWall**: 4 mm thick wall (50 \u00d7 4 \u00d7 30) along one 50 mm edge (the y = 0 edge), spanning the full 30 mm overall height.\n- **Bracket**: the two fused into a single solid \u2014 verified bounding box is 50 \u00d7 30 \u00d7 30 mm, with a flat base plate and a full-height upright wall at one end.",
+  "reasoning_content": "The bounding box is 50 x 30 x 30. The wall is along the edge at y=0, thickness is 4, the base plate is 50 x 30 x 4. Overall height is 30. Correct."
+ }
+]

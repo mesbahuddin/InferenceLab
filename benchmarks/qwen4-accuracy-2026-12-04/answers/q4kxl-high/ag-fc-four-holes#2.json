@@ -1,0 +1,215 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Create MountPlate: an 80 x 50 x 3 mm plate with four M3 clearance holes (3.2 mm) whose centres are 5 mm in from both edges at each corner. Export it as STEP to the project folder."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Create an 80\u00d750\u00d73 plate, with holes at positions 5 mm inward from both edges: (5,5), (75,5), (5,45), (75,45). Diameter 3.2 mm \u2192 radius 1.6 mm. Cut 4 cylinders from the box.\n\nfc_boolean only accepts one tool per operation. Can either join the cylinders first, or perform 4 cuts. Easier approach: join the cylinders then cut. Joining requires fuse. Steps:\n\n1. Create the box \"MountPlate\" at origin with 80\u00d750\u00d73.\n2. Create 4 cylinders of radius 1.6, height 3 (or taller, say 5, from z=-1).\n3. Fuse the cylinders into \"Holes\".\n4. Cut box - holes \u2192 final object. Name it MountPlate? Can name the final cut as \"MountPlate\" and the box as \"Plate\".\n\nThen export to project folder \u2014 need the folder. Get document info for folder name. Export requires an absolute path; document info provides the on-disk folder.\n\nLet's get document info first, and in parallel create primitives (independent).\n\nCylinders: axis is Z, position is center of bottom face. For full through-cut, height 5, z=-1. But primitive z parameter sets position. No problem.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_document_info",
+     "arguments": "{}"
+    },
+    "id": "OQ8ChLP9Ls1cjxOIy08CW8yCjEz9VMev"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"box\",\"name\":\"Plate\",\"length\":80,\"width\":50,\"height\":3,\"x\":0,\"y\":0,\"z\":0}"
+    },
+    "id": "TUZHrbgpZWzocqL1xB8a2741qZmMxd5K"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"Hole1\",\"radius\":1.6,\"height\":5,\"x\":5,\"y\":5,\"z\":-1}"
+    },
+    "id": "rZi7UimAbbesPHvreGjai9CF1TG9EQNp"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"Hole2\",\"radius\":1.6,\"height\":5,\"x\":75,\"y\":5,\"z\":-1}"
+    },
+    "id": "2sK2kGSkLp6kJw6fo1OnOqzPpQVpM7t7"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"Hole3\",\"radius\":1.6,\"height\":5,\"x\":5,\"y\":45,\"z\":-1}"
+    },
+    "id": "pht7Bjl3uHACd4ip0oCl0dWI6vcGes36"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_create_primitive",
+     "arguments": "{\"kind\":\"cylinder\",\"name\":\"Hole4\",\"radius\":1.6,\"height\":5,\"x\":75,\"y\":45,\"z\":-1}"
+    },
+    "id": "ngAC6Ik1DjSc4z4NBDQWQSAto9XxEV4V"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "OQ8ChLP9Ls1cjxOIy08CW8yCjEz9VMev",
+  "content": "{\"document\": \"Enclosure\", \"folder\": \"C:/work/enclosure/\", \"units\": \"mm\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "TUZHrbgpZWzocqL1xB8a2741qZmMxd5K",
+  "content": "{\"created\": \"Plate\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "rZi7UimAbbesPHvreGjai9CF1TG9EQNp",
+  "content": "{\"created\": \"Hole1\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "2sK2kGSkLp6kJw6fo1OnOqzPpQVpM7t7",
+  "content": "{\"created\": \"Hole2\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "pht7Bjl3uHACd4ip0oCl0dWI6vcGes36",
+  "content": "{\"created\": \"Hole3\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "ngAC6Ik1DjSc4z4NBDQWQSAto9XxEV4V",
+  "content": "{\"created\": \"Hole4\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Now I'll combine the four hole cylinders and cut them from the plate:",
+  "reasoning_content": "First, fuse the holes together, then cut them. Since fusion is a dependency, perform the fusion first.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"Hole1\",\"tool\":\"Hole2\",\"name\":\"HolesJoined\"}"
+    },
+    "id": "tzzgsjqmaC7oouK8ZgkWoyuGsPCk1BR1"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "tzzgsjqmaC7oouK8ZgkWoyuGsPCk1BR1",
+  "content": "{\"created\": \"HolesJoined\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"HolesJoined\",\"tool\":\"Hole3\",\"name\":\"HolesJoined2\"}"
+    },
+    "id": "FlVuNtBubGFZoZb0Symi924IrWpaMXXA"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "FlVuNtBubGFZoZb0Symi924IrWpaMXXA",
+  "content": "{\"created\": \"HolesJoined2\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"fuse\",\"base\":\"HolesJoined2\",\"tool\":\"Hole4\",\"name\":\"HolesAll\"}"
+    },
+    "id": "x6PTzbnlXNpBrQseNtr7OPupivqkqclF"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "x6PTzbnlXNpBrQseNtr7OPupivqkqclF",
+  "content": "{\"created\": \"HolesAll\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_boolean",
+     "arguments": "{\"operation\":\"cut\",\"base\":\"Plate\",\"tool\":\"HolesAll\",\"name\":\"MountPlate\"}"
+    },
+    "id": "122fe7xhtJO60Vg652pgVqnEOBKlgPNA"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "122fe7xhtJO60Vg652pgVqnEOBKlgPNA",
+  "content": "{\"created\": \"MountPlate\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"MountPlate\"}"
+    },
+    "id": "2yqF6eHIJ1eRtBO3FlXGOLKmMTupraPV"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "2yqF6eHIJ1eRtBO3FlXGOLKmMTupraPV",
+  "content": "{\"name\": \"MountPlate\", \"type\": \"cut\", \"position\": [0, 0, 0], \"inputs\": [\"Plate\", \"HolesAll\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [80, 50, 3], \"size\": [80, 50, 3]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "The plate is correct (80 \u00d7 50 \u00d7 3 mm bounding box). Now exporting to the project folder:",
+  "reasoning_content": "The bounding box is correct. Export to the project folder C:/work/enclosure/MountPlate.step.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_export",
+     "arguments": "{\"objects\":[\"MountPlate\"],\"path\":\"C:/work/enclosure/MountPlate.step\"}"
+    },
+    "id": "XNLHYsTM2PSbPFVxJf8IPGNASmS2Vew9"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "XNLHYsTM2PSbPFVxJf8IPGNASmS2Vew9",
+  "content": "{\"exported\": \"C:/work/enclosure/MountPlate.step\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "**Done.** Summary of what was built:\n\n- **Plate**: 80 \u00d7 50 \u00d7 3 mm box at the origin.\n- **Four M3 clearance holes**: \u00d83.2 mm (radius 1.6) cylinders cut through the full thickness, with centres 5 mm in from both edges at each corner: (5, 5), (75, 5), (5, 45), (75, 45).\n- **MountPlate**: Boolean cut of the holes from the plate; verified bounding box is 80 \u00d7 50 \u00d7 3 mm.\n- **Exported**: `C:/work/enclosure/MountPlate.step`\n\nThe intermediate objects (Plate, hole cylinders, and fuse results) are hidden inputs of the final cut."
+ }
+]

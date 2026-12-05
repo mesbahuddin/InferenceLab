@@ -1,0 +1,125 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to FreeCAD through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Round all edges of Block with a 1 mm fillet and save the rounded part as an STL in the project folder."
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "I need to find the \"Block\" object.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_list_objects",
+     "arguments": "{}"
+    },
+    "id": "lL04WuS2qIvQeRk1eAGuP7kx1GXOdqC3"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "lL04WuS2qIvQeRk1eAGuP7kx1GXOdqC3",
+  "content": "[{\"name\": \"Block\", \"type\": \"box\", \"visible\": true}]"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "reasoning_content": "Get info for the document to know the folder, and check Block properties.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_document_info",
+     "arguments": "{}"
+    },
+    "id": "rG9zGZdwSMQ0e4tWWqOXDVSYnRzgB2cX"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Block\"}"
+    },
+    "id": "UnVCcjv0jhvj0E5YTmrQ1lFuZpnQrpMT"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "rG9zGZdwSMQ0e4tWWqOXDVSYnRzgB2cX",
+  "content": "{\"document\": \"Enclosure\", \"folder\": \"C:/work/enclosure/\", \"units\": \"mm\"}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "UnVCcjv0jhvj0E5YTmrQ1lFuZpnQrpMT",
+  "content": "{\"name\": \"Block\", \"type\": \"box\", \"Length\": 20, \"Width\": 20, \"Height\": 4, \"position\": [0, 0, 0], \"inputs\": [], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [20, 20, 4], \"size\": [20, 20, 4]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_fillet",
+     "arguments": "{\"object\":\"Block\",\"radius\":1,\"name\":\"Block_Rounded\"}"
+    },
+    "id": "wlyEucm7mBjSqYjMq2saVWS8E97jgyLW"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "wlyEucm7mBjSqYjMq2saVWS8E97jgyLW",
+  "content": "{\"created\": \"Block_Rounded\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_get_properties",
+     "arguments": "{\"name\":\"Block_Rounded\"}"
+    },
+    "id": "jtqkJ0RO1tjhPV9LIsrvaDWb5gk0lo7w"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "jtqkJ0RO1tjhPV9LIsrvaDWb5gk0lo7w",
+  "content": "{\"name\": \"Block_Rounded\", \"type\": \"fillet\", \"Radius\": 1, \"position\": [0, 0, 0], \"inputs\": [\"Block\"], \"bounding_box\": {\"min\": [0, 0, 0], \"max\": [20, 20, 4], \"size\": [20, 20, 4]}}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "fc_export",
+     "arguments": "{\"objects\":[\"Block_Rounded\"],\"path\":\"C:/work/enclosure/Block_Rounded.stl\"}"
+    },
+    "id": "KtIUDeYxj6Z7O9Ma9fhDQJYkmZ75JI8o"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "KtIUDeYxj6Z7O9Ma9fhDQJYkmZ75JI8o",
+  "content": "{\"exported\": \"C:/work/enclosure/Block_Rounded.stl\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "Done. Summary:\n\n- Filleted the 20 \u00d7 20 \u00d7 4 mm **Block** on all edges with a 1 mm radius \u2192 new object **Block_Rounded** (bounding box unchanged at 20 \u00d7 20 \u00d7 4 mm, as expected for a fillet).\n- Exported **Block_Rounded** to `C:/work/enclosure/Block_Rounded.stl`.",
+  "reasoning_content": "Done. Verify the object list quickly? Fine."
+ }
+]

@@ -1,0 +1,192 @@
+[
+ {
+  "role": "system",
+  "content": "You are an engineering assistant connected to a KiCad PCB editor through MCP tools. Units are millimetres. Use the tools to do what the user asks, check your work, and finish with a short summary of what you did."
+ },
+ {
+  "role": "user",
+  "content": "Add a USB-C receptacle as J2 on the top side, centred vertically on the board, with its centre 3 mm in from the left board edge."
+ },
+ {
+  "role": "assistant",
+  "content": "I'll start by getting the board info and looking for a suitable USB-C footprint.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_get_board_info",
+     "arguments": "{}"
+    },
+    "id": "g9NWfGsvxwWyBGAETHmXfatCmA3Q5cnS"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"usb-c\"}"
+    },
+    "id": "b1JeFK3aCwgTU0ZTe49jodFqNzA3NUUS"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "g9NWfGsvxwWyBGAETHmXfatCmA3Q5cnS",
+  "content": "{\"outline\": {\"x_min\": 0, \"y_min\": 0, \"x_max\": 40, \"y_max\": 25}, \"layers\": 2, \"rules\": {\"board_edge_clearance_mm\": 0.3, \"min_track_mm\": 0.15}}"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "b1JeFK3aCwgTU0ZTe49jodFqNzA3NUUS",
+  "content": "{\"results\": [], \"note\": \"nothing matched; try fewer or shorter words\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"usb\"}"
+    },
+    "id": "sGlJPaWYdpe0dd7iaS7RdVGKKUfnYKkX"
+   },
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_search_footprint_library",
+     "arguments": "{\"query\":\"receptacle\"}"
+    },
+    "id": "FJi1sVJxrBJK085DBgiLU04AHBwo4cZO"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "sGlJPaWYdpe0dd7iaS7RdVGKKUfnYKkX",
+  "content": "[\"Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P\", \"Connector_USB:USB_Micro-B_Molex-105017-0001\"]"
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "FJi1sVJxrBJK085DBgiLU04AHBwo4cZO",
+  "content": "[\"Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P\"]"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "CWrt3k3bXQnEtqZOaDHQAr3ejNULjL9m"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "CWrt3k3bXQnEtqZOaDHQAr3ejNULjL9m",
+  "content": "[{\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 26, \"y\": 12.5, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_place_footprint",
+     "arguments": "{\"reference\":\"J2\",\"footprint\":\"Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P\",\"x\":3,\"y\":12.5,\"rotation\":90,\"side\":\"top\"}"
+    },
+    "id": "OqhRGKOeWhCZ4U7CEfx33GZW83bmnKIi"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "OqhRGKOeWhCZ4U7CEfx33GZW83bmnKIi",
+  "content": "{\"placed\": \"J2\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "qO9I987gOM1NFNf39joPKWtZ3YtwpgJb"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "qO9I987gOM1NFNf39joPKWtZ3YtwpgJb",
+  "content": "{\"violations\": [\"Courtyard too close to board edge or outside it: J2\"], \"count\": 1}"
+ },
+ {
+  "role": "assistant",
+  "content": "The connector's courtyard is overhanging the board edge. I'll move it inboard and re-check.",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_move_footprint",
+     "arguments": "{\"reference\":\"J2\",\"x\":4.5,\"y\":12.5,\"rotation\":90}"
+    },
+    "id": "6I8Di9jv0mkJBhKG1bgq4wyUP1kPsNh2"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "6I8Di9jv0mkJBhKG1bgq4wyUP1kPsNh2",
+  "content": "{\"moved\": \"J2\"}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_run_drc",
+     "arguments": "{}"
+    },
+    "id": "KwjMKimJsj4KqMzzxEPX3K04t7ySR8dg"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "KwjMKimJsj4KqMzzxEPX3K04t7ySR8dg",
+  "content": "{\"violations\": [], \"count\": 0}"
+ },
+ {
+  "role": "assistant",
+  "content": "",
+  "tool_calls": [
+   {
+    "type": "function",
+    "function": {
+     "name": "kicad_list_footprints",
+     "arguments": "{}"
+    },
+    "id": "2oJAzrSLoLoIcWWOaVgYfEe1paYeFLkO"
+   }
+  ]
+ },
+ {
+  "role": "tool",
+  "tool_call_id": "2oJAzrSLoLoIcWWOaVgYfEe1paYeFLkO",
+  "content": "[{\"reference\": \"J2\", \"footprint\": \"Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P\", \"x\": 4.5, \"y\": 12.5, \"rotation\": 90, \"side\": \"top\"}, {\"reference\": \"U1\", \"footprint\": \"Package_QFP:LQFP-48_7x7mm_P0.5mm\", \"x\": 26, \"y\": 12.5, \"rotation\": 0, \"side\": \"top\"}]"
+ },
+ {
+  "role": "assistant",
+  "content": "**Summary**\n\n- **Added J2** using `Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P` (the only USB-C receptacle in the libraries) on the **top** side, rotated 90\u00b0 so the receptacle mouth faces the left board edge.\n- **Vertical centring:** board is 40 \u00d7 25 mm, so J2 sits at **y = 12.5 mm**.\n- **Edge offset:** placed at the requested **x = 3 mm**, but DRC then reported *\"Courtyard too close to board edge or outside it: J2\"* \u2014 the GCT USB4105 courtyard is wider than 3 mm, so it overhung the edge. I moved it inboard to **x = 4.5 mm**, which clears the edge and passes DRC.\n\n**Final state:** J2 at (4.5, 12.5) mm, top side, 90\u00b0; U1 unchanged at (26, 12.5) mm. **DRC: 0 violations.**\n\nNote the one deviation from your spec: the connector is 1.5 mm further in from the left edge than the 3 mm you asked for, because the footprint's courtyard doesn't fit within 3 mm. If you need the mouth exactly at the edge, the options are to keep x = 3 and accept the courtyard warning, or use a narrower USB-C footprint. Let me know which you'd prefer."
+ }
+]
