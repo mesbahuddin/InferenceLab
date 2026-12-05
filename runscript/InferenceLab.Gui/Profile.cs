@@ -7,11 +7,11 @@ internal enum ThinkingLevel { Default, Off, Low, Medium, High, Max }
 
 internal sealed record Profile(string Id, string Title, string Engine, string Description, string ModelId)
 {
-    internal bool HasBrowserChat => Id is "inkling-q4" or "caveling-q4" or "qwen4-35b" or "qwen-gyro" or "bonsai-2.5";
-    internal bool SupportsThinkingOff => Id is "qwen4-35b" or "qwen-gyro" or "bonsai-2.5";
-    // Max is the long-reasoning budget for hard coding. It exists only for Inkling and Caveling, whose other levels cap
-    // thinking at 64-2048 tokens; Qwen and Bonsai already reach 8K+ at High.
-    internal bool SupportsThinkingMax => Id is "inkling-q4" or "caveling-q4";
+    internal bool HasBrowserChat => Id is "inkling-q4" or "qwen4-35b" or "qwen-gyro";
+    internal bool SupportsThinkingOff => Id is "qwen4-35b" or "qwen-gyro";
+    // Max is the long-reasoning budget for hard coding. It exists only for Inkling, whose other levels cap thinking at
+    // 64-2048 tokens; Qwen already reaches 8K+ at High.
+    internal bool SupportsThinkingMax => Id is "inkling-q4";
     internal const int InklingMaxThinkingBudget = 24576;
     // 256K only for Qwen4: only 10 of its 40 layers keep a KV cache, and it found all eight facts at ~240K tokens with
     // f16 and q8_0 KV (benchmarks\qwen4-longctx-2026-12-04). The other models' KV would not fit.
@@ -23,20 +23,26 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
     internal static IReadOnlyList<Profile> All { get; } =
     [
         new("inkling-q4", "Inkling 2 Mini · Q4", "Unsloth CUDA", "Balanced for prose and code", "Inkling-2-Mini-UD-Q4_K_XL"),
-        // Caveling is Inkling 2 Mini with only its attention layers retrained to think less (about 40% fewer output
-        // tokens at the same accuracy, per caveman-so). It replaced the NInfer Q3 profile on 2026-12-01.
-        new("caveling-q4", "Caveling 2 Mini · Q4", "Unsloth CUDA", "Inkling that thinks less: faster finished answers", "Caveling-2-Mini-Q4_K_M"),
-        // Qwen4-35B-A3B (3B active, n-gram "engram" table read from the SSD on demand). Added 2026-12-04; the fastest
-        // setup measured was Unsloth's llama.cpp with the automatic MoE expert cache (benchmarks\qwen4-2026-12-04).
-        new("qwen4-35b", "Qwen4 35B-A3B · IQ4_XS", "Unsloth CUDA + MoE cache", "Agentic coding, tools and images", "qwen4-35b-a3b"),
+        // Qwen4-35B-A3B (3B active, n-gram "engram" table read from the SSD on demand). Added 2026-12-04 on Unsloth's
+        // llama.cpp; on Strata + MTP since 2026-12-05 (systems.json "engine" can switch a system back to "llama").
+        new("qwen4-35b", "Qwen4 35B-A3B · IQ4_XS", StrataQwen4Engine, "Agentic coding, tools and images", "qwen4-35b-a3b"),
         new("qwen-gyro", "Qwen 3.8 Flash-Next · Gyro-S", "Strata + DFlash2", "General work and long documents", "qwen3.8-flash-next-gyro-gyro-s"),
-        new("bonsai-2.5", "Ternary Bonsai 2.5 · 27B", "PrismML CUDA + MTP", "Agents, tool calling and image input", "bonsai-2.5-27b"),
     ];
 
-    // A request the launcher sends after load, before it reports Ready, or null for none. Qwen4's engine sets up each
-    // expert the first time it is used; a short prompt with a 256-token answer reaches full speed in about 9 s.
+    private const string StrataQwen4Engine = "Strata + MTP";
+    private const string LlamaQwen4Engine = "Unsloth CUDA + MoE cache";
+
+    // The engine this profile runs on this system (Qwen4's depends on systems.json).
+    internal string EngineFor(SystemProfile system) =>
+        Id == "qwen4-35b" ? (system.Qwen4.UsesStrata ? StrataQwen4Engine : LlamaQwen4Engine) : Engine;
+
+    internal bool UsesStrata(SystemProfile system) => Id == "qwen-gyro" || (Id == "qwen4-35b" && system.Qwen4.UsesStrata);
+
+    // A request the launcher sends after load, before it reports Ready, or null for none. Qwen4's llama.cpp engine sets
+    // up each expert the first time it is used; a short prompt with a 256-token answer reaches full speed in about 9 s.
+    // Strata runs at full speed from the first request.
     internal (string Prompt, int MaxTokens)? WarmUp(SystemProfile system) =>
-        Id == "qwen4-35b" && system.Qwen4.WarmUpTokens > 0
+        Id == "qwen4-35b" && !system.Qwen4.UsesStrata && system.Qwen4.WarmUpTokens > 0
             ? ("Write a Python function that parses a CSV line with quoted fields, with a docstring and three tests.", system.Qwen4.WarmUpTokens)
             : null;
 
@@ -45,9 +51,9 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         if (context is not (65536 or 131072) && !(context == 262144 && Supports256k))
             throw new ArgumentOutOfRangeException(nameof(context), "256K context is only for Qwen4.");
         if (thinking == ThinkingLevel.Off && !SupportsThinkingOff)
-            throw new ArgumentException("This Inkling profile requires a thinking budget. Select Low for a short budget.", nameof(thinking));
+            throw new ArgumentException("Inkling requires a thinking budget. Select Low for a short budget.", nameof(thinking));
         if (thinking == ThinkingLevel.Max && !SupportsThinkingMax)
-            throw new ArgumentException("Max thinking is only for the Inkling profiles. Use High for this model.", nameof(thinking));
+            throw new ArgumentException("Max thinking is only for Inkling. Use High for this model.", nameof(thinking));
 
         var invariant = System.Globalization.CultureInfo.InvariantCulture;
         var models = Path.Combine(lab, "models");
@@ -71,19 +77,18 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             _ => "64",
         };
 
-        if (Id is "inkling-q4" or "caveling-q4")
+        if (Id == "inkling-q4")
         {
-            var caveling = Id == "caveling-q4";
-            var t = caveling ? system.Caveling : system.InklingQ4;
-            var folder = caveling ? "caveling" : "inkling-mainline";
+            var t = system.InklingQ4;
+            const string folder = "inkling-mainline";
             var exe = ResolveEngineFile(engines, Path.Combine("unsloth-b12827-mix-034de92", "llama-server.exe"), "unsloth-*", "llama-server.exe");
-            var model = RequiredFile(Path.Combine(models, folder, caveling ? "Caveling-2-Mini-Q4_K_M.gguf" : "Inkling-2-Mini-UD-Q4_K_XL.gguf"));
+            var model = RequiredFile(Path.Combine(models, folder, "Inkling-2-Mini-UD-Q4_K_XL.gguf"));
             var kvType = context >= 131072 ? t.KvType128k : t.KvType64k;
             string[] reasoning = effort == null ? [] : ["--reasoning", "on", "--reasoning-effort", effort];
             string[] spec = t.DsparkDraft <= 0 ? ["--spec-type", "none"] :
             [
                 "--spec-type", "draft-dspark",
-                "--model-draft", RequiredFile(Path.Combine(models, folder, caveling ? "dspark-Caveling-2-Mini-Q8_0.gguf" : "dspark-Inkling-2-Mini-Q8_0.gguf")),
+                "--model-draft", RequiredFile(Path.Combine(models, folder, "dspark-Inkling-2-Mini-Q8_0.gguf")),
                 "--n-gpu-layers-draft", "99", "--spec-draft-n-max", t.DsparkDraft.ToString(invariant),
             ];
             return new(exe, Path.GetDirectoryName(exe)!, [
@@ -96,6 +101,9 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
                 ..t.ExtraArgs, ..address
             ]);
         }
+
+        if (Id == "qwen4-35b" && system.Qwen4.UsesStrata)
+            return PrepareQwen4Strata(lab, system, context, thinking, runDirectory, address);
 
         if (Id == "qwen4-35b")
         {
@@ -129,35 +137,6 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
                 "--fit", "on", "--fit-target", t.FitTarget.ToString(invariant), ..moe,
                 "--flash-attn", "on", "--cache-type-k", kvType, "--cache-type-v", kvType,
                 "--cache-ram", "0", "--jinja", ..sampling, ..reasoning, ..spec, "--no-reasoning-preserve", ..t.ExtraArgs, ..address
-            ]);
-        }
-
-        if (Id == "bonsai-2.5")
-        {
-            var t = system.Bonsai25;
-            var exe = ResolveEngineFile(engines, Path.Combine("prism-b12232-f702476", "llama-server.exe"), "prism-*", "llama-server.exe");
-            var model = RequiredFile(Path.Combine(models, "bonsai-2.5", t.Model));
-            var mmproj = RequiredFile(Path.Combine(models, "bonsai-2.5", t.Mmproj));
-            // The model supports xhigh (its default) and medium effort only; the card says low behaves like xhigh.
-            const string budgetMsg = BudgetMessage;
-            string[] reasoning = thinking switch
-            {
-                ThinkingLevel.Default => ["--reasoning-budget", "8192", "--reasoning-budget-message", budgetMsg, "--reasoning-max-tokens-floor", "8192"],
-                ThinkingLevel.Off => ["--reasoning", "off"],
-                ThinkingLevel.Low => ["--reasoning", "on", "--reasoning-effort", "medium", "--reasoning-budget", "256", "--reasoning-budget-message", budgetMsg, "--reasoning-max-tokens-floor", "1024"],
-                ThinkingLevel.Medium => ["--reasoning", "on", "--reasoning-effort", "medium", "--reasoning-budget", "4096", "--reasoning-budget-message", budgetMsg, "--reasoning-max-tokens-floor", "4096"],
-                ThinkingLevel.High => ["--reasoning", "on", "--reasoning-effort", "xhigh", "--reasoning-budget", "8192", "--reasoning-budget-message", budgetMsg, "--reasoning-max-tokens-floor", "8192"],
-                _ => throw new ArgumentOutOfRangeException(nameof(thinking)),
-            };
-            var kvType = context >= 131072 ? t.KvType128k : t.KvType64k;
-            return new(exe, Path.GetDirectoryName(exe)!, [
-                "--model", model, "--mmproj", mmproj, "--alias", ModelId, "--ctx-size", size, "--parallel", "1",
-                "--fit", "on", "--fit-target", t.FitTarget.ToString(invariant),
-                "--flash-attn", "on", "--cache-type-k", kvType, "--cache-type-v", kvType,
-                "--cache-ram", "0", "--jinja",
-                "--temp", "1.0", "--top-p", "0.95", "--top-k", "20", "--min-p", "0",
-                "--spec-type", "draft-mtp", "--spec-draft-n-min", "0", "--spec-draft-n-max", "3", "--spec-draft-p-min", "0",
-                ..reasoning, "--no-reasoning-preserve", ..t.ExtraArgs, ..address
             ]);
         }
 
@@ -195,6 +174,73 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             "-u", server, "--engine", "strata", "--config", config, "--parallel", "1",
             "--shutdown-timeout", "3", ..address
         ]);
+    }
+
+    // Qwen4 on Strata 0.2.26 outside the Strata app, as in benchmarks\qwen4-engines-2026-12-05: the 0.2.26 server
+    // (engines\strata-terminal-0.2.26, from the v0.2.26 source) on the Strata app's bundled Python, engine 0.1.74's
+    // strata.exe (qwen4exp) on the files strata_prep.py made from our GGUF (models\qwen4\strata). The engine flags are the
+    // measured ones; the server adds --mtp/--spec from the qwen4_mtp keys and --vision from the vision section.
+    private EngineLaunch PrepareQwen4Strata(string lab, SystemProfile system, int context, ThinkingLevel thinking,
+        string runDirectory, string[] address)
+    {
+        var t = system.Qwen4;
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        var engines = Path.Combine(lab, "engines");
+        var q = Path.Combine(lab, "models", "qwen4");
+        var prepared = Path.Combine(q, "strata");
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var (installed, _, _) = ResolveStrata(local, Path.Combine(local, "Strata", "components"));
+        var python = RequiredFile(Path.Combine(installed, "python", "python.exe"));
+        var terminal = Path.Combine(engines, "strata-terminal-0.2.26");
+        var server = RequiredFile(Path.Combine(terminal, "serve", "server.py"));
+        var strata = ResolveEngineFile(engines, Path.Combine("strata-q4-lite-0.1.74-cuda13", "strata.exe"), "strata-q4-lite-*", "strata.exe");
+        var trunk = RequiredFile(Path.Combine(prepared, $"trunk40-{t.Quant}.gguf"));
+        var pack = Path.Combine(prepared, $"pack-{t.Quant}");
+        var tokenizer = Path.Combine(pack, "tokenizer");
+        if (!Directory.Exists(tokenizer))
+            throw new DirectoryNotFoundException($"Missing the Strata pack for Qwen4 (run strata_prep.py prep)\n{tokenizer}");
+        var profile = RequiredFile(Path.Combine(prepared, "expert-profile-40x256.bin"));
+        var ple = RequiredFile(Path.Combine(q, t.Quant, $"Qwen4-35B-A3B-{t.Quant}-00002-of-00002.gguf"));
+        string[] args = [
+            "--pack", pack, "--native", trunk, "--native-dense-gguf", trunk, "--ple-gguf", ple, "--expert-profile", profile,
+            "--expert-cache", "auto", "--prefill", "4096", "--vram-reserve-mib", "512", "--kv", t.StrataKv, "--spec", "2",
+            "--max-context", context.ToString(invariant), ..t.StrataExtraArgs
+        ];
+        // Qwen4's levels: off, low, high (the template default), xhigh.
+        var effort = thinking switch
+        {
+            ThinkingLevel.Off => "off",
+            ThinkingLevel.Low => "low",
+            ThinkingLevel.High => "xhigh",
+            _ => "high",
+        };
+        var config = new Dictionary<string, object?>
+        {
+            ["exe"] = strata, ["args"] = args, ["cwd"] = terminal, ["tokenizer"] = tokenizer,
+            ["model_name"] = $"qwen4-35b-a3b-{t.Quant.ToLowerInvariant()}", ["arch"] = "qwen4exp_q4_lite",
+            ["log"] = Path.Combine(runDirectory, "engine.log"), ["lib_dirs"] = Array.Empty<string>(), ["parallel"] = 1,
+            ["host"] = "127.0.0.1", ["open_browser"] = false, ["drafting"] = "off",
+            ["effort"] = effort, ["thinking"] = effort == "off" ? "off" : "on",
+        };
+        if (t.StrataMtp)
+        {
+            var drafter = Path.Combine(prepared, $"mtp-rt-{t.Quant}");
+            RequiredFile(Path.Combine(drafter, "dense.bin"));
+            config["qwen4_mtp"] = drafter;
+            config["qwen4_mtp_mode"] = "on";
+            config["qwen4_mtp_spec"] = 3;
+        }
+        if (t.StrataVision && !string.IsNullOrWhiteSpace(t.Mmproj))
+        {
+            var reader = Path.Combine(Path.GetDirectoryName(strata)!, "strata-vision.exe");
+            config["vision"] = new Dictionary<string, object?>
+            {
+                ["exe"] = RequiredFile(reader), ["mmproj"] = RequiredFile(Path.Combine(q, t.Mmproj)), ["model"] = trunk, ["gpu"] = false,
+            };
+        }
+        var path = Path.Combine(runDirectory, "strata.json");
+        File.WriteAllText(path, JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true }));
+        return new(python, terminal, ["-u", server, "--engine", "strata", "--config", path, "--parallel", "1", "--shutdown-timeout", "3", ..address]);
     }
 
     // Prefers Strata 0.1.70, whose control component bundles Python. Falls back to 0.1.67, which used the

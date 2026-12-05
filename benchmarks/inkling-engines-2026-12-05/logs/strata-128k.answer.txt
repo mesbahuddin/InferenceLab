@@ -1,0 +1,41 @@
+The user wants a C module for STM32F4 driving WS2812B via TIM3 PWM + DMA, with bit timing, buffer layout, DMA half/complete callbacks for double buffering, and a set-one-pixel function. This is a legitimate embedded programming request. Provide code with explanation.
+
+Bit timing: WS2812B ~1.25 µs per bit, 0.4 µs high / 0.85 µs low for 0 (approx), high 0.8 µs for 1. Common approach: PWM period ~2 µs with duty cycle 25% = 0.5µs? Actually common: TIM clock e.g. 84 MHz, period 64 cycles, high pulse for data. Use simple approach: set TIM3 PWM with period P and two levels: duty 25% = 1, 12.5% = 0 = 0. E.g., timer clock 42 MHz (84 MHz / 2), period 48 cycles: 48/42MHz ≈ 1.14 µs? Let's choose: TIM3 clock 42 MHz (APB1 prescaler 2, but TIM3 in APB1 — 84/2=42 MHz). Period 63, ARR=63 → 1.5 µs. Duty: 25% = 16 → high 0.375 µs (data 0), 50% = 32 → high 0.75 µs (data 1)? Actually WS2812: 0 = 0.4µs high, 1 = 0.8µs high. ARR=63, period 1.5µs: duty 0x10 (25%) → 0.375µs ≈ 0; duty 0x20 (50%) → 0.75µs ≈ 1. Good. Or use ARR=63, CCR 16/32.
+
+Buffer layout: 3 bytes per pixel (GRB), each byte expanded to 8 pixels? No—expanded to 8 bits: each bit becomes a 16-bit or uint16 value? Common approach: buffer of uint16_t, each bit = one entry (duty value), so buffer size = 24 entries per pixel, 3 bytes × 
+
+I have thought about this long enough; time to give my answer.Below is a complete module. The key idea: WS2812B sends 24 bits per pixel (GRB), each bit as a short high pulse, and you can't bit-bang that reliably in software, so you let TIM3's PWM output do it — one PWM period per bit, with duty cycle encoding 0 vs 1. DMA feeds the duty-cycle values so the CPU does nothing during transmission. Double buffering lets you update the frame while the previous frame is still being emitted.
+
+## Bit timing maths
+
+WS2812B timing (typ., at 800 kHz data rate):
+- Bit 0: high ~0.4 µs, low ~0.85 µs
+- Bit 1: high ~0.8 µs, low ~0.45 µs
+
+Take TIM3 clock = 42 MHz (APB1 at 84 MHz with prescaler 2). Choose ARR = 63 → PWM period = 64/42 MHz ≈ 1.52 µs.
+
+- Bit 0 → CCR = 16 → high = 16/42 MHz ≈ 0.38 µs
+- Bit 1 → CCR = 32 → high = 32/42 MHz ≈ 0.76 µs
+
+Both fit comfortably inside the WS2812 windows. Each pixel needs 24 entries; a 60-pixel strip needs 1440 entries = 2880 bytes (uint16_t).
+
+## Module
+
+```c
+// ws2812b_tim3.h
+#ifndef WS2812B_TIM3_H
+#define WS2812B_TIM3_H
+
+#include <stdint.h>
+#include <stdbool.h>
+
+#define WS2812_MAX_PIXELS   60
+
+typedef enum {
+    WS2812_IDLE = 0,
+    WS2812_TX_BUF0,
+    WS2812_TX_BUF1,
+} ws2812_state_t;
+
+void ws2812_init(void);
+void ws2812_set_pixel(uint16_t idx, uint8_t r, uint8_t g, uint8_t b);

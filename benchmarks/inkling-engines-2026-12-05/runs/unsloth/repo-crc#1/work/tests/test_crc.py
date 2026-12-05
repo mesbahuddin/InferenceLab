@@ -1,0 +1,49 @@
+import unittest
+from crc import crc16_ccitt_false, crc16_xmodem, crc16_kermit
+
+CHECK = b'123456789'
+
+
+class TestCrc(unittest.TestCase):
+    def test_ccitt_false_empty(self):
+        self.assertEqual(crc16_ccitt_false(b""), 0xFFFF)
+
+    def test_ccitt_false_check(self):
+        self.assertEqual(crc16_ccitt_false(CHECK), 0x29B1)
+
+    def test_xmodem_check(self):
+        self.assertEqual(crc16_xmodem(CHECK), 0x31C3)
+
+    def test_kermit_check(self):
+        self.assertEqual(crc16_kermit(CHECK), 0x2189)
+
+    def test_ccitt_false_chainable(self):
+        a, b = b'hello', b'world'
+        self.assertEqual(
+            crc16_ccitt_false(b, crc16_ccitt_false(a)),
+            crc16_ccitt_false(a + b),
+        )
+
+    def test_xmodem_chainable(self):
+        a, b = b'hello', b'world'
+        self.assertEqual(
+            crc16_xmodem(b, crc16_xmodem(a)),
+            crc16_xmodem(a + b),
+        )
+
+    def test_kermit_chainable(self):
+        a, b = b'hello', b'world'
+        self.assertEqual(
+            crc16_kermit(b, crc16_kermit(a)),
+            crc16_kermit(a + b),
+        )
+
+    def test_results_are_16_bit_unsigned(self):
+        for crc_fn in (crc16_ccitt_false, crc16_xmodem, crc16_kermit):
+            for chunk in (b'', b'123456789', bytes(range(256))):
+                self.assertGreaterEqual(crc_fn(chunk), 0)
+                self.assertLessEqual(crc_fn(chunk), 0xFFFF)
+
+
+if __name__ == "__main__":
+    unittest.main()

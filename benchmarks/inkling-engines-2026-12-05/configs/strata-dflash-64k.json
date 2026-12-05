@@ -1,0 +1,21 @@
+{
+ "exe": "F:\\InferenceLab\\engines\\strata-inkling-0.1.73-cuda13\\strata-inkling.exe",
+ "args": [
+  "--native",
+  "F:\\InferenceLab\\models\\inkling-mainline\\Inkling-2-Mini-UD-Q4_K_XL.gguf",
+  "--max-context",
+  "65536",
+  "--vram-experts-gb",
+  "7.85",
+  "--ram-experts-gb",
+  "6.88"
+ ],
+ "cwd": "F:\\InferenceLab\\engines\\strata-terminal-0.2.26",
+ "tokenizer": "F:\\InferenceLab\\packs\\inkling-2-mini-ud-q4_k_xl\\tokenizer",
+ "model_name": "inkling-2-mini-ud-q4_k_xl",
+ "arch": "inkling2_loop",
+ "log": "F:\\InferenceLab\\benchmarks\\inkling-engines-2026-12-05\\logs\\strata-dflash-64k.engine.log",
+ "lib_dirs": [],
+ "drafting": "dflash2",
+ "parallel": 1
+}

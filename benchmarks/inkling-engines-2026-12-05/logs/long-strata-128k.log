@@ -1,0 +1,156 @@
+loading the model (the first start takes a minute or two) ...
+[strata] conversation cache on disk: up to 8 GB in %USERPROFILE%\AppData\Local\Strata\conversations\Inkling-2-Mini-UD-Q4_K_XL.gguf (a chat continues after a restart; "conversation_cache_gb": 0 turns it off)
+[strata] starting the engine: reading the model's weights ...
+[strata] still starting (20 s) - please wait ...
+[strata] still starting (41 s) - please wait ...
+[strata] still starting (61 s) - please wait ...
+[strata] pictures: scaled down to at most 0.80 MP before the engine reads them (inkling_image_max_mp in the run config, in megapixels, sets another size, 0 turns it off)
+[strata] thinking level: low (the Inkling default, no reasoning_effort in the config; a request, or the Chat settings shared with other apps, can set its own)
+[strata] Monitor: watching GPU 0 (main) (as nvidia-smi numbers them)
+ready: http://127.0.0.1:18084/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 131072 tokens)
+       open http://127.0.0.1:18084/ in a browser to chat; close this window to stop the model
+[strata] thinking: 30 of budget 32 (max 64) tokens, 63.2 tok/s, 1 s
+[strata] thinking budget reached (32 tokens): wrapping up the thinking
+[strata] done: 62 tokens in 1 s (62.9 tok/s) (stop, cancel=False)
+[strata] thinking: 39 of budget 300 (max 600) tokens, 62.8 tok/s, 1 s
+[strata] thinking: 100 of budget 300 (max 600) tokens, 61.5 tok/s, 2 s
+[strata] thinking: 161 of budget 300 (max 600) tokens, 61.0 tok/s, 3 s
+[strata] answering: 221 of max 600 tokens, 60.7 tok/s, 4 s
+[strata] answering: 281 of max 600 tokens, 60.4 tok/s, 5 s
+[strata] answering: 340 of max 600 tokens, 60.1 tok/s, 6 s
+[strata] answering: 399 of max 600 tokens, 60.0 tok/s, 7 s
+[strata] answering: 457 of max 600 tokens, 59.7 tok/s, 8 s
+[strata] answering: 515 of max 600 tokens, 59.5 tok/s, 9 s
+[strata] answering: 573 of max 600 tokens, 59.3 tok/s, 10 s
+[strata] done: 600 tokens in 11 s (59.2 tok/s) (length, cancel=False)
+[strata] reading the prompt: 1,024 of 11,854 tokens, 1 s so far
+[strata] reading the prompt: 2,048 of 11,854 tokens, 2 s so far
+[strata] reading the prompt: 3,072 of 11,854 tokens, 3 s so far
+[strata] reading the prompt: 4,096 of 11,854 tokens, 4 s so far
+[strata] reading the prompt: 5,120 of 11,854 tokens, 5 s so far
+[strata] reading the prompt: 6,144 of 11,854 tokens, 6 s so far
+[strata] reading the prompt: 7,168 of 11,854 tokens, 8 s so far
+[strata] reading the prompt: 8,192 of 11,854 tokens, 9 s so far
+[strata] reading the prompt: 9,216 of 11,854 tokens, 10 s so far
+[strata] reading the prompt: 10,240 of 11,854 tokens, 11 s so far
+[strata] reading the prompt: 11,264 of 11,854 tokens, 12 s so far
+[strata] reading the prompt: 11,853 of 11,854 tokens, 14 s so far
+[strata] thinking: 21 of budget 300 (max 600) tokens, 22.2 tok/s, 15 s
+[strata] thinking: 43 of budget 300 (max 600) tokens, 21.7 tok/s, 16 s
+[strata] thinking: 65 of budget 300 (max 600) tokens, 21.5 tok/s, 17 s
+[strata] answering: 87 of max 600 tokens, 21.5 tok/s, 18 s
+[strata] answering: 109 of max 600 tokens, 21.4 tok/s, 19 s
+[strata] answering: 131 of max 600 tokens, 21.4 tok/s, 20 s
+[strata] answering: 153 of max 600 tokens, 21.3 tok/s, 21 s
+[strata] answering: 175 of max 600 tokens, 21.3 tok/s, 22 s
+[strata] answering: 197 of max 600 tokens, 21.3 tok/s, 23 s
+[strata] answering: 219 of max 600 tokens, 21.3 tok/s, 24 s
+[strata] answering: 241 of max 600 tokens, 21.3 tok/s, 25 s
+[strata] answering: 263 of max 600 tokens, 21.3 tok/s, 26 s
+[strata] answering: 285 of max 600 tokens, 21.3 tok/s, 27 s
+[strata] answering: 306 of max 600 tokens, 21.3 tok/s, 28 s
+[strata] answering: 328 of max 600 tokens, 21.3 tok/s, 29 s
+[strata] answering: 350 of max 600 tokens, 21.3 tok/s, 30 s
+[strata] answering: 372 of max 600 tokens, 21.3 tok/s, 31 s
+[strata] answering: 394 of max 600 tokens, 21.3 tok/s, 32 s
+[strata] answering: 416 of max 600 tokens, 21.3 tok/s, 33 s
+[strata] answering: 438 of max 600 tokens, 21.2 tok/s, 35 s
+[strata] answering: 460 of max 600 tokens, 21.2 tok/s, 36 s
+[strata] answering: 482 of max 600 tokens, 21.2 tok/s, 37 s
+[strata] answering: 504 of max 600 tokens, 21.2 tok/s, 38 s
+[strata] answering: 526 of max 600 tokens, 21.2 tok/s, 39 s
+[strata] answering: 548 of max 600 tokens, 21.2 tok/s, 40 s
+[strata] answering: 570 of max 600 tokens, 21.2 tok/s, 41 s
+[strata] answering: 592 of max 600 tokens, 21.2 tok/s, 42 s
+[strata] done: 600 tokens in 42 s (21.2 tok/s) (length, cancel=False)
+[strata] reading the prompt: 1,024 of 36,602 tokens, 1 s so far
+[strata] reading the prompt: 2,048 of 36,602 tokens, 2 s so far
+[strata] reading the prompt: 3,072 of 36,602 tokens, 3 s so far
+[strata] reading the prompt: 4,096 of 36,602 tokens, 5 s so far
+[strata] reading the prompt: 5,120 of 36,602 tokens, 6 s so far
+[strata] reading the prompt: 6,144 of 36,602 tokens, 7 s so far
+[strata] reading the prompt: 7,168 of 36,602 tokens, 8 s so far
+[strata] reading the prompt: 8,192 of 36,602 tokens, 9 s so far
+[strata] reading the prompt: 9,216 of 36,602 tokens, 10 s so far
+[strata] reading the prompt: 10,240 of 36,602 tokens, 11 s so far
+[strata] reading the prompt: 11,264 of 36,602 tokens, 12 s so far
+[strata] reading the prompt: 12,288 of 36,602 tokens, 13 s so far
+[strata] reading the prompt: 13,312 of 36,602 tokens, 15 s so far
+[strata] reading the prompt: 14,336 of 36,602 tokens, 16 s so far
+[strata] reading the prompt: 15,360 of 36,602 tokens, 17 s so far
+[strata] reading the prompt: 16,384 of 36,602 tokens, 18 s so far
+[strata] reading the prompt: 17,408 of 36,602 tokens, 19 s so far
+[strata] reading the prompt: 18,432 of 36,602 tokens, 20 s so far
+[strata] reading the prompt: 19,456 of 36,602 tokens, 22 s so far
+[strata] reading the prompt: 20,480 of 36,602 tokens, 23 s so far
+[strata] reading the prompt: 21,504 of 36,602 tokens, 24 s so far
+[strata] reading the prompt: 22,528 of 36,602 tokens, 25 s so far
+[strata] reading the prompt: 23,552 of 36,602 tokens, 27 s so far
+[strata] reading the prompt: 24,576 of 36,602 tokens, 28 s so far
+[strata] reading the prompt: 25,600 of 36,602 tokens, 29 s so far
+[strata] reading the prompt: 26,624 of 36,602 tokens, 30 s so far
+[strata] reading the prompt: 27,648 of 36,602 tokens, 32 s so far
+[strata] reading the prompt: 28,672 of 36,602 tokens, 33 s so far
+[strata] reading the prompt: 29,696 of 36,602 tokens, 34 s so far
+[strata] reading the prompt: 30,720 of 36,602 tokens, 36 s so far
+[strata] reading the prompt: 31,744 of 36,602 tokens, 37 s so far
+[strata] reading the prompt: 32,768 of 36,602 tokens, 38 s so far
+[strata] reading the prompt: 33,792 of 36,602 tokens, 40 s so far
+[strata] reading the prompt: 34,816 of 36,602 tokens, 41 s so far
+[strata] reading the prompt: 35,840 of 36,602 tokens, 42 s so far
+[strata] reading the prompt: 36,601 of 36,602 tokens, 44 s so far
+[strata] thinking: 11 of budget 300 (max 600) tokens, 11.7 tok/s, 45 s
+[strata] thinking: 22 of budget 300 (max 600) tokens, 11.1 tok/s, 46 s
+[strata] thinking: 33 of budget 300 (max 600) tokens, 11.0 tok/s, 47 s
+[strata] thinking: 44 of budget 300 (max 600) tokens, 10.9 tok/s, 48 s
+[strata] thinking: 55 of budget 300 (max 600) tokens, 10.8 tok/s, 49 s
+[strata] thinking: 66 of budget 300 (max 600) tokens, 10.8 tok/s, 50 s
+[strata] thinking: 77 of budget 300 (max 600) tokens, 10.7 tok/s, 51 s
+[strata] thinking: 88 of budget 300 (max 600) tokens, 10.7 tok/s, 52 s
+[strata] thinking: 99 of budget 300 (max 600) tokens, 10.7 tok/s, 53 s
+[strata] thinking: 110 of budget 300 (max 600) tokens, 10.7 tok/s, 54 s
+[strata] thinking: 121 of budget 300 (max 600) tokens, 10.7 tok/s, 55 s
+[strata] thinking: 132 of budget 300 (max 600) tokens, 10.7 tok/s, 56 s
+[strata] thinking: 143 of budget 300 (max 600) tokens, 10.7 tok/s, 57 s
+[strata] thinking: 154 of budget 300 (max 600) tokens, 10.7 tok/s, 58 s
+[strata] thinking: 165 of budget 300 (max 600) tokens, 10.7 tok/s, 59 s
+[strata] thinking: 176 of budget 300 (max 600) tokens, 10.7 tok/s, 60 s
+[strata] thinking: 187 of budget 300 (max 600) tokens, 10.7 tok/s, 61 s
+[strata] thinking: 198 of budget 300 (max 600) tokens, 10.7 tok/s, 62 s
+[strata] thinking: 209 of budget 300 (max 600) tokens, 10.7 tok/s, 63 s
+[strata] thinking: 220 of budget 300 (max 600) tokens, 10.7 tok/s, 64 s
+[strata] thinking: 231 of budget 300 (max 600) tokens, 10.7 tok/s, 65 s
+[strata] thinking: 242 of budget 300 (max 600) tokens, 10.7 tok/s, 66 s
+[strata] thinking: 253 of budget 300 (max 600) tokens, 10.7 tok/s, 67 s
+[strata] thinking: 264 of budget 300 (max 600) tokens, 10.6 tok/s, 68 s
+[strata] thinking: 275 of budget 300 (max 600) tokens, 10.7 tok/s, 69 s
+[strata] thinking: 286 of budget 300 (max 600) tokens, 10.6 tok/s, 71 s
+[strata] thinking: 297 of budget 300 (max 600) tokens, 10.6 tok/s, 72 s
+[strata] thinking budget reached (300 tokens): wrapping up the thinking
+[strata] thinking: 317 of budget 300 (max 600) tokens, 10.8 tok/s, 73 s
+[strata] answering: 329 of max 600 tokens, 10.8 tok/s, 74 s
+[strata] answering: 340 of max 600 tokens, 10.8 tok/s, 75 s
+[strata] answering: 351 of max 600 tokens, 10.8 tok/s, 76 s
+[strata] answering: 362 of max 600 tokens, 10.8 tok/s, 77 s
+[strata] answering: 373 of max 600 tokens, 10.8 tok/s, 78 s
+[strata] answering: 384 of max 600 tokens, 10.8 tok/s, 79 s
+[strata] answering: 395 of max 600 tokens, 10.8 tok/s, 80 s
+[strata] answering: 406 of max 600 tokens, 10.8 tok/s, 81 s
+[strata] answering: 417 of max 600 tokens, 10.8 tok/s, 82 s
+[strata] answering: 428 of max 600 tokens, 10.8 tok/s, 83 s
+[strata] answering: 439 of max 600 tokens, 10.7 tok/s, 84 s
+[strata] answering: 450 of max 600 tokens, 10.7 tok/s, 86 s
+[strata] answering: 461 of max 600 tokens, 10.7 tok/s, 87 s
+[strata] answering: 472 of max 600 tokens, 10.7 tok/s, 88 s
+[strata] answering: 483 of max 600 tokens, 10.7 tok/s, 89 s
+[strata] answering: 494 of max 600 tokens, 10.7 tok/s, 90 s
+[strata] answering: 505 of max 600 tokens, 10.7 tok/s, 91 s
+[strata] answering: 516 of max 600 tokens, 10.7 tok/s, 92 s
+[strata] answering: 527 of max 600 tokens, 10.7 tok/s, 93 s
+[strata] answering: 538 of max 600 tokens, 10.7 tok/s, 94 s
+[strata] answering: 549 of max 600 tokens, 10.7 tok/s, 95 s
+[strata] answering: 560 of max 600 tokens, 10.7 tok/s, 96 s
+[strata] answering: 571 of max 600 tokens, 10.7 tok/s, 97 s
+[strata] answering: 582 of max 600 tokens, 10.7 tok/s, 98 s
+[strata] answering: 593 of max 600 tokens, 10.7 tok/s, 99 s
+[strata] done: 600 tokens in 100 s (10.6 tok/s) (length, cancel=False)

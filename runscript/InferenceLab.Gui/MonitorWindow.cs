@@ -24,7 +24,7 @@ internal sealed class MonitorContext
         Session = session;
         this.runDirectory = runDirectory;
         Model = profile.Title;
-        Engine = profile.Engine;
+        Engine = profile.EngineFor(system);
         profileId = profile.Id;
         SystemName = system.Name;
         systemId = system.Id;

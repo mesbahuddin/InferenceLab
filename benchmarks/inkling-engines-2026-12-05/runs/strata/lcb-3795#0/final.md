@@ -1,0 +1,1 @@
+The naive BFS explodes. Let me rewrite with global visited set (min-steps per state) plus dead-state pruning:

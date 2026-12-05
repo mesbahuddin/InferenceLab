@@ -1,0 +1,3 @@
+All three samples pass. 
+
+The solution in `solution.py` uses a greedy approach: simulate the target string `(io)*` position by position. For each character in `S`, if the target character at the current position doesn't match, insert the required character (advancing the position) until it matches. Finally, if the total length is odd, insert one more `o`. Since `S` is placed as earliest as possible each time, this yields the minimum number of insertions. Runs in O(|S|), well within limits for |S| ≤ 100 (and larger hidden tests).

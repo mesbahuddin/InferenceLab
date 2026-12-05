@@ -29,9 +29,10 @@ internal sealed class EngineStats : IDisposable
         timer = new Timer(_ => _ = PollAsync(), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(2));
     }
 
-    internal static EngineStats? Start(Profile profile, int enginePort) => profile.Id switch
+    internal static EngineStats? Start(Profile profile, SystemProfile system, int enginePort) => profile.Id switch
     {
-        "inkling-q4" or "caveling-q4" or "qwen4-35b" or "bonsai-2.5" => new EngineStats(Kind.Llama, enginePort),
+        "qwen4-35b" when system.Qwen4.UsesStrata => new EngineStats(Kind.Strata, enginePort),
+        "inkling-q4" or "qwen4-35b" => new EngineStats(Kind.Llama, enginePort),
         "qwen-gyro" => new EngineStats(Kind.Strata, enginePort),
         _ => null,
     };

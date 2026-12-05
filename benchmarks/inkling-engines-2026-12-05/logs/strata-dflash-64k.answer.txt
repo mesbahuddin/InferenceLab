@@ -1,0 +1,46 @@
+The user wants a C module for STM32F4 driving WS2812B via TIM3 PWM + DMA, with bit timing maths, buffer layout, DMA half/complete callbacks for double buffering, and a set-pixel function. I should provide code with explanation.
+
+WS2812B timing: 1.25 µs bit period. T0H ~0.4µs, T1H ~0.8µs, reset >50µs. STM32F4 TIM3 at 72 MHz APB1 (TIM clock 144 MHz with APB1 prescaler 2). ARR-based PWM: period per bit.
+
+Simpler approach: use TIM3 PWM at e.g. 1.25µs period, duty = 30% for zero, 60% for one. Duty cycles need counts: period 1.25µs * 144MHz = 180 ticks. T0H 0.4µs → 57 ticks; T1H 0.8µs → 115 ticks.
+
+Alternative simpler: 2 bits per frame? Keep simple: one tick per bit period, duty varies. Double buffering: two pixel buffers, DMA updates each frame? Actually double buffering for DMA: use two halves of one buffer — but the common pattern is double-buffer the pixel data: write pixels into buffer B while DMA sends buffer A. DMA on TIM3_UP trigger sends buffer continuously. Half/complete callbacks signal that half/full buffer consumed; user refreshes pixels.
+
+I'll design: TIM3 PWM on CH1 (PA6), 1.25µs period, ARR = 179 (180 ticks), duty computed per bit. Actually to encode 3 bits per 24-bit pixel: WS2812 sends 24 bits per pixel. Buffer holds 24 bits × N pixels, each 1.25µs → pixel = 30µs.
+
+Buffer layout: uint16_t per bit? PWM duty needs 16-bit CCR. ARR=179 (16-bit max 65535, fine). CCR values: 0/30%? Let's use 0x0000..0x00B4. Actually duty 57/179 and 115/179.
+
+Better: 
+
+I have thought about this long enough; time to give my answer.Below is a complete, self-contained pattern for an STM32F4 (e.g. Cortex-M4 @ 168 MHz HSE, APB1 = 84 MHz, TIM3 clock = 168 MHz). It's written against the HAL-ish style but uses plain registers/CMSIS so it's portable; adapt the clock constant to your setup.
+
+## Bit timing maths
+
+WS2812B expects, per bit:
+
+- T0H ≈ 0.4 µs (logic 0)
+- T1H ≈ 0.8 µs (logic 1)
+- bit period ≈ 1.25 µs
+- ≥ 50 µs reset (line low) after the whole frame
+
+TIM3 in up-count PWM mode with `TIM3_CLK = 168 MHz` (APB1 ×2):
+
+```
+bit period ticks = 1.25 µs × 168 MHz = 210 ticks   -> ARR = 209 (210 ticks, 0-based)
+T0H = 0.4 µs × 168 = 67 ticks   -> CCR = 67
+T1H = 0.8 µs × 168 = 134 ticks  -> CCR = 134
+```
+
+Duty as % of period: 0 → ~32%, 1 → ~64%, comfortably inside the WS2812B tolerance (0: 0.35–0.45 µs, 1: 0.65–0.85 µs).
+
+Each pixel = 24 bits → `24 × 1.25 µs = 30 µs` per pixel. A 30-pixel strip = 900 µs per frame, so at ~100 fps you need to refill roughly every 10 ms.
+
+## Buffer layout
+
+One DMA buffer holds one full frame: `N × 24` `uint16_t` CCR values (67 or 134). Double buffering means **two frames** (`frameA`, `frameB`): the DMA streams one while you build the other, then you swap the DMA stream target.
+
+## Code
+
+```c
+/* ws2812.h */
+#ifndef WS281

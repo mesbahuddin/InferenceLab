@@ -1,0 +1,1 @@
+Done. `solution.py` reads N and the array, counts occurrences of each value, and among people whose value occurs exactly once, prints the label of the one with the largest value (or -1 if none). Verified against both samples: `9` and `-1`. Runs in O(N) time, fine for N up to 3×10^5.

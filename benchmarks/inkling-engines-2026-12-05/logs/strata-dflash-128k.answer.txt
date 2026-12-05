@@ -1,0 +1,50 @@
+The user wants a C module for STM32F4 driving WS2812B via TIM3 PWM + DMA, with bit timing maths, buffer layout, DMA half/complete callbacks for double buffering, and a set-pixel function. I should write reasonably detailed code. Provide explanation of timing: 800 kHz, 1.25 µs per bit, 0.4 µs high, 0.85 µs low. TIM3 clock e.g. APB1 timer clock 84 MHz (or use 168 MHz? STM32F4 timers: TIM3 clock = APB1 clock ×2 if APB1 prescaler !=1; typical 84 MHz). Prescaler 0, ARR = 84-1? Let's pick clock 84 MHz, count at 84 MHz; bit 1.25 µs = 105 counts; high 0.4 µs ≈ 34 counts, low 0.85 µs ≈ 71. So PWM: duty 34/105 per bit — but encoding needs three duty values: logic 0, logic 1, and reset. Common trick: use two-level? Simpler: encode each bit as PWM pulse with three levels via timer... DMA can't change duty per bit unless we store duty per bit — better approach: store a PWM waveform as array of half-periods? Actually common approach: use DMA to write ARR/CCR values... Simpler: generate waveform as 32-bit values per bit: set CCR values? Common implementation: use one-shot mode? Alternative simpler: timer in PWM mode with ARR fixed; DMA streams CCR values — each CCR value corresponds to one bit. So per bit: duty cycle value encodes bit (0: duty ~34? hmm).
+
+Standard approach: period = 1.25 µs (105 counts). For '0': high 0.4 µs? Actually WS2812: bit 0 = high 0.4 µs, low 0.85 µs; bit 1 = high 0.8 µs, low 0.45 µs. Using one PWM period per bit: duty '0' = 0.4/1.25 = 32%, '1' = 0.8/1.25 = 64
+
+I have thought about this long enough; time to give my answer.# WS2812B driver for STM32F4 (TIM3 + DMA + double buffering)
+
+## Bit timing maths
+
+WS2812B expects, at 800 kHz:
+
+| Bit | High | Low | Duty (of 1.25 µs bit) |
+|-----|------|-----|----------------------|
+| 0   | 0.40 µs | 0.85 µs | ~32% |
+| 1   | 0.80 µs | 0.45 µs | ~64% |
+
+Plus ≥ 50 µs of low (reset) after the last bit.
+
+For a 168 MHz part where TIM3 runs from APB1 (typically 84 MHz), prescaler = 0:
+
+- 1 µs = 84 counts, so a bit = 105 counts → `ARR = 104`
+- Duty for `0` = 0.40/1.25 × 105 ≈ 34 counts
+- Duty for `1` = 0.80/1.25 × 105 ≈ 67 counts
+- Reset/gap: instead of one bit, we let the DMA stop and the CCR settle low, or we stream a final "all low" run
+
+## Buffer layout
+
+One CCR value per bit, RGB order, MSB-first, 24 bits per pixel:
+
+```
+uint16_t buffer[NUM_PIXELS * 24];
+// 0/1 bit -> 34 or 67 (counts)
+```
+
+Double buffer: two 1D arrays; DMA streams buffer A while you build buffer B, then swap on `half`/`complete`.
+
+## Code
+
+```c
+/* ws2812.h */
+#pragma once
+#include <stdint.h>
+
+#define WS2812_NUM_PIXELS 64
+
+void ws2812_init(void);
+void ws2812_set_pixel(uint16_t index, uint8_t r, uint8_t g, uint8_t b);
+void ws2812_send(void);   /* start DMA with current buffer */
+uint8_t ws2812_busy(void);
+```
+

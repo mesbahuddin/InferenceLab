@@ -1,0 +1,34 @@
+We need answer technical. Need write C module STM32F4 WS2812B TIM3 PWM DMA. Need bit timing maths, buffer layout, DMA half/complete callbacks double buffering, set one pixel. Need be accurate.
+
+Need think deeply. WS2812B uses 24-bitI have finished planning. Now I will write the complete response and tool calls.Below is a self-contained module design for STM32F4 (e.g., STM32F407) using TIM3 PWM + DMA, double-buffered for continuous refresh. I'll give you the math first, then the code and the wiring/callback model. I'm assuming STM32 HAL (or you can port the HAL calls to registers). Note that the callbacks must be implemented by your application because HAL gives you only a "half complete/complete" signal; I'll show the pattern.
+
+## 1. Bit timing math
+
+WS2812B timing (typical, datasheet values):
+- RESET: > 50 µs low
+- Bit 0: t0H ≈ 0.4 µs, t0L ≈ 0.85 µs → T0 ≈ 1.25 µs
+- Bit 1: t1H ≈ 0.8 µs, t1L ≈ 0.45 µs → T1 ≈ 1.25 µs (same period ~1.25–1.3 µs)
+- Frame per pixel: 24 bits × 1.25 µs = 30 µs (~30.7 µs with margin)
+- Frame per N pixels: N × 30 µs
+- Refresh rate at N=60: ~55 Hz (30 µs × 60 = 1.8 ms); at N=100: ~33 Hz
+
+DMA approach: instead of precise per-bit timers, generate the full "waveform" in RAM. Each bit becomes a run of PWM pulses. Easiest robust scheme:
+- PWM period = T_bit_low/high ratio via a short PWM period (e.g., 0.5 µs), 24-bit pattern encoded as byte values in a buffer, then DMA streams bytes while PWM keeps running.
+
+There are two common schemes:
+A) "Bit-bang in PWM": one PWM period per bit, duty cycle 25% (0) or 80% (1). Very clean. For N pixels you need N*24 PWM periods. This needs a large PWM counter/period, which is not ideal with fixed ARR.
+B) "Byte-stream encoding": pack the 24-bit pixel into a byte-per-bit-ish buffer and use a short PWM period so a DMA byte stream maps to many bits.
+
+For TIM3 on STM32F4 with DMA, the cleanest approach that gives ~1.25 µs bit timing with 168 MHz timer:
+
+- Set TIM3 clock = 168 MHz (APB1 prescaler 1 for F4). Actually TIM3 is on APB1, and if APB1 prescaler = 2, timer clock = 168 MHz (doubled). Use TIM3->CNT at 168 MHz for 6 ns/tick.
+- Bit period T = 1.25 µs → 1.25 µs / 6 ns = ~208 ticks. Use 208 (1.248 µs) or 210 (1.26 µs).
+- PWM period (ARR) = 208 ticks. Duty:
+  - Bit 0: t_high = 0.4 µs ≈ 67 ticks → CCR0 = 67 (~32%)
+  - Bit 1: t_high = 0.8 µs ≈ 133 ticks → CCR0 = 133 (~64%)
+  - But CCR is per PWM output; we want per-bit variable duty. So we cannot vary duty in one PWM channel easily... unless we change CCR via DMA (not possible directly) or use a different encoding.
+
+Real solution used by most STM32 libs: encode bits in a DMA byte buffer and use a PWM whose duty is fixed but whose *period* equals the bit period, and whose *counter* is reset by the DMA stream. Not directly supported.
+
+The widely used robust approach on STM32 (e.g., in fast libraries) is:
+- Use TIM3 in PWM mode, period = 1 tick per "half bit", and encode the waveform as a byte buffer where each byte is a PWM

@@ -1,0 +1,37 @@
+We need answer technical. Need write C module for STM32F4 TIM3 PWM DMA WS2812B. Need bit timing maths, buffer layout, DMA half/complete callbacks double buffering, function set pixel. Need be accurate.
+
+Need infer HAL vs registers? "module" perhaps provide .I have finished planning. Now I will write the complete response and tool calls.Below is a register-level C module (no HAL required, though it works fine on an STM32F4 running at any clock you configure TIM3 for). It drives a WS2812B strip from TIM3 PWM, feeds it from memory via DMA, and double-buffers so updates don't glitch.
+
+## How it works
+
+**WS2812B bit timing** (at 800 kHz, 1.25 µs per bit):
+
+| Bit | High | Low | High fraction |
+|-----|------|-----|---------------|
+| 0   | ~0.4 µs | ~0.85 µs | ~32% |
+| 1   | ~0.8 µs | ~0.45 µs | ~64% |
+
+TIM3 is configured in **PWM mode 1** (channel output high while counter is in the duty-cycle range). A single 32-bit word per pixel can represent 24 bits (GRB), where each pixel is 32 bits: `(G<<16)|(R<<8)|B` plus 8 padding zeros — or you can encode 24 bits directly and pad. This implementation encodes each pixel as 32 bits: the 24 data bits are the MSBs, low 8 bits are zeros (which decodes as 0-bits in the timing region but is typically safe; if you want to be strict, use a 24-bit-per-pixel buffer and adjust `ws_buf_bytes = px * 3` with `ws_bytes_per_pixel = 3` and a 24-bit encoding).
+
+Actually, cleaner: each pixel is **32 bits** (24 data + 8 zero pad). This gives you a simple, 32-bit-aligned buffer and makes `set pixel` trivial. At 800 kHz with a TIM3 clock of e.g. 84 MHz (168 MHz APB2, /2), a 1.25 µs bit is 105 ticks. Let's compute precisely.
+
+## Bit timing math
+
+- Bit period T = 1.25 µs.
+- TIM3 clock f_tim = f_APB2 / (APB2 prescaler). For a typical F405 @ 168 MHz: APB2 = 84 MHz, APB2 prescaler = /2, f_tim = 84 MHz.
+- For 800 kHz: 1 / 800 kHz = 1.25 µs = 105 ticks at 84 MHz. So set `ARR = 105 - 1 = 104` (TIM3 counts 0..ARR, so period = (ARR+1) / f_tim).
+- Bit 1: high 0.8 µs ≈ 67 ticks (0.8/1.25 = 64% → duty = 0.64 * 105 ≈ 67).
+- Bit 0: high 0.4 µs ≈ 34 ticks (0.4/1.25 = 32% → 0.32 * 105 ≈ 34).
+
+So the duty cycle encodes the bit: `duty = 34` for 0, `duty = 67` for 1.
+
+With DMA, you don't change the duty cycle at runtime — you encode each bit as a **pair of words**? No — with a single TIM3 PWM channel, the standard trick is:
+
+- TIM3 generates a PWM at 800 kHz.
+- DMA fills the duty-cycle register (`CCR3`) with one 32-bit word per bit... but TIM3 duty is 16-bit.
+
+Better approach used by the classic WS2812 drivers on F4: **DMA to the TIM_CCR3 register with 8-bit values**. Each byte in the buffer is a duty cycle: 0-255 mapped to 0-ARR. But TIM3 CCR is 16-bit and the DMA must write 16-bit values to a 16-bit register — that works, but the PWM counter must be running continuously and the ARR must be small enough for one bit per transfer.
+
+The cleanest, proven approach for STM32F4:
+
+- Configure

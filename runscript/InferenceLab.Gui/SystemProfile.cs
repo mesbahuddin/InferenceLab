@@ -87,6 +87,18 @@ internal sealed record Qwen4Tuning
     // without it the first request read its prompt at ~27 tok/s and decoded from ~35 tok/s (benchmarks\qwen4-2026-12-04).
     public int WarmUpTokens { get; init; } = 256;
     public string[] ExtraArgs { get; init; } = [];
+    // "strata": Strata 0.2.26's server and engine 0.1.74 on our own UD-IQ4_XS, prepared by
+    // benchmarks\qwen4-engines-2026-12-05\strata_prep.py (models\qwen4\strata). Since 2026-12-05 the default: 191 against
+    // 85 tok/s with MTP and 44/50 against 36/50 through Pi (benchmarks\qwen4-pi-2026-12-05). "llama": Unsloth llama.cpp
+    // b12966 with the settings above (FitTarget to WarmUpTokens), the engine before.
+    public string Engine { get; init; } = "strata";
+    public string StrataKv { get; init; } = "int8";
+    // The MTP drafter built from the GGUF's own MTP layer (mtp-rt-<quant>), --spec 3.
+    public bool StrataMtp { get; init; } = true;
+    // Pictures through strata-vision.exe with the mmproj above, on the CPU.
+    public bool StrataVision { get; init; } = true;
+    public string[] StrataExtraArgs { get; init; } = [];
+    internal bool UsesStrata => !string.Equals(Engine, "llama", StringComparison.OrdinalIgnoreCase);
 }
 
 internal sealed record QwenGyroTuning
@@ -99,18 +111,6 @@ internal sealed record QwenGyroTuning
     public string[] ExtraArgs { get; init; } = [];
 }
 
-internal sealed record Bonsai25Tuning
-{
-    public int FitTarget { get; init; } = 768;
-    public string KvType64k { get; init; } = "q8_0";
-    public string KvType128k { get; init; } = "q4_0";
-    // File names under models\bonsai-2.5. The 12 GB card uses the smaller PTQ1_0 weights and Q8_0 projector;
-    // the 16 GB card uses the largest Q2_0 weights and the BF16 projector.
-    public string Model { get; init; } = "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf";
-    public string Mmproj { get; init; } = "Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf";
-    public string[] ExtraArgs { get; init; } = [];
-}
-
 internal sealed record SystemProfile
 {
     public string Id { get; init; } = "default";
@@ -118,11 +118,8 @@ internal sealed record SystemProfile
     public string[] GpuMatch { get; init; } = [];
     public string Description { get; init; } = "";
     public InklingQ4Tuning InklingQ4 { get; init; } = new();
-    // Caveling runs on the same engine and flags as Inkling Q4, with its own model and DSpark drafter.
-    public InklingQ4Tuning Caveling { get; init; } = new();
     public Qwen4Tuning Qwen4 { get; init; } = new();
     public QwenGyroTuning QwenGyro { get; init; } = new();
-    public Bonsai25Tuning Bonsai25 { get; init; } = new();
 
     private sealed class SystemsConfigFile
     {
@@ -149,10 +146,8 @@ internal sealed record SystemProfile
             GpuMatch = ["RTX 3060"],
             Description = "12 GB VRAM · 6-core Ryzen 5 3600 · 32 GB DDR4",
             InklingQ4 = new(),
-            Caveling = new(),
             Qwen4 = new() { KvType256k = "q8_0" },
             QwenGyro = new() { PoolWorkers = null },
-            Bonsai25 = new() { KvType64k = "q8_0", KvType128k = "q4_0" },
         },
         new()
         {
@@ -161,13 +156,7 @@ internal sealed record SystemProfile
             GpuMatch = ["4070 Ti SUPER", "4070 Ti"],
             Description = "16 GB VRAM · i9-14900KF · 32 GB DDR5",
             InklingQ4 = new() { DsparkDraft = 3 },
-            Caveling = new() { DsparkDraft = 3 },
             QwenGyro = new() { PoolWorkers = 15 },
-            Bonsai25 = new()
-            {
-                KvType64k = "q8_0", KvType128k = "q8_0",
-                Model = "Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf", Mmproj = "Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf",
-            },
         },
     ];
 

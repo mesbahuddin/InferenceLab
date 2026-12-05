@@ -1,0 +1,1 @@
+The s_k formulas were off by one for X_b-in-D and X_0 positions. Let me fix them.

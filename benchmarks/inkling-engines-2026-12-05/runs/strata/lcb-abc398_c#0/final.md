@@ -1,0 +1,1 @@
+Done. `solution.py` counts value frequencies in one pass, then keeps the label of the person whose value is unique and maximal (tracking `-1` if none). Verified on both samples: `9` and `-1`. O(N) time, O(N) memory, handles N up to 3×10^5 easily.

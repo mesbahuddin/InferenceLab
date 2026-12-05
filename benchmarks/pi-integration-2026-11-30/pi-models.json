@@ -37,35 +37,6 @@
           }
         },
         {
-          "id": "Caveling-2-Mini-Q4_K_M",
-          "name": "Caveling 2 Mini Q4 (Unsloth) 64K",
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "off": null,
-            "minimal": "low"
-          },
-          "contextWindow": 65536,
-          "maxTokens": 32768,
-          "samplingParamsByThinkingLevel": {
-            "minimal": {
-              "thinking_budget": 64,
-              "thinking_budget_tokens": 64
-            },
-            "low": {
-              "thinking_budget": 2048,
-              "thinking_budget_tokens": 2048
-            },
-            "medium": {
-              "thinking_budget": 16384,
-              "thinking_budget_tokens": 16384
-            },
-            "high": {
-              "thinking_budget": 24576,
-              "thinking_budget_tokens": 24576
-            }
-          }
-        },
-        {
           "id": "qwen4-35b-a3b",
           "name": "Qwen4 35B-A3B IQ4_XS (Unsloth) 64K",
           "reasoning": true,
@@ -91,37 +62,6 @@
           },
           "contextWindow": 65536,
           "maxTokens": 16384
-        },
-        {
-          "id": "bonsai-2.5-27b",
-          "name": "Ternary Bonsai 2.5 27B (PrismML) 64K",
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "minimal": null,
-            "low": "medium",
-            "medium": "medium",
-            "high": "xhigh"
-          },
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 65536,
-          "maxTokens": 32768,
-          "samplingParamsByThinkingLevel": {
-            "low": {
-              "thinking_budget": 2048,
-              "thinking_budget_tokens": 2048
-            },
-            "medium": {
-              "thinking_budget": 16384,
-              "thinking_budget_tokens": 16384
-            },
-            "high": {
-              "thinking_budget": 24576,
-              "thinking_budget_tokens": 24576
-            }
-          }
         }
       ]
     },
@@ -134,35 +74,6 @@
         {
           "id": "Inkling-2-Mini-UD-Q4_K_XL",
           "name": "Inkling 2 Mini Q4 (Unsloth) 128K",
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "off": null,
-            "minimal": "low"
-          },
-          "contextWindow": 131072,
-          "maxTokens": 32768,
-          "samplingParamsByThinkingLevel": {
-            "minimal": {
-              "thinking_budget": 64,
-              "thinking_budget_tokens": 64
-            },
-            "low": {
-              "thinking_budget": 2048,
-              "thinking_budget_tokens": 2048
-            },
-            "medium": {
-              "thinking_budget": 16384,
-              "thinking_budget_tokens": 16384
-            },
-            "high": {
-              "thinking_budget": 24576,
-              "thinking_budget_tokens": 24576
-            }
-          }
-        },
-        {
-          "id": "Caveling-2-Mini-Q4_K_M",
-          "name": "Caveling 2 Mini Q4 (Unsloth) 128K",
           "reasoning": true,
           "thinkingLevelMap": {
             "off": null,
@@ -215,37 +126,6 @@
           },
           "contextWindow": 131072,
           "maxTokens": 16384
-        },
-        {
-          "id": "bonsai-2.5-27b",
-          "name": "Ternary Bonsai 2.5 27B (PrismML) 128K",
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "minimal": null,
-            "low": "medium",
-            "medium": "medium",
-            "high": "xhigh"
-          },
-          "input": [
-            "text",
-            "image"
-          ],
-          "contextWindow": 131072,
-          "maxTokens": 32768,
-          "samplingParamsByThinkingLevel": {
-            "low": {
-              "thinking_budget": 2048,
-              "thinking_budget_tokens": 2048
-            },
-            "medium": {
-              "thinking_budget": 16384,
-              "thinking_budget_tokens": 16384
-            },
-            "high": {
-              "thinking_budget": 24576,
-              "thinking_budget_tokens": 24576
-            }
-          }
         }
       ]
     },

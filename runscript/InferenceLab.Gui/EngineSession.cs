@@ -17,6 +17,8 @@ internal sealed class EngineSession : IDisposable
     private readonly EngineProcess engine;
     private readonly Profile profile;
     private readonly int enginePort;
+    // Strata's server lists the model before its engine has loaded; /health says "loaded".
+    private readonly bool strata;
 
     // Per-request statistics (null when "requestMonitor" is off) and hardware sampling for the Monitor window.
     internal RequestMonitor? Requests { get; }
@@ -24,14 +26,15 @@ internal sealed class EngineSession : IDisposable
     // The engine's own statistics (KV cache, expert cache, drafting), polled on its internal port.
     internal EngineStats? EngineStats { get; }
 
-    private EngineSession(EngineProcess engine, Profile profile, int enginePort, RequestMonitor? requests, string runDirectory)
+    private EngineSession(EngineProcess engine, Profile profile, SystemProfile system, int enginePort, RequestMonitor? requests, string runDirectory)
     {
         this.engine = engine;
         this.profile = profile;
         this.enginePort = enginePort;
+        strata = profile.UsesStrata(system);
         Requests = requests;
         Hardware = new HardwareMonitor(engine, Path.Combine(runDirectory, "hardware.csv"));
-        EngineStats = EngineStats.Start(profile, enginePort);
+        EngineStats = EngineStats.Start(profile, system, enginePort);
     }
 
     internal static string CreateRunDirectory(Profile profile, SystemProfile system)
@@ -56,7 +59,7 @@ internal sealed class EngineSession : IDisposable
         var requests = monitored ? RequestMonitor.Start(runDirectory) : null;
         try
         {
-            return new(EngineProcess.Start(launch, Path.Combine(runDirectory, "server.log")), profile, enginePort, requests, runDirectory);
+            return new(EngineProcess.Start(launch, Path.Combine(runDirectory, "server.log")), profile, system, enginePort, requests, runDirectory);
         }
         catch
         {
@@ -82,7 +85,7 @@ internal sealed class EngineSession : IDisposable
                     using var stream = await response.Content.ReadAsStreamAsync(cancellation).ConfigureAwait(false);
                     using var models = await JsonDocument.ParseAsync(stream, cancellationToken: cancellation).ConfigureAwait(false);
                     if (models.RootElement.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Array &&
-                        data.EnumerateArray().Any(HasExpectedModel))
+                        data.EnumerateArray().Any(HasExpectedModel) && (!strata || await StrataLoadedAsync(cancellation).ConfigureAwait(false)))
                         return;
                 }
             }
@@ -117,6 +120,17 @@ internal sealed class EngineSession : IDisposable
     }
 
     private static readonly HttpClient WarmUpHttp = new(new SocketsHttpHandler { UseProxy = false }) { Timeout = Timeout.InfiniteTimeSpan };
+
+    private async Task<bool> StrataLoadedAsync(CancellationToken cancellation)
+    {
+        using var response = await Http.GetAsync($"http://127.0.0.1:{enginePort}/health", cancellation).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+            return false;
+        using var stream = await response.Content.ReadAsStreamAsync(cancellation).ConfigureAwait(false);
+        using var health = await JsonDocument.ParseAsync(stream, cancellationToken: cancellation).ConfigureAwait(false);
+        // A server without the field (older Strata) is taken as loaded, as before.
+        return !health.RootElement.TryGetProperty("loaded", out var loaded) || loaded.ValueKind != JsonValueKind.False;
+    }
 
     private bool HasExpectedModel(JsonElement entry) =>
         entry.ValueKind == JsonValueKind.Object && entry.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String &&

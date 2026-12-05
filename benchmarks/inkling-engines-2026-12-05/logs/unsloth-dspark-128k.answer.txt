@@ -1,0 +1,25 @@
+We need answer technical. Need write C module STM32F4 WS2812B TIM3 PWM DMA. Need bit timing maths, buffer layout, DMA half/complete callbacks double buffering, set one pixel. Need be accurate.
+
+Need think deeply. WS2812B uses 24-bitI have finished planning. Now I will write the complete response and tool calls.Below is a self-contained module design for STM32F4 (e.g., STM32F407) using TIM3 PWM + DMA, double-buffered for continuous refresh. I'll give you the math first, then the code and the wiring/callback model. I'm assuming STM32 HAL (or you can port the HAL calls to registers). Note that the DMA approach for WS2812 is *timing-critical*, so use a simple mode and a tightly configured timer/DMA; the code below is a clean reference implementation, not a drop-in for every F4 variant.
+
+## 1. Bit timing maths
+
+WS2812B (400 kHz, 24-bit color per pixel):
+- One bit period = 1.25 µs (400 kHz)
+- Logic 0: high ~0.4 µs, low ~0.85 µs
+- Logic 1: high ~0.8 µs, low ~0.45 µs
+- After 24 bits: ≥ 50 µs reset/latch (low)
+
+With TIM3 at a fixed frequency, set the counter clock to 8 MHz (i.e., PSC=... for 72/84 MHz APB1? TIM3 is on APB1 typically; timer clock can be 84 MHz on F407 if APB1 timer clock doubling — on STM32F4, TIM2/TIM5 are on APB1, TIM3/TIM4 on APB1? Actually TIM3 is APB1, timer clock = 84 MHz on F407 at 168 MHz core (APB1 = 84 MHz). With PSC and ARR:
+
+- Choose counter tick = 125 ns (8 MHz). Then 0.4 µs = 3.2 ticks? Better: choose 10 ns? Keep simple: choose timer period = 125 ns so one tick = 0.125 µs. Then:
+  - 0.4 µs ≈ 3.2 ticks (use 3 or 4)
+  - 0.8 µs = 6.4 ticks (use 6 or 7)
+  
+A clean approach: tick = 50 ns (20 MHz). Then 0.4 µs = 8 ticks, 0.8 µs = 16 ticks, and low times: 0.85 µs = 17 ticks, 0.45 µs = 9 ticks. With PSC = (timerclk / 20e6) - 1, e.g., 84 MHz / 20 MHz = 4.2 — not integer. Use 20 MHz with timerclk = 80 MHz? Not on F4.
+
+Alternative: tick = 62.5 ns (16 MHz). 0.4 µs = 6.4 ticks. Not integer.
+
+Common practical approach: tick = 0.1 µs (10 MHz). Then 0.4 µs = 4 ticks, 0.8 µs = 8 ticks, 0.85 µs = 8.5 ticks (use 8 or 9), 0.45 µs = 4.5 ticks (use 4 or 5). 10 MHz timer: PSC = timerclk/10e6 - 1. On F407 TIM3 (APB1 = 84 MHz): PSC = 8 (84/9? no). Actually 84 MHz / 10 MHz = 8.4, PSC=8 gives 84/9=9.33 MHz (107 ns). PSC=7 gives 84/8 = 10.5 MHz (95.2 ns). PSC=7 → 10.5 MHz: 0.4 µs ≈ 4.2 ticks, use 4; 0.8 µs ≈ 8.4, use 8; 0.85 µs ≈ 8.9, use 9; 0.45 µs ≈ 4.7, use 5. This works well.
+
+A widely used approach for WS2812 on STM32: timer at 1 MHz? No, that

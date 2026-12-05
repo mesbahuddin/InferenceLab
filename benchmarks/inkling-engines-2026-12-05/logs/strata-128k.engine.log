@@ -1,0 +1,49 @@
+[strata] 2026-12-05 17:49:51 engine started: F:\InferenceLab\engines\strata-inkling-0.1.73-cuda13\strata-inkling.exe --serve --native F:\InferenceLab\models\inkling-mainline\Inkling-2-Mini-UD-Q4_K_XL.gguf --max-context 131072 --draft off --vram-experts-gb 9.44 --ram-experts-gb 5.29 --conversation-cache-dir %USERPROFILE%\AppData\Local\Strata\conversations\Inkling-2-Mini-UD-Q4_K_XL.gguf --conversation-cache-gb 8
+strata-inkling: the drafter file F:\InferenceLab\models\inkling-mainline\dspark-Inkling-2-Mini-Q8_0.gguf is in a layout this engine cannot read yet (missing 'fuse_weight' (the llama.cpp mainline dflash layout: ctx_mix / markov_w2)); drafting is off for this start and the model starts normally. A drafter this engine reads: Unsloth's dspark-Inkling-2-Mini-Q8_0_Old.gguf, or the original mtp.safetensors.
+[kv] cuda: K/V cache fp8 (auto: default)
+[InkTier] off: the host copy of the card's experts (9.30 GiB more) does not fit the available RAM (17.02 GiB, 5.41 GiB already planned)
+[InkCUDA] Note: GGUF/HF host spill 5.41 GiB exceeds soft RAM cap 5.29 GiB (allocating pageable host arena)
+[InkHybrid] host expert arena 5.81 GB pinned (within min(16 GiB, 35% of the available RAM); available RAM 18.3 GB): the card reads the cold experts itself
+[InkCUDA] Loaded F:\InferenceLab\models\inkling-mainline\Inkling-2-Mini-UD-Q4_K_XL.gguf (GGUF-NVFP4, fmt=gguf): trunk=3.29 GB (0.87s), experts=2229 GPU0 + 0 GPU-1 / 843 host (58.12s, ep2=0, p2p=0, hyb=1), sm120_tc=0
+[InkCUDA] prefill chunk 512 (auto: 1810 MiB free after the experts, 1980 MiB of K/V still to grow, 1 slot(s); --chunk N sets it)
+[InkCUDA] Auto Host KV Offload (kv_fmt=1, 1.58 GiB free VRAM): global KV = 0 VRAM + 131072 mapped host tokens (2112.0 MiB host RAM, max_ctx=131072)
+[InkCUDA] memory: 1810 MiB free after load, runner+KV took 969 MiB (max_batch=512), DSpark took 0 MiB, 840 MiB free now
+[InkHybrid] cold experts: launch probe (18 decode steps each, median of 3): CPU lane 14.6 ms/token, copy into the card 36.6 ms/token -> computed on the CPU where they are (the answer can differ from an all-resident run in rounding) (STRATA_INK_EXACT=1 or 0 forces a lane)
+[ink-serve] conversation cache on: %USERPROFILE%\AppData\Local\Strata\conversations\Inkling-2-Mini-UD-Q4_K_XL.gguf, 1 conversation file(s), 287 of 8192 MiB (0 of another build / damaged removed)
+[ink-serve] slot 0: conversation of 12452 tokens written to the conversation cache (slot overwritten; 287 MiB, 0.99 s; 2 file(s), 574 of 8192 MiB)
+[strata] 2026-12-06 00:12:32 engine started: F:\InferenceLab\engines\strata-inkling-0.1.73-cuda13\strata-inkling.exe --serve --native F:\InferenceLab\models\inkling-mainline\Inkling-2-Mini-UD-Q4_K_XL.gguf --max-context 131072 --draft off --vram-experts-gb 9.44 --ram-experts-gb 5.29 --conversation-cache-dir %USERPROFILE%\AppData\Local\Strata\conversations\Inkling-2-Mini-UD-Q4_K_XL.gguf --conversation-cache-gb 8
+strata-inkling: the drafter file F:\InferenceLab\models\inkling-mainline\dspark-Inkling-2-Mini-Q8_0.gguf is in a layout this engine cannot read yet (missing 'fuse_weight' (the llama.cpp mainline dflash layout: ctx_mix / markov_w2)); drafting is off for this start and the model starts normally. A drafter this engine reads: Unsloth's dspark-Inkling-2-Mini-Q8_0_Old.gguf, or the original mtp.safetensors.
+[kv] cuda: K/V cache fp8 (auto: default)
+[InkTier] off: the host copy of the card's experts (9.30 GiB more) does not fit the available RAM (5.76 GiB, 5.41 GiB already planned)
+[InkCUDA] Note: GGUF/HF host spill 5.41 GiB exceeds soft RAM cap 5.29 GiB (allocating pageable host arena)
+[InkHybrid] host expert arena 5.81 GB not pinned (larger than min(16 GiB, 35% of the available RAM); available RAM 6.2 GB): pageable memory with a pinned bounce ring
+[InkHybrid] host expert arena 5.81 GB allocated as pageable RAM + pinned bounce ring (avail=6.2 GB)
+[InkCUDA] Loaded F:\InferenceLab\models\inkling-mainline\Inkling-2-Mini-UD-Q4_K_XL.gguf (GGUF-NVFP4, fmt=gguf): trunk=3.29 GB (0.86s), experts=2229 GPU0 + 0 GPU-1 / 843 host (54.41s, ep2=0, p2p=0, hyb=1), sm120_tc=0
+[InkCUDA] prefill chunk 512 (auto: 1901 MiB free after the experts, 1980 MiB of K/V still to grow, 1 slot(s); --chunk N sets it)
+[InkCUDA] Auto Host KV Offload (kv_fmt=1, 1.67 GiB free VRAM): global KV = 0 VRAM + 131072 mapped host tokens (2112.0 MiB host RAM, max_ctx=131072)
+[InkCUDA] memory: 1901 MiB free after load, runner+KV took 987 MiB (max_batch=512), DSpark took 0 MiB, 914 MiB free now
+[InkHybrid] cold experts: launch probe (18 decode steps each, median of 3): CPU lane 14.7 ms/token, copy into the card 41.7 ms/token -> computed on the CPU where they are (the answer can differ from an all-resident run in rounding) (STRATA_INK_EXACT=1 or 0 forces a lane)
+[ink-serve] conversation cache on: %USERPROFILE%\AppData\Local\Strata\conversations\Inkling-2-Mini-UD-Q4_K_XL.gguf, 4 conversation file(s), 1147 of 8192 MiB (0 of another build / damaged removed)
+[ink-serve] slot 0: conversation of 8032 tokens written to the conversation cache (slot overwritten; 216 MiB, 0.17 s; 5 file(s), 1363 of 8192 MiB)
+[ink-serve] slot 0: conversation of 3713 tokens written to the conversation cache (slot overwritten; 146 MiB, 0.11 s; 6 file(s), 1509 of 8192 MiB)
+[ink-serve] slot 0: conversation of 13758 tokens written to the conversation cache (slot overwritten; 308 MiB, 0.24 s; 7 file(s), 1817 of 8192 MiB)
+[ink-serve] slot 0: conversation of 4803 tokens written to the conversation cache (slot overwritten; 164 MiB, 1.61 s; 8 file(s), 1980 of 8192 MiB)
+[ink-serve] slot 0: conversation of 4206 tokens written to the conversation cache (slot overwritten; 154 MiB, 0.12 s; 9 file(s), 2134 of 8192 MiB)
+[ink-serve] slot 0: conversation of 2759 tokens written to the conversation cache (slot overwritten; 131 MiB, 0.09 s; 10 file(s), 2265 of 8192 MiB)
+[ink-serve] slot 0: conversation of 17535 tokens written to the conversation cache (slot overwritten; 369 MiB, 0.37 s; 11 file(s), 2634 of 8192 MiB)
+[ink-serve] slot 0: conversation of 25333 tokens written to the conversation cache (slot overwritten; 494 MiB, 4.74 s; 12 file(s), 3128 of 8192 MiB)
+[ink-serve] slot 0: conversation of 3805 tokens written to the conversation cache (slot overwritten; 147 MiB, 0.14 s; 13 file(s), 3276 of 8192 MiB)
+[strata] 2026-12-06 01:49:50 engine started: F:\InferenceLab\engines\strata-inkling-0.1.73-cuda13\strata-inkling.exe --serve --native F:\InferenceLab\models\inkling-mainline\Inkling-2-Mini-UD-Q4_K_XL.gguf --max-context 131072 --draft off --vram-experts-gb 9.44 --ram-experts-gb 5.29 --conversation-cache-dir %USERPROFILE%\AppData\Local\Strata\conversations\Inkling-2-Mini-UD-Q4_K_XL.gguf --conversation-cache-gb 8
+strata-inkling: the drafter file F:\InferenceLab\models\inkling-mainline\dspark-Inkling-2-Mini-Q8_0.gguf is in a layout this engine cannot read yet (missing 'fuse_weight' (the llama.cpp mainline dflash layout: ctx_mix / markov_w2)); drafting is off for this start and the model starts normally. A drafter this engine reads: Unsloth's dspark-Inkling-2-Mini-Q8_0_Old.gguf, or the original mtp.safetensors.
+[kv] cuda: K/V cache fp8 (auto: default)
+[InkTier] off: the host copy of the card's experts (9.30 GiB more) does not fit the available RAM (10.89 GiB, 5.41 GiB already planned)
+[InkCUDA] Note: GGUF/HF host spill 5.41 GiB exceeds soft RAM cap 5.29 GiB (allocating pageable host arena)
+[InkHybrid] host expert arena 5.81 GB not pinned (larger than min(16 GiB, 35% of the available RAM); available RAM 11.7 GB): pageable memory with a pinned bounce ring
+[InkHybrid] host expert arena 5.81 GB allocated as pageable RAM + pinned bounce ring (avail=11.7 GB)
+[InkCUDA] Loaded F:\InferenceLab\models\inkling-mainline\Inkling-2-Mini-UD-Q4_K_XL.gguf (GGUF-NVFP4, fmt=gguf): trunk=3.29 GB (0.68s), experts=2229 GPU0 + 0 GPU-1 / 843 host (53.98s, ep2=0, p2p=0, hyb=1), sm120_tc=0
+[InkCUDA] prefill chunk 512 (auto: 1839 MiB free after the experts, 1980 MiB of K/V still to grow, 1 slot(s); --chunk N sets it)
+[InkCUDA] Auto Host KV Offload (kv_fmt=1, 1.61 GiB free VRAM): global KV = 0 VRAM + 131072 mapped host tokens (2112.0 MiB host RAM, max_ctx=131072)
+[InkCUDA] memory: 1839 MiB free after load, runner+KV took 920 MiB (max_batch=512), DSpark took 0 MiB, 919 MiB free now
+[InkHybrid] cold experts: launch probe (18 decode steps each, median of 3): CPU lane 15.0 ms/token, copy into the card 45.3 ms/token -> computed on the CPU where they are (the answer can differ from an all-resident run in rounding) (STRATA_INK_EXACT=1 or 0 forces a lane)
+[ink-serve] conversation cache on: %USERPROFILE%\AppData\Local\Strata\conversations\Inkling-2-Mini-UD-Q4_K_XL.gguf, 13 conversation file(s), 3276 of 8192 MiB (0 of another build / damaged removed)
+[ink-serve] slot 0: conversation of 11853 tokens written to the conversation cache (slot overwritten; 277 MiB, 0.22 s; 14 file(s), 3553 of 8192 MiB)

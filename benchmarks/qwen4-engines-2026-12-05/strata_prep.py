@@ -18,7 +18,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LAB = HERE.parent.parent
-SRC = LAB / "downloads" / "strata-0.2.26" / "src" / "terminal"
+# the Strata v0.2.26 source's terminal folder: the launcher's copy in engines, else the clone in downloads
+SRC = next((p for p in (LAB / "engines" / "strata-terminal-0.2.26", LAB / "downloads" / "strata-0.2.26" / "src" / "terminal")
+            if (p / "serve" / "server.py").is_file()), LAB / "engines" / "strata-terminal-0.2.26")
 ENGINE = LAB / "engines" / "strata-q4-lite-0.1.74-cuda13"
 Q = LAB / "models" / "qwen4"
 OUT = Q / "strata"                                  # everything prepared goes here

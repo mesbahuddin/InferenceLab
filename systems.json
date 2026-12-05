@@ -16,15 +16,6 @@
         "dsparkDraft": 0,
         "extraArgs": []
       },
-      "caveling": {
-        "fitTarget": 768,
-        "kvType64k": "q4_0",
-        "kvType128k": "q4_0",
-        "batchSize": 512,
-        "ubatchSize": 128,
-        "dsparkDraft": 0,
-        "extraArgs": []
-      },
       "qwen4": {
         "quant": "UD-IQ4_XS",
         "fitTarget": 768,
@@ -35,7 +26,12 @@
         "mtpDraft": 0,
         "mmproj": "mmproj-BF16.gguf",
         "warmUpTokens": 256,
-        "extraArgs": []
+        "extraArgs": [],
+        "engine": "strata",
+        "strataKv": "int8",
+        "strataMtp": true,
+        "strataVision": true,
+        "strataExtraArgs": []
       },
       "qwenGyro": {
         "poolWorkers": null,
@@ -43,14 +39,6 @@
         "kvResident": 32768,
         "spec": 6,
         "draftConf": "0.70",
-        "extraArgs": []
-      },
-      "bonsai25": {
-        "fitTarget": 768,
-        "kvType64k": "q8_0",
-        "kvType128k": "q4_0",
-        "model": "Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf",
-        "mmproj": "Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf",
         "extraArgs": []
       }
     },
@@ -60,15 +48,6 @@
       "gpuMatch": ["4070 Ti SUPER", "4070 Ti"],
       "description": "16 GB VRAM · i9-14900KF · 32 GB DDR5",
       "inklingQ4": {
-        "fitTarget": 768,
-        "kvType64k": "q4_0",
-        "kvType128k": "q4_0",
-        "batchSize": 512,
-        "ubatchSize": 128,
-        "dsparkDraft": 3,
-        "extraArgs": []
-      },
-      "caveling": {
         "fitTarget": 768,
         "kvType64k": "q4_0",
         "kvType128k": "q4_0",
@@ -87,7 +66,12 @@
         "mtpDraft": 0,
         "mmproj": "mmproj-BF16.gguf",
         "warmUpTokens": 256,
-        "extraArgs": []
+        "extraArgs": [],
+        "engine": "strata",
+        "strataKv": "int8",
+        "strataMtp": true,
+        "strataVision": true,
+        "strataExtraArgs": []
       },
       "qwenGyro": {
         "poolWorkers": 15,
@@ -95,14 +79,6 @@
         "kvResident": 32768,
         "spec": 6,
         "draftConf": "0.70",
-        "extraArgs": []
-      },
-      "bonsai25": {
-        "fitTarget": 768,
-        "kvType64k": "q8_0",
-        "kvType128k": "q8_0",
-        "model": "Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf",
-        "mmproj": "Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf",
         "extraArgs": []
       }
     }

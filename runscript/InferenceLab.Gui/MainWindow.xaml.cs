@@ -114,7 +114,7 @@ public partial class MainWindow : Window
             return;
 
         lastRunDirectory = null;
-        SetState(State.Starting, $"Loading {profile.Engine} ({system.Name}) at {context / 1024}K context. You can stop while it loads.");
+        SetState(State.Starting, $"Loading {profile.EngineFor(system)} ({system.Name}) at {context / 1024}K context. You can stop while it loads.");
         EngineSession? started = null;
         var cancellation = new CancellationTokenSource();
         lifetime = cancellation;
