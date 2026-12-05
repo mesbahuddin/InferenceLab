@@ -1,0 +1,5 @@
+Qwen4-35B-A3B-Loop.safetensors: FAILED open or read
+sha256sum: 'Qwen4-35B-A3B-PLE-Q4.gguf'$'\r': No such file or directory
+Qwen4-35B-A3B-PLE-Q4.gguf: FAILED open or read
+sha256sum: WARNING: 3 listed files could not be read
+ALL-DONE

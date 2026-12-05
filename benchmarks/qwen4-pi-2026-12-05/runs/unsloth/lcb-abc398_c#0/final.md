@@ -1,0 +1,1 @@
+Both samples pass. The solution reads input, counts occurrences with `Counter`, and finds the person with a unique integer and the largest value. Output is the label or `-1` if none exists. This runs in O(N) time, efficient for the constraints.

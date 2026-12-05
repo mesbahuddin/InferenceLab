@@ -1,0 +1,4 @@
+Done. Answer written to `answer.md`:
+
+- **Allowed values: 5–15** (numerically ≥ `configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY`). With `configPRIO_BITS = 4`, priorities 0–15 exist, and on Cortex-M a larger number means lower urgency; FreeRTOS API calls (`xQueueSendFromISR`) are only safe from interrupts that cannot preempt kernel-managed ones, i.e. priority number ≥ 5. Values 0–4 are too urgent and would violate the syscall threshold.
+- **HAL call:** `HAL_NVIC_SetPriority(USART2_IRQn, 5, 0);` (assuming `NVIC_PRIORITYGROUP_4`, matching 4 preemption bits), plus `HAL_NVIC_EnableIRQ(USART2_IRQn);` — with the answer also showing the correct ISR pattern using `&xHigherPriorityTaskWoken` and `portYIELD_FROM_ISR()`.

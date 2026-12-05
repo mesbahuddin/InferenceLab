@@ -257,7 +257,7 @@
       "models": [
         {
           "id": "qwen4-35b-a3b",
-          "name": "Qwen4 35B-A3B IQ4_XS (Unsloth) 128K",
+          "name": "Qwen4 35B-A3B IQ4_XS (Unsloth) 256K",
           "reasoning": true,
           "thinkingLevelMap": {
             "minimal": "low",

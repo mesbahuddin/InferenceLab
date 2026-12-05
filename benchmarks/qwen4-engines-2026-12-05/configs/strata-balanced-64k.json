@@ -1,0 +1,20 @@
+{
+ "exe": "F:\\InferenceLab\\engines\\strata-q4-lite-0.1.74-cuda13\\strata-q4-lite.exe",
+ "args": [
+  "--model",
+  "F:\\InferenceLab\\downloads\\strata-qwen4-hf\\Qwen4-35B-A3B-Balanced.strata",
+  "--ple-gguf",
+  "F:\\InferenceLab\\downloads\\strata-qwen4-hf\\Qwen4-35B-A3B-PLE-Q4.gguf",
+  "--max-ctx",
+  "65536"
+ ],
+ "cwd": "F:\\InferenceLab\\downloads\\strata-0.2.26\\src\\terminal",
+ "tokenizer": "F:\\InferenceLab\\models\\qwen4\\strata\\tokenizer",
+ "model_name": "qwen4-35b-a3b-balanced",
+ "arch": "qwen4exp_q4_lite",
+ "log": "F:\\InferenceLab\\benchmarks\\qwen4-engines-2026-12-05\\logs\\strata-balanced-64k.engine.log",
+ "lib_dirs": [],
+ "drafting": "off",
+ "effort": "high",
+ "thinking": "on"
+}

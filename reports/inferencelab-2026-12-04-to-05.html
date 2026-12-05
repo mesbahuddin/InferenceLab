@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InferenceLab: Qwen4 work, 4–5 December 2026</title>
+<style>
+  :root {
+    --surface: #ffffff; --panel: #f6f7f9; --line: #e3e5e8; --text: #191919; --muted: #666666;
+    --series: #257de0; --base: #9c9c9c; --good: #0a7d1f; --warn: #9a5b00; --bad: #b42318;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --surface: #191919; --panel: #222326; --line: #383838; --text: #efefef; --muted: #9c9c9c;
+            --series: #338ced; --base: #6f6f6f; --good: #3cc35a; --warn: #f2a600; --bad: #f07070; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface); color: var(--text); font: 15px/1.55 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 40px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 15px; margin: 22px 0 8px; }
+  p, li { max-width: 80ch; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 20px 0; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .tile b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .tile span { color: var(--muted); font-size: 13px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 4px; font-variant-numeric: tabular-nums; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  td.n, th.n { text-align: right; }
+  tr.hi td { font-weight: 600; }
+  code { font: 13px Consolas, monospace; background: var(--panel); padding: 1px 4px; border-radius: 4px; }
+  .timeline { list-style: none; padding: 0; margin: 0; }
+  .timeline li { display: grid; grid-template-columns: 96px 1fr; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); max-width: none; }
+  .timeline time { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .chart { margin: 10px 0 4px; }
+  .bar-row { display: grid; grid-template-columns: 280px 1fr 70px; align-items: center; gap: 10px; padding: 3px 0; border-radius: 4px; }
+  .bar-row:hover { background: var(--panel); }
+  .bar-label { font-size: 13px; text-align: right; }
+  .bar-track { position: relative; height: 16px; }
+  .bar { height: 16px; background: var(--series); border-radius: 0 4px 4px 0; }
+  .bar.base { background: var(--base); }
+  .bar-val { font-size: 13px; font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 13px; }
+  .ok { color: var(--good); font-weight: 600; } .warn { color: var(--warn); font-weight: 600; } .bad { color: var(--bad); font-weight: 600; }
+  details { margin: 6px 0; } summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<h1>InferenceLab: Qwen4 work, 4–5 December 2026</h1>
+<p class="sub">RTX 4070 Ti SUPER (16 GB), i9-14900KF, 32 GB DDR5 · model Qwen4-35B-A3B (35B parameters, 3B active per token) · report written 5 December</p>
+
+<div class="tiles">
+  <div class="tile"><b>81.4%</b><span>accuracy of the launcher's Qwen4 settings on 118 engineering tasks, best of 8 configurations</span></div>
+  <div class="tile"><b>8 / 8</b><span>facts found at ~240K tokens of context, with f16 and q8_0 KV</span></div>
+  <div class="tile"><b>191 tok/s</b><span>Strata 0.2.26 + MTP on our own IQ4_XS, against 85 for the launcher's engine</span></div>
+  <div class="tile"><b>88% vs 72%</b><span>Strata + MTP against the launcher's engine on 50 agentic tasks through Pi, in 44% of the time</span></div>
+  <div class="tile"><b>6 commits</b><span>pushed to origin: Qwen4 profile, warm-up, docked Monitor, HANDOFF, results, 256K option</span></div>
+</div>
+
+<h2>Timeline</h2>
+<ul class="timeline">
+  <li><time>12-04 14:40</time><span><b>Qwen4 35B-A3B added</b> as the launcher's fifth profile: Unsloth llama.cpp b12966 with the automatic MoE expert cache, UD-IQ4_XS, about 90 tok/s (commit a15b17a).</span></li>
+  <li><time>12-04 15:27</time><span><b>Warm-up after load</b>: a 256-token request before Ready, so the first real request runs at full speed instead of ~35 tok/s (47430d1).</span></li>
+  <li><time>12-04 16:07</time><span><b>Monitor docked</b> beside the launcher; system presets named by GPU only (61e3960).</span></li>
+  <li><time>12-04 evening</time><span><b>Accuracy study started</b> (8 configurations × 118 tasks, about 20 hours of runs overnight).</span></li>
+  <li><time>12-04 21:04</time><span><b>HANDOFF for the RTX 3060</b>: step-by-step update, Qwen4 checks, manual 128K–512K test (9d117e0).</span></li>
+  <li><time>12-05 morning</time><span>Accuracy study finished; graders fixed and every saved answer regraded; <b>speed sweep</b> and <b>long-context test</b> ran.</span></li>
+  <li><time>12-05 08:52</time><span><b>Results pushed</b>: accuracy, speed and long-context folders with notes; HANDOFF updated (a936467).</span></li>
+  <li><time>12-05 12:54</time><span><b>256K context for Qwen4</b> in the launcher and Pi; f16 KV on the 4070 Ti SUPER, q8_0 on the 3060 (a9212e7).</span></li>
+  <li><time>12-05 13:00</time><span>Full clean-up of temporary files; all engines unloaded.</span></li>
+  <li><time>12-05 afternoon</time><span><b>New engines tested</b>: Strata 0.2.26 (with MTP and the Loop add-on) and llama.cpp b13004, against the launcher's engine.</span></li>
+  <li><time>12-05 evening</time><span><b>Accuracy through Pi</b>: launcher engine 72%, Strata + MTP 88% on 50 runs each, Strata in 44% of the time.</span></li>
+</ul>
+
+<h2>1. Accuracy: which Qwen4 settings answer best?</h2>
+<p>118 tasks per configuration, the same tasks and seeds for every one: 60 LiveCodeBench coding problems (graded by running their tests), 22 embedded-C tasks (compiled with <code>arm-none-eabi-gcc</code> against stand-in CMSIS/HAL/FreeRTOS headers and checked against an answer key) and 36 FreeCAD/KiCad tool-calling episodes against mock MCP tools. Requests went straight to the engine's API through our own harness, not through Pi.</p>
+<div class="chart" role="img" aria-label="Overall accuracy by configuration">
+  <div class="bar-row" title="IQ4_XS, Default thinking: 81.4% (96/118)"><span class="bar-label"><b>IQ4_XS, Default (launcher)</b></span><div class="bar-track"><div class="bar" style="width:81.4%"></div></div><span class="bar-val">81.4%</span></div>
+  <div class="bar-row" title="Q4_K_XL, Default: 78.8%"><span class="bar-label">Q4_K_XL, Default</span><div class="bar-track"><div class="bar" style="width:78.8%"></div></div><span class="bar-val">78.8%</span></div>
+  <div class="bar-row" title="IQ4_XS, High: 78.0%"><span class="bar-label">IQ4_XS, High</span><div class="bar-track"><div class="bar" style="width:78.0%"></div></div><span class="bar-val">78.0%</span></div>
+  <div class="bar-row" title="IQ4_XS, Low: 78.0%"><span class="bar-label">IQ4_XS, Low</span><div class="bar-track"><div class="bar" style="width:78.0%"></div></div><span class="bar-val">78.0%</span></div>
+  <div class="bar-row" title="24K thinking cap: 77.1%"><span class="bar-label">IQ4_XS, 24K thinking cap</span><div class="bar-track"><div class="bar" style="width:77.1%"></div></div><span class="bar-val">77.1%</span></div>
+  <div class="bar-row" title="Off: 63.6%"><span class="bar-label">IQ4_XS, thinking Off</span><div class="bar-track"><div class="bar" style="width:63.6%"></div></div><span class="bar-val">63.6%</span></div>
+  <div class="bar-row" title="Off + presence penalty: 62.7%"><span class="bar-label">Off + presence penalty</span><div class="bar-track"><div class="bar" style="width:62.7%"></div></div><span class="bar-val">62.7%</span></div>
+</div>
+<p class="note">Bar length is the share of the 118 tasks passed (full width = 100%).</p>
+<table>
+  <tr><th>Configuration</th><th class="n">All</th><th class="n">Coding easy / medium / hard</th><th class="n">Embedded</th><th class="n">Agentic</th><th class="n">Avg tokens</th><th class="n">vs launcher (McNemar)</th></tr>
+  <tr class="hi"><td>IQ4_XS, Default (launcher)</td><td class="n">81.4%</td><td class="n">100 / 93 / 40</td><td class="n">68%</td><td class="n">97%</td><td class="n">9,947</td><td class="n">–</td></tr>
+  <tr><td>Q4_K_XL, Default</td><td class="n">78.8%</td><td class="n">100 / 77 / 50</td><td class="n">68%</td><td class="n">97%</td><td class="n">10,318</td><td class="n">−3, p 0.63</td></tr>
+  <tr><td>IQ4_XS, High</td><td class="n">78.0%</td><td class="n">100 / 80 / 35</td><td class="n">73%</td><td class="n">97%</td><td class="n">11,026</td><td class="n">−4, p 0.45</td></tr>
+  <tr><td>IQ4_XS, Low</td><td class="n">78.0%</td><td class="n">90 / 77 / 45</td><td class="n">73%</td><td class="n">97%</td><td class="n">8,211</td><td class="n">−4, p 0.52</td></tr>
+  <tr><td>24K thinking cap</td><td class="n">77.1%</td><td class="n">100 / 80 / 35</td><td class="n">68%</td><td class="n">97%</td><td class="n">7,103</td><td class="n">−5, p 0.33</td></tr>
+  <tr><td>Thinking Off</td><td class="n">63.6%</td><td class="n">100 / 37 / 5</td><td class="n">82%</td><td class="n">97%</td><td class="n">1,402</td><td class="n bad">−21, p &lt; 0.001</td></tr>
+  <tr><td>Off + presence penalty</td><td class="n">62.7%</td><td class="n">100 / 40 / 10</td><td class="n">77%</td><td class="n">92%</td><td class="n">1,715</td><td class="n bad">−22, p &lt; 0.001</td></tr>
+  <tr><td>Reasoning preserve (agentic only)</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">94%</td><td class="n">–</td><td class="n">−1</td></tr>
+</table>
+<ul>
+  <li><span class="ok">Decision: no change.</span> Default thinking on IQ4_XS scored best; the alternatives were 3–5 points lower, none significantly.</li>
+  <li><b>Off</b> solves only 37% of medium coding problems (93% with thinking) but matches Default on tool calling, at 7× the speed.</li>
+  <li>Grader fixes during the run (compile each code block separately, macro-built SysTick values, structural GPIO checks, an impossible USB-C placement task, and on 5 December SysTick reloads written as <code>72000UL - 1UL</code>, found by the Pi test) were applied to every saved answer.</li>
+</ul>
+
+<h2>2. Speed of the launcher's engine (Unsloth b12966)</h2>
+<ul>
+  <li><b>CPU threads and P-core pinning</b>: no effect beyond run-to-run noise (84–88 tok/s for every setting; the same setting twice gave 75 and 85).</li>
+  <li><b>Expert cache</b>: <code>auto</code> is right; a fixed 9,216 MiB fell to 56 tok/s (it skips the fit margin and spills).</li>
+  <li><b>Context</b> (empty, f16 KV): 85 tok/s at 64K, 81 at 128K, 59 at 256K; q8_0 KV leaves more room for the expert cache (73 at 256K), but f16 is faster once the context is full.</li>
+</ul>
+
+<h2>3. Long context</h2>
+<p>Eight engineering facts and two near-miss decoys hidden at 5–95% depth in ~120K and ~240K tokens; three repeats each.</p>
+<table>
+  <tr><th>Case</th><th class="n">Facts found</th><th class="n">Decode with full context</th><th class="n">Time per request</th></tr>
+  <tr><td>f16 KV, ~120K</td><td class="n ok">24 / 24</td><td class="n">53–70 tok/s</td><td class="n">3.2–3.9 min</td></tr>
+  <tr><td>q8_0 KV, ~120K</td><td class="n ok">24 / 24</td><td class="n">44–54 tok/s</td><td class="n">3.0–4.2 min</td></tr>
+  <tr><td>f16 KV, ~240K</td><td class="n ok">24 / 24</td><td class="n">33–53 tok/s</td><td class="n">7.7–8.6 min</td></tr>
+  <tr><td>q8_0 KV, ~240K</td><td class="n ok">24 / 24</td><td class="n">30–38 tok/s</td><td class="n">7.0–8.0 min</td></tr>
+</table>
+<p>Result: q8_0 costs no accuracy, so the 3060 can use it for long contexts. This led to the <b>256K option</b> (Qwen4 only): f16 KV on the 4070 Ti SUPER, q8_0 on the 3060, plus an <b>InferenceLab 256K</b> provider in Pi. Tested through the launcher: starts at 256K in about 46 s and answers at the expected speed.</p>
+
+<h2>4. New engines: Strata 0.2.26 and llama.cpp b13004</h2>
+<p>Strata 0.2.26 (announced on X with Qwen4 support and a "Loop" add-on) was run outside the Strata app, on our own UD-IQ4_XS file prepared with Strata's tools, and with Strata's own Balanced pack. llama.cpp b13004 is mainline from 5 December. Every engine was measured the same way from the client: three 1,024-token generations and ~9K/~30K-token prompts, empty context.</p>
+<h3>Decode speed at 64K context (tok/s, median of 3)</h3>
+<div class="chart" role="img" aria-label="Decode speed by engine at 64K">
+  <div class="bar-row" title="Strata 0.2.26 + MTP: 190.9 tok/s"><span class="bar-label"><b>Strata + MTP (our IQ4_XS)</b></span><div class="bar-track"><div class="bar" style="width:95.5%"></div></div><span class="bar-val">191</span></div>
+  <div class="bar-row" title="Strata 0.2.26, int8 KV: 151.3 tok/s"><span class="bar-label">Strata (our IQ4_XS)</span><div class="bar-track"><div class="bar" style="width:75.7%"></div></div><span class="bar-val">151</span></div>
+  <div class="bar-row" title="Strata + Loop: 93.9 tok/s"><span class="bar-label">Strata + Loop</span><div class="bar-track"><div class="bar" style="width:47%"></div></div><span class="bar-val">94</span></div>
+  <div class="bar-row" title="Unsloth b12966 (launcher): 84.9 tok/s"><span class="bar-label">Unsloth b12966 (launcher today)</span><div class="bar-track"><div class="bar base" style="width:42.5%"></div></div><span class="bar-val">85</span></div>
+  <div class="bar-row" title="llama.cpp b13004: 74.8 tok/s"><span class="bar-label">llama.cpp b13004</span><div class="bar-track"><div class="bar" style="width:37.4%"></div></div><span class="bar-val">75</span></div>
+  <div class="bar-row" title="llama.cpp b13004 + MTP 1: 73.3 tok/s"><span class="bar-label">llama.cpp b13004 + MTP</span><div class="bar-track"><div class="bar" style="width:36.7%"></div></div><span class="bar-val">73</span></div>
+  <div class="bar-row" title="Strata Balanced pack: 38.5 tok/s"><span class="bar-label">Strata Balanced pack</span><div class="bar-track"><div class="bar" style="width:19.3%"></div></div><span class="bar-val">39</span></div>
+</div>
+<p class="note">Grey bar: the launcher's current engine. Full width = 200 tok/s.</p>
+<table>
+  <tr><th>Engine (UD-IQ4_XS unless noted)</th><th class="n">64K</th><th class="n">128K</th><th class="n">256K</th><th class="n">Read ~30K-token prompt</th></tr>
+  <tr><td>Unsloth b12966 (launcher)</td><td class="n">85</td><td class="n">77</td><td class="n">64</td><td class="n">655 tok/s</td></tr>
+  <tr><td>llama.cpp b13004</td><td class="n">75</td><td class="n">76</td><td class="n">57</td><td class="n">638 tok/s</td></tr>
+  <tr><td>Strata 0.2.26, int8 KV</td><td class="n">151</td><td class="n">150</td><td class="n">146</td><td class="n">4,026 tok/s</td></tr>
+  <tr class="hi"><td>Strata 0.2.26, int8 KV, MTP</td><td class="n">191</td><td class="n">180</td><td class="n">178</td><td class="n">4,071 tok/s</td></tr>
+  <tr><td>Strata Balanced pack (22.6 GB)</td><td class="n">39</td><td class="n">–</td><td class="n">–</td><td class="n">274 tok/s</td></tr>
+</table>
+<ul>
+  <li><b>Strata on our own file is 2.2× faster at decoding with MTP and about 6× faster at reading prompts</b>, needs no warm-up, and barely slows at 256K. The MTP drafter was built from the MTP layer already inside our GGUF, so no extra model download was needed.</li>
+  <li><b>llama.cpp b13004</b> is slower than Unsloth's build, and MTP still gives nothing there. No reason to switch.</li>
+  <li><b>Loop</b> costs 38% of decode speed; its quality effect (the post claims ~15% better, Strata's own model page says "about the same") is not measured yet.</li>
+  <li><b>Balanced</b> needs a 24 GB card: on 16 GB, 7.3 GB of its experts sit in system RAM and are read over PCIe for every token.</li>
+  <li><b>Answer quality</b>: tested through Pi in section 5; Strata + MTP scored at least as well as the launcher's engine.</li>
+</ul>
+
+<h2>5. Accuracy through Pi: launcher engine vs Strata + MTP</h2>
+<p>Pi ran headless (its own prompt and read/bash/edit/write tools, thinking "medium", the 128K provider) in a fresh folder per task, and each result was graded from the files it left: 16 LiveCodeBench problems (<code>solution.py</code>, all tests), the 11 embedded-C tasks twice (compiled and checked against the answer key) and 6 small Python repositories twice (a bug and a feature, graded by hidden tests). Both engines ran at 128K on port 8080, the launcher's engine with its exact Qwen4 arguments.</p>
+<div class="chart" role="img" aria-label="Pass rate through Pi by engine and task group">
+  <div class="bar-row" title="Launcher engine, all 50 runs: 72% (36/50)"><span class="bar-label">All runs, launcher engine</span><div class="bar-track"><div class="bar base" style="width:72%"></div></div><span class="bar-val">72%</span></div>
+  <div class="bar-row" title="Strata + MTP, all 50 runs: 88% (44/50)"><span class="bar-label"><b>All runs, Strata + MTP</b></span><div class="bar-track"><div class="bar" style="width:88%"></div></div><span class="bar-val">88%</span></div>
+  <div class="bar-row" title="Launcher engine, embedded C: 64% (14/22)"><span class="bar-label">Embedded C, launcher engine</span><div class="bar-track"><div class="bar base" style="width:63.6%"></div></div><span class="bar-val">64%</span></div>
+  <div class="bar-row" title="Strata + MTP, embedded C: 91% (20/22)"><span class="bar-label">Embedded C, Strata + MTP</span><div class="bar-track"><div class="bar" style="width:90.9%"></div></div><span class="bar-val">91%</span></div>
+  <div class="bar-row" title="Launcher engine, coding: 75% (12/16)"><span class="bar-label">Coding, launcher engine</span><div class="bar-track"><div class="bar base" style="width:75%"></div></div><span class="bar-val">75%</span></div>
+  <div class="bar-row" title="Strata + MTP, coding: 81% (13/16)"><span class="bar-label">Coding, Strata + MTP</span><div class="bar-track"><div class="bar" style="width:81.3%"></div></div><span class="bar-val">81%</span></div>
+  <div class="bar-row" title="Launcher engine, repos: 83% (10/12)"><span class="bar-label">Python repos, launcher engine</span><div class="bar-track"><div class="bar base" style="width:83.3%"></div></div><span class="bar-val">83%</span></div>
+  <div class="bar-row" title="Strata + MTP, repos: 92% (11/12)"><span class="bar-label">Python repos, Strata + MTP</span><div class="bar-track"><div class="bar" style="width:91.7%"></div></div><span class="bar-val">92%</span></div>
+</div>
+<p class="note">Grey: the launcher's engine; blue: Strata 0.2.26 + MTP. Full width = 100%.</p>
+<table>
+  <tr><th>Engine</th><th class="n">All</th><th class="n">Coding medium / hard</th><th class="n">Embedded</th><th class="n">Repos</th><th class="n">Median per run</th><th class="n">Total for 50 runs</th></tr>
+  <tr><td>Unsloth b12966 (launcher)</td><td class="n">72% (36/50)</td><td class="n">7/10 · 5/6</td><td class="n">14/22</td><td class="n">10/12</td><td class="n">37 s</td><td class="n">1.57 h</td></tr>
+  <tr class="hi"><td>Strata 0.2.26 + MTP</td><td class="n">88% (44/50)</td><td class="n">8/10 · 5/6</td><td class="n">20/22</td><td class="n">11/12</td><td class="n">15 s</td><td class="n">0.69 h</td></tr>
+</table>
+<ul>
+  <li><span class="ok">Strata + MTP answers at least as well</span> and does the same work in 44% of the time. Paired on the same runs, only the launcher engine passed 2 and only Strata 10 (McNemar p = 0.039; 0.07 if one borderline answer-key miss is counted as a pass). With one sample per coding task, part of the gap may be chance; there is no sign that Strata's tensor conversion, int8 KV or MTP hurt quality.</li>
+  <li>The launcher engine's failures were read by hand and are real mistakes (for example an assert with a side effect recommended as the fix, a MODER write that never clears the field, a COBS encoder wrong on the standard vectors).</li>
+  <li>The launcher engine's embedded score (64%) matches yesterday's plain-API study (68%), so the two harnesses agree.</li>
+  <li>The smoke test exposed a grader bug (<code>72000UL - 1UL</code> not accepted); the study above was regraded.</li>
+</ul>
+<h2>Where things are</h2>
+<table>
+  <tr><th>What</th><th>Where</th><th>In git</th></tr>
+  <tr><td>Accuracy study</td><td><code>benchmarks\qwen4-accuracy-2026-12-04\</code></td><td class="ok">pushed</td></tr>
+  <tr><td>Speed sweep</td><td><code>benchmarks\qwen4-speed-2026-12-04\</code></td><td class="ok">pushed</td></tr>
+  <tr><td>Long-context test</td><td><code>benchmarks\qwen4-longctx-2026-12-04\</code></td><td class="ok">pushed</td></tr>
+  <tr><td>256K launcher option, Pi provider, HANDOFF</td><td><code>runscript\</code>, <code>systems.json</code>, <code>HANDOFF.md</code></td><td class="ok">pushed</td></tr>
+  <tr><td>Engine comparison (Strata, b13004)</td><td><code>benchmarks\qwen4-engines-2026-12-05\</code></td><td class="warn">local only</td></tr>
+  <tr><td>Accuracy through Pi</td><td><code>benchmarks\qwen4-pi-2026-12-05\</code></td><td class="warn">local only</td></tr>
+  <tr><td>Strata engine, b13004</td><td><code>engines\strata-q4-lite-0.1.74-cuda13\</code>, <code>engines\llama-b13004-cuda13.5\</code></td><td>not tracked (engines)</td></tr>
+  <tr><td>Strata-prepared model files (~20 GB) and drafter</td><td><code>models\qwen4\strata\</code></td><td>not tracked (models)</td></tr>
+  <tr><td>Strata downloads (Balanced pack, PLE table, Loop, MTP)</td><td><code>downloads\strata-qwen4-hf\</code> (~35 GB)</td><td>not tracked</td></tr>
+</table>
+</main>
+</body>
+</html>

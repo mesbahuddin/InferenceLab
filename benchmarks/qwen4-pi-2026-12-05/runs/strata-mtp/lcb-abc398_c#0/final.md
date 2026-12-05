@@ -1,0 +1,1 @@
+Done. `solution.py` reads N and the array, counts occurrences with `Counter` (O(N)), finds the person with a unique value having the greatest integer (printing their 1-based label), or `-1` if none exists. Verified against both samples and a 300k random stress input (~0.1s).

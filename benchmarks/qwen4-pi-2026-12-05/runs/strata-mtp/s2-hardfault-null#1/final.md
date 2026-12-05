@@ -1,0 +1,6 @@
+Done. Answer written to `answer.md`. Summary:
+
+1. **Registers**: `HFSR = 0x40000000` → only `FORCED` set (fault escalated to HardFault). `CFSR = 0x00008200` → `BFSR.PRECISERR` (bit 9, precise data bus error) + `BFARVALID` (bit 15); all MMFSR/UFSR bits clear.
+2. **Root cause**: `sensor_poll(NULL)` — stacked R0=0, and the faulting `ldr r3,[r0,#8]` is the load of `s->cb` (offset 8), matching BFAR=0x00000008. Caller: stacked LR = 0x08001B21 → clear Thumb bit → 0x08001B20, disassemble backwards to find the `BL` (or use `addr2line`).
+3. **Why HardFault**: BusFault is disabled by default (`SHCSR.BUSFAULTENA=0`); an un-enabled configurable fault escalates to HardFault — that's exactly what `HFSR.FORCED` records, while CFSR/BFAR preserve the original BusFault diagnosis.
+4. **STM32F4 alias**: no fault — `[0x00000008]` reads flash at 0x08000008, i.e. the NMI vector. The code would silently call the NMI handler with garbage arguments (id = initial MSP value), turning a crisp crash into silent corruption/wild behavior.

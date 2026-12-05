@@ -1,0 +1,1 @@
+Done. `solution.py` is in the working folder, passes all sample tests, and runs in O(n) time (≈5 ms for n = 10⁵), so it will comfortably handle the hidden larger-input tests.

@@ -1,0 +1,1 @@
+All samples pass. The solution uses a greedy scan: match against the pattern `ioio...`, inserting the expected character on any mismatch, then adds one if the total length would be odd. Since |S| ≤ 100 (and the greedy is O(n) anyway), it's efficient for hidden tests.

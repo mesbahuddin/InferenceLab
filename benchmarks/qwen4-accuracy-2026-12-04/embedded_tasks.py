@@ -78,7 +78,7 @@ TASKS = [
                   "every 1 ms using the processor clock. Use only these CMSIS definitions (they are already included):\n\n"
                   "```c" + SYSTICK_H + "```\n\nDo not call SysTick_Config(). " + CODE,
         "header": SYSTICK_H,
-        "must": [r"(71999|72000\s*-\s*1|72000000U?L?\s*/\s*1000U?L?\s*\)?\s*-\s*1|\(\s*72000000U?L?\s*/\s*1000U?L?\s*\)\s*-\s*1U?L?"
+        "must": [r"(71999|72000U?L?\s*-\s*1|72000000U?L?\s*/\s*1000U?L?\s*\)?\s*-\s*1|\(\s*72000000U?L?\s*/\s*1000U?L?\s*\)\s*-\s*1U?L?"
                  r"|72000000[\s\S]*/\s*\(?\s*\w+\s*\)?\s*\)?\s*-\s*1U?L?)",   # also a reload built from macros (CPU_HZ / TICK_HZ - 1)
                  # one assignment to CTRL that sets all three bits, possibly over several lines
                  r"CTRL\s*\|?=(?=[^;]*CLKSOURCE)(?=[^;]*TICKINT)(?=[^;]*ENABLE)|CTRL\s*\|?=\s*\(?\s*(0x0*7|7)U?L?\s*\)?\s*;"],

@@ -1,0 +1,3 @@
+All sample tests pass. 
+
+**Solution** (`solution.py`): For each of the n≤100 rows, convert to a set. For every pair (i, j), compute the number of distinct common integers; if ≥ k, union them in a union-find structure. The answer is the number of distinct roots. The O(n²) pair check with set intersection is fast (4950 pairs of ≤100 elements), so it handles the hidden large tests within the time limit.

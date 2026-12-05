@@ -1,0 +1,8 @@
+[unsloth] ready in 16.7 s
+[unsloth] lcb-3677#0: PASS  108 s  turns 10  out 7046  
+[unsloth] emb-systick#0: PASS  12 s  turns 5  out 660  
+[unsloth] repo-crc#0: PASS  28 s  turns 9  out 1713  
+[strata-mtp] ready in 21.3 s
+[strata-mtp] lcb-3677#0: PASS  104 s  turns 27  out 20777  
+[strata-mtp] emb-systick#0: fail  5 s  turns 6  out 752  
+[strata-mtp] repo-crc#0: PASS  11 s  turns 8  out 1800  

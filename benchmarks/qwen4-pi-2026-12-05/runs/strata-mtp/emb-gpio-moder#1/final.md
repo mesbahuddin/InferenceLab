@@ -1,0 +1,1 @@
+Done. `answer.c` implements `pa5_output()` via a read-modify-write of `GPIOA->MODER`, clearing and setting only bits [11:10] (PA5's 2-bit field) to `01`, so no other pin's mode changes. It compiles cleanly for cortex-m4 with `-Wall -Wextra`, and `answer.md` explains the approach.
