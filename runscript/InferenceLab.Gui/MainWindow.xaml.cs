@@ -96,6 +96,12 @@ public partial class MainWindow : Window
             : "Max is only for the Inkling profiles. This model already thinks up to 8K tokens at High.";
         if (!profile.SupportsThinkingMax && ThinkingPicker.SelectedItem == ThinkingMax)
             ThinkingPicker.SelectedItem = ThinkingHigh;
+        Context256k.IsEnabled = profile.Supports256k;
+        Context256k.ToolTip = profile.Supports256k
+            ? "Reading a full 256K prompt takes about 8 minutes; later turns reuse it. Decode is slower than at 128K."
+            : "256K is only for Qwen4. This model's KV cache would not fit.";
+        if (!profile.Supports256k && ContextPicker.SelectedItem == Context256k)
+            ContextPicker.SelectedItem = Context128k;
     }
 
     private async void OnStart(object sender, RoutedEventArgs args)

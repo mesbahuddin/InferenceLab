@@ -13,6 +13,9 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
     // thinking at 64-2048 tokens; Qwen and Bonsai already reach 8K+ at High.
     internal bool SupportsThinkingMax => Id is "inkling-q4" or "caveling-q4";
     internal const int InklingMaxThinkingBudget = 24576;
+    // 256K only for Qwen4: only 10 of its 40 layers keep a KV cache, and it found all eight facts at ~240K tokens with
+    // f16 and q8_0 KV (benchmarks\qwen4-longctx-2026-12-04). The other models' KV would not fit.
+    internal bool Supports256k => Id == "qwen4-35b";
     // Injected when thinking hits its budget (launcher or per-request), so the model writes its answer or tool call
     // instead of ending the turn empty. Without it, Inkling stopped silently after 8K tokens of drafting in its thinking.
     private const string BudgetMessage = "I have finished planning. Now I will write the complete response and tool calls.";
@@ -39,8 +42,8 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
 
     internal EngineLaunch Prepare(string lab, SystemProfile system, int context, ThinkingLevel thinking, string runDirectory, int port)
     {
-        if (context is not (65536 or 131072))
-            throw new ArgumentOutOfRangeException(nameof(context));
+        if (context is not (65536 or 131072) && !(context == 262144 && Supports256k))
+            throw new ArgumentOutOfRangeException(nameof(context), "256K context is only for Qwen4.");
         if (thinking == ThinkingLevel.Off && !SupportsThinkingOff)
             throw new ArgumentException("This Inkling profile requires a thinking budget. Select Low for a short budget.", nameof(thinking));
         if (thinking == ThinkingLevel.Max && !SupportsThinkingMax)
@@ -101,7 +104,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             var folder = Path.Combine(models, "qwen4");
             // The first shard of a split GGUF; llama.cpp opens the engram shard (00002) beside it on its own.
             var model = RequiredFile(Path.Combine(folder, t.Quant, $"Qwen4-35B-A3B-{t.Quant}-00001-of-00002.gguf"));
-            var kvType = context >= 131072 ? t.KvType128k : t.KvType64k;
+            var kvType = context >= 262144 ? t.KvType256k : context >= 131072 ? t.KvType128k : t.KvType64k;
             // Qwen's levels are xhigh, high (the template default), low and off.
             string[] reasoning = thinking switch
             {

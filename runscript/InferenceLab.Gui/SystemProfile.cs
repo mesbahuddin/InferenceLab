@@ -75,6 +75,9 @@ internal sealed record Qwen4Tuning
     // Only 10 of the 40 layers keep a KV cache, so f16 is affordable; q8_0 gave no speed gain on 2026-12-04.
     public string KvType64k { get; init; } = "f16";
     public string KvType128k { get; init; } = "f16";
+    // At 256K with the context full, f16 decoded at 52 tok/s against 38 for q8_0 on the 4070 Ti SUPER, with the same
+    // recall; the 12 GB RTX 3060 uses q8_0 so the KV fits (benchmarks\qwen4-longctx-2026-12-04).
+    public string KvType256k { get; init; } = "f16";
     // "auto" sizes the GPU expert cache from free VRAM after the fit: 65 -> 90 tok/s on the 4070 Ti SUPER.
     public string? MoeCacheMib { get; init; } = "auto";
     // Built-in MTP draft depth; 0 is off. With the MoE cache it gave no gain at temperature 1.0.
@@ -147,6 +150,7 @@ internal sealed record SystemProfile
             Description = "12 GB VRAM · 6-core Ryzen 5 3600 · 32 GB DDR4",
             InklingQ4 = new(),
             Caveling = new(),
+            Qwen4 = new() { KvType256k = "q8_0" },
             QwenGyro = new() { PoolWorkers = null },
             Bonsai25 = new() { KvType64k = "q8_0", KvType128k = "q4_0" },
         },

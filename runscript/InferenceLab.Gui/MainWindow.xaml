@@ -92,7 +92,8 @@
                 <TextBlock Text="Context window" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,12,0"/>
                 <ComboBox x:Name="ContextPicker" AutomationProperties.Name="Context window" Width="89" Height="33" SelectedIndex="0">
                     <ComboBoxItem Content="64K" Tag="65536"/>
-                    <ComboBoxItem Content="128K" Tag="131072"/>
+                    <ComboBoxItem x:Name="Context128k" Content="128K" Tag="131072"/>
+                    <ComboBoxItem x:Name="Context256k" Content="256K" Tag="262144" ToolTipService.ShowOnDisabled="True"/>
                 </ComboBox>
                 <TextBlock Text="Thinking" VerticalAlignment="Center" FontWeight="SemiBold" Margin="25,0,12,0"/>
                 <ComboBox x:Name="ThinkingPicker" AutomationProperties.Name="Thinking level" Width="111" Height="33" SelectedIndex="0"
