@@ -13,6 +13,7 @@ Engines, each started on port 8080 at 128K (the port Pi's InferenceLab providers
   unsloth     Unsloth llama.cpp b12966 with the launcher's Qwen4 arguments (f16 KV, MoE cache auto, warm-up)
   strata-mtp  Strata 0.2.26 server + engine 0.1.74 on our UD-IQ4_XS, int8 KV, MTP drafter (configs from
               ..\\qwen4-engines-2026-12-05\\strata_prep.py)
+  strata-loop the same with Strata's Loop add-on (2 passes over the middle layers), no MTP (2026-12-06)
 
 Usage: python -I run_pi.py [--engines unsloth,strata-mtp] [--tasks id,...] [--samples-lcb 1] [--samples 2]
 Results append to results.jsonl (one row per engine, task, sample; rows already there are skipped).
@@ -67,7 +68,19 @@ def strata_cmd(case):
 
 
 ENGINES = {"unsloth": unsloth_cmd, "strata-mtp": lambda: strata_cmd("strata-gguf-int8-mtp-128k"),
-           "strata": lambda: strata_cmd("strata-gguf-int8-128k")}
+           "strata": lambda: strata_cmd("strata-gguf-int8-128k"),
+           # Strata's own Loop add-on (downloads\strata-qwen4-hf\Qwen4-35B-A3B-Loop.safetensors), 2 passes, no MTP
+           "strata-loop": lambda: strata_cmd("strata-gguf-int8-loop-128k"),
+           # ISTA DASLab's GSQ-RCO IQ3_XXS (3.25 bpw) on the launcher's engine; no vision part (2026-12-06)
+           "gsq-unsloth": lambda: gsq_unsloth_cmd()}
+
+
+def gsq_unsloth_cmd():
+    cmd = unsloth_cmd()
+    cmd[cmd.index("--model") + 1] = str(Q / "GSQ-RCO-IQ3_XXS/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf")
+    i = cmd.index("--mmproj")
+    del cmd[i:i + 2]
+    return cmd
 
 
 # ---------------------------------------------------------------- tasks

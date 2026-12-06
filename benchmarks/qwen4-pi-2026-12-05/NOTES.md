@@ -47,3 +47,29 @@ counting that as a pass gives 37 against 44, p = 0.07.
   `embedded_tasks.py` and the study regraded (7 rows, conclusion unchanged).
 
 Not tested: long filled contexts on Strata through Pi, vision, and a second sample of the coding tasks.
+
+## Strata's Loop add-on through Pi (2026-12-06)
+
+Engine `strata-loop`: the strata-mtp setup without MTP, with Strata's own Loop add-on
+(`downloads\strata-qwen4-hf\Qwen4-35B-A3B-Loop.safetensors`, 147 MB, `--loop-passes 2 --loop-coda universal`; layers
+12-27 run twice for every token; config `..\qwen4-engines-2026-12-05\configs\strata-gguf-int8-loop-128k.json`). Strata runs
+the Loop only when thinking is on, which Pi's `--thinking medium` requests. Asked after a post about a different looping
+adapter (Looped-Qwen4-35B-A3B, +18 points on LiveCodeBench, vLLM/Mac only). Log: `run-loop.log`.
+
+| | Strata + MTP | Strata + Loop |
+|---|---|---|
+| **Passed (50 runs)** | **44 (88%)** | 40 (80%) |
+| Coding, medium (10) / hard (6) | 8 / 5 | 9 / 5 |
+| Embedded C (22) | 20 | 16 |
+| Python repos (12) | 11 | 10 |
+| Total time | **0.69 h** | 1.30 h |
+| Output tokens | 420K | 367K |
+
+- Paired on the same runs: only the Loop passed 1 (`lcb-abc392_d`), only MTP passed 5 (`emb-gpio-moder`,
+  `s2-freertos-bugs` x2, `s2-hardfault-null#1`, `repo-cobs#0`); exact sign test p = 0.22. No sign of a gain.
+- 2 of the Loop's 10 failures are a broken first tool call (`<tool_call>=read>` with the `<function` tag missing, so Pi
+  received plain text and stopped after 2 s: `s2-dma-uart#0`, `repo-cobs#1`). No MTP or Unsloth run did this. Counting
+  them out the Loop still scores 40/48, not better than MTP.
+- It takes 1.9x as long (writing about 40% slower, as Strata's own Loop notice says, and no MTP drafting).
+
+**Decision: leave the Loop off.** Strata + MTP stays the Pi coding setup.

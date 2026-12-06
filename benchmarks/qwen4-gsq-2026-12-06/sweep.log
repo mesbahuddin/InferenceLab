@@ -1,0 +1,8 @@
+{"case": "gsq-unsloth-128k", "load_s": 3.6, "warmup_tps": 68.7, "vram_mib": 15517, "tokens_vs_chunks": [1024, 1021], "decode": [93.7, 96.0, 100.8], "decode_median": 96.0, "read9k": {"tokens": 10175, "s": 9.71, "tps": 1048}, "read33k": {"tokens": 29638, "s": 29.6, "tps": 1001}}
+{"case": "gsq-mainline-128k", "load_s": 7.6, "warmup_tps": 79.5, "vram_mib": 15425, "tokens_vs_chunks": [1024, 1022], "decode": [87.5, 88.7, 88.9], "decode_median": 88.7, "read9k": {"tokens": 10175, "s": 5.81, "tps": 1751}, "read33k": {"tokens": 29638, "s": 16.86, "tps": 1758}}
+{"case": "gsq-mainline-128k-mtp3", "load_s": 6.5, "warmup_tps": 66.4, "vram_mib": 15507, "tokens_vs_chunks": [1024, 1024], "decode": [65.7, 69.7, 71.8], "decode_median": 69.7, "read9k": {"tokens": 10175, "s": 7.61, "tps": 1337}, "read33k": {"tokens": 29638, "s": 22.41, "tps": 1323}}
+{"case": "unsloth-128k-iq4xs", "load_s": 11.6, "warmup_tps": 52.7, "vram_mib": 15466, "tokens_vs_chunks": [1024, 1017], "decode": [80.7, 89.1, 88.1], "decode_median": 88.1, "read9k": {"tokens": 10175, "s": 19.52, "tps": 521}, "read33k": {"tokens": 29638, "s": 48.53, "tps": 611}}
+{"case": "gsq-mainline-128k-q8kv-gpu", "load_s": 12.1, "warmup_tps": 63.6, "vram_mib": 15830, "tokens_vs_chunks": [1024, 1021], "decode": [61.4, 61.8, 62.9], "decode_median": 61.8, "read9k": {"tokens": 10175, "s": 81.89, "tps": 124}, "read33k": {"tokens": 29638, "s": 284.63, "tps": 104}}
+{"case": "strata-gsq-int8-128k", "error": "server exited with 1"}
+{"case": "strata-gsq-int8-mtp-128k", "error": "server exited with 1"}
+{"case": "strata-iq4xs-int8-mtp-128k", "error": "server exited with 1"}

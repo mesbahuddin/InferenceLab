@@ -1,0 +1,3 @@
+All 4 sample tests pass.
+
+**Solution** (`solution.py`): Binary search over k (the number of queries processed). For each candidate k, apply the first k queries using a difference array to compute the total decremented from each index; the array is reducible to zero iff every `nums[i] - total ≤ 0` (values never go negative conceptually since we can pick any subset, and decrementing greedily as much as needed works when the total available ≥ nums[i]). Complexity: O(m log m + n log m) per call — efficient for the hidden larger tests. If all m queries still fail, return -1.

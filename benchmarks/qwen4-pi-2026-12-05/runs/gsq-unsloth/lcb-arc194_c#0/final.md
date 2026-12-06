@@ -1,0 +1,1 @@
+The "turn off (P ∪ borrowed) desc C, then turn on (Q ∪ borrowed) asc C" structure with optimized borrowing matches brute force perfectly. Now I need to find which stay-1 bits to borrow efficiently. Let me find the pattern.
