@@ -7,6 +7,7 @@
       "name": "RTX 3060 (12 GB)",
       "gpuMatch": ["RTX 3060"],
       "description": "12 GB VRAM · 6-core Ryzen 5 3600 · 32 GB DDR4",
+      "disabledProfiles": ["qwen-gyro"],
       "inklingQ4": {
         "fitTarget": 768,
         "kvType64k": "q4_0",
@@ -31,15 +32,7 @@
         "strataKv": "int8",
         "strataMtp": true,
         "strataVision": true,
-        "strataExtraArgs": []
-      },
-      "qwenGyro": {
-        "poolWorkers": null,
-        "kv": "k8v4",
-        "kvResident": 32768,
-        "spec": 6,
-        "draftConf": "0.70",
-        "extraArgs": []
+        "strataExtraArgs": ["--kv-grow", "--vram-reserve-mib", "256", "--no-coupled-draft"]
       }
     },
     {

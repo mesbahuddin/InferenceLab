@@ -32,8 +32,7 @@ public partial class MainWindow : Window
         systems = loadedSystems;
         SystemPicker.ItemsSource = systems;
         SystemPicker.SelectedIndex = 0;
-        ModelPicker.ItemsSource = Profile.All;
-        ModelPicker.SelectedIndex = 0;
+        RefreshModelsForSystem(systems[0]);
         if (warning != null)
             StatusDetails.Text = warning;
         // Detect after Loaded: the window is built before App.Run starts the dispatcher, so awaiting here
@@ -80,6 +79,19 @@ public partial class MainWindow : Window
         if (SystemDescriptionText == null || SystemPicker.SelectedItem is not SystemProfile system)
             return;
         SystemDescriptionText.Text = system.Description;
+        RefreshModelsForSystem(system);
+    }
+
+    private void RefreshModelsForSystem(SystemProfile system)
+    {
+        if (ModelPicker == null)
+            return;
+        var current = ModelPicker.SelectedItem as Profile;
+        var available = Profile.All.Where(system.SupportsProfile).ToList();
+        if (available.Count == 0)
+            available = [..Profile.All];
+        ModelPicker.ItemsSource = available;
+        ModelPicker.SelectedItem = current != null && available.Contains(current) ? current : available[0];
     }
 
     private void OnModelChanged(object sender, SelectionChangedEventArgs args)

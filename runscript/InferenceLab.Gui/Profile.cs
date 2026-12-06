@@ -189,8 +189,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         var q = Path.Combine(lab, "models", "qwen4");
         var prepared = Path.Combine(q, "strata");
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        var (installed, _, _) = ResolveStrata(local, Path.Combine(local, "Strata", "components"));
-        var python = RequiredFile(Path.Combine(installed, "python", "python.exe"));
+        var python = ResolveStrataPython(local, Path.Combine(local, "Strata", "components"));
         var terminal = Path.Combine(engines, "strata-terminal-0.2.26");
         var server = RequiredFile(Path.Combine(terminal, "serve", "server.py"));
         var strata = ResolveEngineFile(engines, Path.Combine("strata-q4-lite-0.1.74-cuda13", "strata.exe"), "strata-q4-lite-*", "strata.exe");
@@ -263,6 +262,23 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         var preferred = Path.Combine(components, "control", "0.1.70");
         return (preferred, RequiredFile(Path.Combine(preferred, "serve", "server.py")),
             RequiredFile(Path.Combine(components, "engine", "0.1.70-windows-x86_64-cuda-cuda13", "strata.exe")));
+    }
+
+    // Qwen4 on Strata uses its own v0.2.26 server and 0.1.74 engine, so it only needs Strata's bundled Python
+    // and should not require the 0.1.70 Gyro-S engine binary to be installed.
+    private static string ResolveStrataPython(string local, string components)
+    {
+        foreach (var candidate in new[]
+        {
+            Path.Combine(components, "control", "0.1.70", "python", "python.exe"),
+            Path.Combine(components, "control", "0.1.67", "python", "python.exe"),
+            Path.Combine(local, "Programs", "Strata", "control", "python", "python.exe"),
+        })
+        {
+            if (File.Exists(candidate))
+                return candidate;
+        }
+        return RequiredFile(Path.Combine(components, "control", "0.1.70", "python", "python.exe"));
     }
 
     private static string ResolveEngineFile(string enginesRoot, string preferredRelativePath, string dirPattern, string exeName)

@@ -117,9 +117,13 @@ internal sealed record SystemProfile
     public string Name { get; init; } = "Default System";
     public string[] GpuMatch { get; init; } = [];
     public string Description { get; init; } = "";
+    public string[] DisabledProfiles { get; init; } = [];
     public InklingQ4Tuning InklingQ4 { get; init; } = new();
     public Qwen4Tuning Qwen4 { get; init; } = new();
     public QwenGyroTuning QwenGyro { get; init; } = new();
+
+    internal bool SupportsProfile(Profile profile) =>
+        !DisabledProfiles.Contains(profile.Id, StringComparer.OrdinalIgnoreCase);
 
     private sealed class SystemsConfigFile
     {
@@ -145,6 +149,7 @@ internal sealed record SystemProfile
             Name = "RTX 3060 (12 GB)",
             GpuMatch = ["RTX 3060"],
             Description = "12 GB VRAM · 6-core Ryzen 5 3600 · 32 GB DDR4",
+            DisabledProfiles = ["qwen-gyro"],
             InklingQ4 = new(),
             Qwen4 = new() { KvType256k = "q8_0" },
             QwenGyro = new() { PoolWorkers = null },
