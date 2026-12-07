@@ -1,0 +1,6 @@
+Done. Answer written to `answer.md` in the working folder. Summary of the conclusions:
+
+1. **Bit decode** — HFSR `0x40000000` = bit 30 **VECTTBL** (bus fault during exception/vector-table processing). CFSR `0x00008200` = **PRECISERR** (bit 9) + **BFARVALID** (bit 15), with BFAR = 0x00000008.
+2. **Root cause** — NULL `sensor_t *` passed to `sensor_poll`; `s->cb` lives at offset 8, so `ldr r3, [r0, #8]` with R0=0 reads unmapped address 0x8. Caller found via stacked LR `0x08001B21` → clear Thumb bit → **0x08001B20**, then `addr2line`/disassembly.
+3. **Escalation** — BusFault is disabled after reset (SCB_SHCSR.BFENA=0), so it escalates to HardFault; VECTTBL indicates a second bus fault during vector fetch/exception entry, i.e. VTOR pointing at the unmapped 0x00000000 region — the unrecoverable chained-fault case.
+4. **STM32F4 aliasing** — no fault: 0x00000008 is the Reset-vector slot, so the code silently branches into `Reset_Handler` instead of crashing — turning a loud crash into a mysterious reset/corruption.

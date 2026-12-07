@@ -59,15 +59,21 @@ S.CASES = {
 }
 
 def strata(case, here=True):
-    cmd = S.strata(case)
-    if here:                                          # configs written by gsq_strata_prep.py live here
-        cmd[cmd.index("--config") + 1] = str(HERE / "configs" / f"{case}.json")
+    cmd = S.strata(case)                              # S.HERE is this folder, so S.strata points --config here
+    if not here:                                      # the 5 Dec configs (UD-IQ4_XS baseline)
+        cmd[cmd.index("--config") + 1] = str(HERE.parent / "qwen4-engines-2026-12-05" / "configs" / f"{case}.json")
     return cmd
 
 
 S.CASES.update({
     "strata-gsq-int8-128k": strata("strata-gsq-int8-128k"),
     "strata-gsq-int8-mtp-128k": strata("strata-gsq-int8-mtp-128k"),
+    # the six 2-bit down projections rewritten as Q8_0 (gsq_q8down.py), on the released engine
+    "strata-gsq8d-int8-128k": strata("strata-gsq8d-int8-128k"),
+    "strata-gsq8d-int8-mtp-128k": strata("strata-gsq8d-int8-mtp-128k"),
+    # the file as published, on engine 0.1.74 + Niko1221/Strata#7896 built here (build/strata-engine-0.1.74-pr7896)
+    "strata-gsqpr-int8-128k": strata("strata-gsqpr-int8-128k"),
+    "strata-gsqpr-int8-mtp-128k": strata("strata-gsqpr-int8-mtp-128k"),
     "strata-iq4xs-int8-mtp-128k": strata("strata-gguf-int8-mtp-128k", here=False),     # the UD-IQ4_XS baseline, again today
 })
 

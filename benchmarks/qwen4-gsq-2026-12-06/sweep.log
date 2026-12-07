@@ -6,3 +6,9 @@
 {"case": "strata-gsq-int8-128k", "error": "server exited with 1"}
 {"case": "strata-gsq-int8-mtp-128k", "error": "server exited with 1"}
 {"case": "strata-iq4xs-int8-mtp-128k", "error": "server exited with 1"}
+{"case": "strata-gsq8d-int8-128k", "load_s": 19.8, "warmup_tps": 86.5, "vram_mib": 15729, "tokens_vs_chunks": [1024, 998], "decode": [127.7, 118.0, 132.4], "decode_median": 127.7, "read9k": {"tokens": 10565, "s": 3.8, "tps": 2780}, "read33k": {"tokens": 29682, "s": 8.79, "tps": 3378}}
+{"case": "strata-gsq8d-int8-128k", "load_s": 19.3, "warmup_tps": 133.8, "vram_mib": 15587, "tokens_vs_chunks": [1024, 999], "decode": [155.0, 158.4, 151.6], "decode_median": 155.0, "read9k": {"tokens": 10565, "s": 3.67, "tps": 2881}, "read33k": {"tokens": 29682, "s": 8.54, "tps": 3475}}
+{"case": "strata-gsq8d-int8-mtp-128k", "load_s": 17.2, "warmup_tps": 169.6, "vram_mib": 15529, "tokens_vs_chunks": [1024, 995], "decode": [190.4, 212.6, 196.4], "decode_median": 196.4, "read9k": {"tokens": 10565, "s": 3.72, "tps": 2839}, "read33k": {"tokens": 29682, "s": 8.65, "tps": 3429}}
+{"case": "strata-gsqpr-int8-128k", "load_s": 15.8, "warmup_tps": 142.0, "vram_mib": 15513, "tokens_vs_chunks": [1024, 997], "decode": [156.7, 158.0, 158.1], "decode_median": 158.0, "read9k": {"tokens": 10565, "s": 3.9, "tps": 2712}, "read33k": {"tokens": 29682, "s": 8.88, "tps": 3344}}
+{"case": "strata-gsqpr-int8-mtp-128k", "load_s": 15.2, "warmup_tps": 186.5, "vram_mib": 15557, "tokens_vs_chunks": [1024, 998], "decode": [190.8, 200.5, 198.5], "decode_median": 198.5, "read9k": {"tokens": 10565, "s": 3.9, "tps": 2712}, "read33k": {"tokens": 29682, "s": 9.0, "tps": 3299}}
+{"case": "strata-iq4xs-int8-mtp-128k", "load_s": 21.2, "warmup_tps": 169.4, "vram_mib": 15554, "tokens_vs_chunks": [1024, 1002], "decode": [194.3, 174.9, 182.3], "decode_median": 182.3, "read9k": {"tokens": 10565, "s": 3.09, "tps": 3422}, "read33k": {"tokens": 29682, "s": 7.02, "tps": 4228}}

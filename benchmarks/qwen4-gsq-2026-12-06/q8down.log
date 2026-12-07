@@ -1,0 +1,7 @@
+blk.1.ffn_down_exps.weight: IQ2_XXS -> Q8_0, 256 experts, largest error 3.01e-03 of the tensor's max |w|
+blk.2.ffn_down_exps.weight: IQ2_XS -> Q8_0, 256 experts, largest error 3.95e-03 of the tensor's max |w|
+blk.3.ffn_down_exps.weight: IQ2_S -> Q8_0, 256 experts, largest error 3.88e-03 of the tensor's max |w|
+blk.12.ffn_down_exps.weight: IQ2_S -> Q8_0, 256 experts, largest error 4.05e-03 of the tensor's max |w|
+blk.28.ffn_down_exps.weight: IQ2_S -> Q8_0, 256 experts, largest error 3.93e-03 of the tensor's max |w|
+blk.35.ffn_down_exps.weight: IQ2_S -> Q8_0, 256 experts, largest error 3.91e-03 of the tensor's max |w|
+wrote F:\InferenceLab\models\qwen4\GSQ-RCO-IQ3_XXS-q8down\Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf 16758456608 bytes

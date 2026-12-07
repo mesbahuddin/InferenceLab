@@ -1,0 +1,1 @@
+Sample 1 initially failed and I fixed it, but let me verify the logic more rigorously with a brute-force check:

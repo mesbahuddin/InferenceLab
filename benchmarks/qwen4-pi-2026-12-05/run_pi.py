@@ -72,7 +72,17 @@ ENGINES = {"unsloth": unsloth_cmd, "strata-mtp": lambda: strata_cmd("strata-gguf
            # Strata's own Loop add-on (downloads\strata-qwen4-hf\Qwen4-35B-A3B-Loop.safetensors), 2 passes, no MTP
            "strata-loop": lambda: strata_cmd("strata-gguf-int8-loop-128k"),
            # ISTA DASLab's GSQ-RCO IQ3_XXS (3.25 bpw) on the launcher's engine; no vision part (2026-12-06)
-           "gsq-unsloth": lambda: gsq_unsloth_cmd()}
+           "gsq-unsloth": lambda: gsq_unsloth_cmd(),
+    # GSQ on Strata + MTP (2026-12-07): the six 2-bit down projections as Q8_0 on the released engine (gsq8d), or the
+    # file as published on engine 0.1.74 + Niko1221/Strata#7896 built here (gsqpr); configs in ..\qwen4-gsq-2026-12-06
+    "strata-gsq8d-mtp": lambda: gsq_strata_cmd("strata-gsq8d-int8-mtp-128k"),
+    "strata-gsqpr-mtp": lambda: gsq_strata_cmd("strata-gsqpr-int8-mtp-128k")}
+
+
+def gsq_strata_cmd(case):
+    cmd = strata_cmd(case)
+    cmd[cmd.index("--config") + 1] = str(HERE.parent / "qwen4-gsq-2026-12-06" / "configs" / f"{case}.json")
+    return cmd
 
 
 def gsq_unsloth_cmd():

@@ -1,0 +1,3 @@
+strata.exe here is a local build, not a release: Strata v0.2.26 engine source (0.1.74) + Niko1221/Strata#7896
+(IQ2_XXS / IQ2_XS / IQ2_S in STRATA_D_FMTS), q4_lite geometry, sm_89 only, CUDA 13.2, MSVC 19.44, Hy4 part off.
+Build: F:\InferenceLab\build\strata-engine-0.1.74-pr7896\build.bat. The other files are the released 0.1.74 package's.
