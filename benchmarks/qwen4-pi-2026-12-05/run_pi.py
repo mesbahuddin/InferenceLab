@@ -22,6 +22,7 @@ import argparse
 import json
 import os
 import random
+import re
 import shutil
 import subprocess
 import sys
@@ -76,7 +77,9 @@ ENGINES = {"unsloth": unsloth_cmd, "strata-mtp": lambda: strata_cmd("strata-gguf
     # GSQ on Strata + MTP (2026-12-07): the six 2-bit down projections as Q8_0 on the released engine (gsq8d), or the
     # file as published on engine 0.1.74 + Niko1221/Strata#7896 built here (gsqpr); configs in ..\qwen4-gsq-2026-12-06
     "strata-gsq8d-mtp": lambda: gsq_strata_cmd("strata-gsq8d-int8-mtp-128k"),
-    "strata-gsqpr-mtp": lambda: gsq_strata_cmd("strata-gsqpr-int8-mtp-128k")}
+    "strata-gsqpr-mtp": lambda: gsq_strata_cmd("strata-gsqpr-int8-mtp-128k"),
+    # the 5 Dec strata-mtp setup again, unchanged, as a fresh run (2026-12-07): new rows and run folders
+    "strata-mtp-r2": lambda: strata_cmd("strata-gguf-int8-mtp-128k")}
 
 
 def gsq_strata_cmd(case):
@@ -220,6 +223,28 @@ def kill_tree(pid):
     subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
 
 
+TMP = Path(os.environ["TEMP"])   # Pi's Git Bash maps /tmp here, shared by every task
+
+
+def keep_tmp(events_path, since, dest):
+    """Moves the /tmp files this task wrote (named in its tool calls, changed since it started) into its run folder,
+    so the next task starts with none of them."""
+    names = set(re.findall(r"/tmp/([A-Za-z0-9_.-]+)", events_path.read_text(encoding="utf-8", errors="replace")))
+    for n in sorted(names - {"claude"}):
+        # a real file name only: "..." or "x." would resolve to the temp folder itself on Windows
+        if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*[A-Za-z0-9_]|[A-Za-z0-9_]", n) or ".." in n:
+            continue
+        src = TMP / n
+        if src.resolve().parent != TMP.resolve():
+            continue
+        try:
+            if src.exists() and src.stat().st_mtime >= since:
+                dest.mkdir(exist_ok=True)
+                shutil.move(str(src), str(dest / n))
+        except OSError as error:
+            print(f"  could not move /tmp/{n}: {error}", flush=True)
+
+
 def start_engine(name):
     for exe in ("llama-server.exe", "strata.exe", "strata-q4-lite.exe"):
         if exe.lower() in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
@@ -333,7 +358,9 @@ def main():
                 work = run_dir / "work"
                 work.mkdir(parents=True)
                 {"lcb": setup_lcb, "emb": setup_emb, "repo": setup_repo}[t["kind"]](t, work)
+                t_start = time.time()
                 code, wall = run_pi(work, run_dir / "events.jsonl")
+                keep_tmp(run_dir / "events.jsonl", t_start - 1, run_dir / "tmp")
                 ev = summarise_events(run_dir / "events.jsonl")
                 (run_dir / "final.md").write_text(ev["final"], encoding="utf-8")
                 try:

@@ -73,3 +73,25 @@ adapter (Looped-Qwen4-35B-A3B, +18 points on LiveCodeBench, vLLM/Mac only). Log:
 - It takes 1.9x as long (writing about 40% slower, as Strata's own Loop notice says, and no MTP drafting).
 
 **Decision: leave the Loop off.** Strata + MTP stays the Pi coding setup.
+
+## Strata + MTP again, fresh (2026-12-07)
+
+The 5 Dec `strata-mtp` setup rerun unchanged as `strata-mtp-r2`: the same config, engine 0.1.74, trunk, pack, MTP files and
+expert profile (none changed since 5 Dec), an idle GPU, new run folders. Log `run-mtp-r2.log`.
+
+Pi's Git Bash uses `%TEMP%` as `/tmp`, shared by every task, and the earlier runs had left 18 task files there (checkers,
+stubs, test inputs). They were moved to `runs\_tmp-leftovers-2026-12-07\` before this run, and `run_pi.py` now moves each
+task's own `/tmp` files into its run folder (`runs\<engine>\<task>\tmp\`) when it ends. All earlier runs shared `/tmp`.
+
+| Run | Passed | Coding (16) | Embedded C (22) | Repo (12) | Time | Output tokens | Hit 32K cap |
+|---|---|---|---|---|---|---|---|
+| 5 Dec | 44 | 13 | 20 | 11 | 0.69 h | 420K | 3 |
+| 7 Dec, fresh | 43 | 15 | 16 | 12 | 0.98 h | 465K | 3 |
+
+- 39 runs pass both times; 4 pass only now (lcb-abc392_d, lcb-3795, lcb-abc389_f, repo-cobs#1) and 5 only on 5 Dec
+  (lcb-abc394_c, emb-nvic-priority#0, emb-assert-side-effect#1, s2-freertos-bugs#1, s2-hardfault-null#0). So a single
+  50-run pass rate moves by a few runs on its own; 43–44 is the setup's level.
+- The extra time is mostly one coding task (lcb-arc194_c: 20 min and 106K tokens, against 69K on 5 Dec).
+- One broken tool call (`<tool_call>=` as text, emb-assert-side-effect#1, which failed). The 5 Dec run had none; the Loop run had 2.
+- Against GSQ on Strata + MTP, the fresh run still wins clearly: 7 runs only here vs 3 only on GSQ (Q8_0 down), 8 vs 3
+  (#7896 engine). The GSQ decision stands.

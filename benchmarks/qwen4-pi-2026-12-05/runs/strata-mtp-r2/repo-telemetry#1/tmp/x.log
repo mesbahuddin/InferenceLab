@@ -1,0 +1,5 @@
+t sensor=a value=1
+t sensor=a value=-2.5
+t sensor=b value=2E+4
+bad line
+

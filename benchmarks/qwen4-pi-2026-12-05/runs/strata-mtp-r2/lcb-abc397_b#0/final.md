@@ -1,0 +1,1 @@
+Done. `solution.py` implements a greedy scan (O(n)): walk the target pattern `ioioio...`, inserting a character whenever `S` mismatches, then adding one if the total length ends up odd. All three samples pass, and it matches a brute-force check on many small cases.
