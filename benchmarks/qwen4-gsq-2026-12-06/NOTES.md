@@ -7,6 +7,8 @@ RTX 4070 Ti SUPER 16 GB. Question: is ISTA's GSQ-RCO IQ3_XXS (3.25 bpw) a better
 ~8% faster there than UD-IQ4_XS (~197 vs 182 tok/s with MTP). But it scores 38–39/50 against UD-IQ4_XS's 44/50 on the
 same engine, losing mostly embedded-C tasks, and it writes ~25% more tokens, so the speed gain is gone.
 
+One-slide summary: `slide\gsq-vs-iq4xs.png` (also `slide\gsq-vs-iq4xs.html`; the Slides source is in `slide\project\`).
+
 ## The file
 
 - `downloads\gsq-rco-qwen4\Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf`: 15,537,914,144 bytes,

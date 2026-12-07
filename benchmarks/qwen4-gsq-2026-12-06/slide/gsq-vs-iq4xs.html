@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>GSQ vs UD-IQ4_XS: smaller, not better</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"><style>* { margin: 0 } body { font: 32px/1.2 sans-serif; background: #ddd } body > section { width: 1920px; height: 1080px; overflow: hidden; box-sizing: border-box; position: relative } aside { display: none }
+:root {
+  --ink: #18202F;
+  --body: #4A5263;
+  --muted: #6B7280;
+  --paper: #F7F6F2;
+  --card: #FFFFFF;
+  --line: #E2DFD6;
+  --iq4: #2F6BDB;
+  --gsq: #E07A2E;
+  --verdict: #18202F;
+}
+
+section {
+  padding: 96px 112px 88px;
+  background: var(--paper);
+  font-family: 'Inter', Arial, sans-serif;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+}
+
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9A4A10; margin: 0; }
+.title { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 64px; font-weight: 700; line-height: 1.08; margin: 12px 0 0; color: var(--ink); }
+
+.specs { display: flex; gap: 16px; margin-top: 24px; flex-wrap: wrap; align-items: center; }
+.spec { font-size: 24px; color: var(--body); background: #ECEAE3; border-radius: 8px; padding: 8px 16px; margin: 0; }
+.spec b { color: var(--ink); font-weight: 600; }
+.legend { display: flex; gap: 28px; margin-left: auto; align-items: center; }
+.key { font-size: 24px; color: var(--ink); margin: 0; display: flex; align-items: center; gap: 10px; }
+.sw { display: inline-block; width: 22px; height: 22px; border-radius: 4px; }
+.sw-iq4 { background: var(--iq4); }
+.sw-gsq { background: var(--gsq); }
+
+.panels { display: flex; gap: 28px; margin-top: 36px; }
+.panel { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 28px 32px 30px; display: flex; flex-direction: column; }
+.panel h3 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 32px; font-weight: 600; margin: 0; color: var(--ink); }
+.panel .sub { font-size: 24px; color: var(--muted); margin: 4px 0 0; }
+
+.metric { margin-top: 26px; }
+.metric .label { font-size: 24px; color: var(--body); margin: 0 0 10px; }
+.bar-row { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.track { flex: 1; height: 30px; display: flex; }
+.bar { height: 30px; border-radius: 0 4px 4px 0; }
+.bar-iq4 { background: var(--iq4); }
+.bar-gsq { background: var(--gsq); }
+.val { font-size: 24px; font-weight: 600; color: var(--ink); margin: 0; width: 184px; white-space: nowrap; }
+.tag { font-size: 24px; color: var(--muted); margin: 10px 0 0; }
+.tag b { color: var(--ink); }
+
+.bottom { display: flex; gap: 28px; margin-top: 28px; }
+.hype { flex: 1; margin: 0; font-size: 24px; line-height: 1.4; color: var(--body); }
+.hype b { color: var(--ink); }
+.call { background: var(--verdict); border-radius: 16px; padding: 22px 32px; width: 620px; display: flex; flex-direction: column; justify-content: center; }
+.call .k { font-size: 24px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #F2B37E; margin: 0; }
+.call .v { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 32px; font-weight: 700; color: #F7F6F2; margin: 6px 0 0; line-height: 1.2; }
+
+.panel, .bottom { animation: rise 0.5s ease-out both; }
+.panel:nth-child(2) { animation-delay: 0.12s; }
+.panel:nth-child(3) { animation-delay: 0.24s; }
+.bottom { animation-delay: 0.36s; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+</style></head><body>
+<section id="gsq-vs-iq4xs">
+<p class="eyebrow">Qwen4-35B-A3B quantizations · measured 5–7 Dec 2026</p>
+<h1 class="title">GSQ vs UD-IQ4_XS: smaller, not better</h1>
+<div class="specs">
+<p class="spec"><b>RTX 4070 Ti SUPER</b> 16 GB</p>
+<p class="spec"><b>i9-14900KF</b> · 32 GB DDR5-6600</p>
+<p class="spec"><b>128K context</b> · Pi agent, 50 tasks</p>
+<div class="legend">
+<p class="key"><span class="sw sw-iq4"></span>UD-IQ4_XS</p>
+<p class="key"><span class="sw sw-gsq"></span>GSQ-RCO IQ3_XXS</p>
+</div>
+</div>
+<div class="panels">
+<div class="panel">
+<h3>Speed on Strata + MTP</h3>
+<p class="sub">Our engine, int8 K/V</p>
+<div class="metric">
+<p class="label">Writing, tok/s</p>
+<div class="bar-row"><div class="track"><div class="bar bar-iq4" style="width:91%"></div></div><p class="val">182</p></div>
+<div class="bar-row"><div class="track"><div class="bar bar-gsq" style="width:99%"></div></div><p class="val">198 (+8%)</p></div>
+</div>
+<div class="metric">
+<p class="label">Reading a ~30K prompt, tok/s</p>
+<div class="bar-row"><div class="track"><div class="bar bar-iq4" style="width:98%"></div></div><p class="val">4,228</p></div>
+<div class="bar-row"><div class="track"><div class="bar bar-gsq" style="width:77%"></div></div><p class="val">3,299 (−22%)</p></div>
+</div>
+<p class="tag">Both use <b>~15.5 GB</b> of VRAM</p>
+</div>
+<div class="panel">
+<h3>Accuracy on Strata + MTP</h3>
+<p class="sub">Pi tasks passed, two runs each</p>
+<div class="metric">
+<p class="label">All tasks, of 50</p>
+<div class="bar-row"><div class="track"><div class="bar bar-iq4" style="width:87%"></div></div><p class="val">44 · 43</p></div>
+<div class="bar-row"><div class="track"><div class="bar bar-gsq" style="width:77%"></div></div><p class="val">39 · 38</p></div>
+</div>
+<div class="metric">
+<p class="label">Embedded C tasks, of 22</p>
+<div class="bar-row"><div class="track"><div class="bar bar-iq4" style="width:82%"></div></div><p class="val">20 · 16</p></div>
+<div class="bar-row"><div class="track"><div class="bar bar-gsq" style="width:66%"></div></div><p class="val">15 · 14</p></div>
+</div>
+<p class="tag">GSQ also writes <b>13–36% more tokens</b></p>
+</div>
+<div class="panel">
+<h3>Where GSQ shines: llama.cpp</h3>
+<p class="sub">Unsloth b12966 engine, same for both</p>
+<div class="metric">
+<p class="label">Main weights file, GB</p>
+<div class="bar-row"><div class="track"><div class="bar bar-iq4" style="width:98%"></div></div><p class="val">20.5</p></div>
+<div class="bar-row"><div class="track"><div class="bar bar-gsq" style="width:74%"></div></div><p class="val">15.5 (−24%)</p></div>
+</div>
+<div class="metric">
+<p class="label">Reading a ~30K prompt, tok/s</p>
+<div class="bar-row"><div class="track"><div class="bar bar-iq4" style="width:56%"></div></div><p class="val">611</p></div>
+<div class="bar-row"><div class="track"><div class="bar bar-gsq" style="width:91%"></div></div><p class="val">1,001 (1.6×)</p></div>
+</div>
+<p class="tag">Pi accuracy there: <b>37 vs 36</b>, a tie</p>
+</div>
+</div>
+<div class="bottom">
+<p class="hype"><b>Why the hype:</b> GSQ packs near-4-bit answers into 3.25 bits, so more of a 35B model fits in 16 GB. On llama.cpp that holds: same accuracy, faster prompt reads. <b>On Strata</b>, which already streams UD-IQ4_XS’s experts well, the smaller file buys only 8% faster writing and loses about 5 tasks.</p>
+<div class="call">
+<p class="k">Our verdict</p>
+<p class="v">Keep UD-IQ4_XS on Strata + MTP</p>
+</div>
+</div>
+<aside>Sources: benchmarks/qwen4-gsq-2026-12-06/NOTES.md and benchmarks/qwen4-pi-2026-12-05/NOTES.md. Strata speeds are from gsq_sweep.py at 128K with int8 K/V; the GSQ bars are the published file on engine 0.1.74 with Niko1221/Strata#7896 (the Q8_0-down variant measured 196 / 3,429). Accuracy: UD-IQ4_XS 44 (5 Dec) and 43 (7 Dec fresh rerun); GSQ 39 (Q8_0 down) and 38 (#7896 engine). Run-to-run noise is a few tasks, so the 5-task gap is about twice that. llama.cpp numbers: Unsloth b12966, --moe-cache-mib auto, same engine for both; GSQ on llama.cpp b13004 read 1,758 tok/s. Weights file is part 1; both also load the same 11.5 GB n-gram table (part 2).</aside>
+</section>
+</body></html>
