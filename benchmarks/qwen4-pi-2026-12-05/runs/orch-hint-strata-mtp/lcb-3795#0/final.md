@@ -1,0 +1,3 @@
+`solution.py` is done and correct. Each position has to land on exactly zero, so for each position it tracks which totals the covering queries can add up to. The earliest query count that works for every position is the answer, or -1 if some position never gets there. The local agent reports that all 4 samples passed, three edge cases passed, and 2,000 random small inputs matched a brute-force check. I reviewed the code but didn't re-run the tests myself.
+
+The first attempt was wrong: it only checked that the queries covering each position added up to at least its value, not exactly to it, and it couldn't return 0 when the array started as all zeros. It passed the samples anyway, so I named both problems and a hint, and the second attempt fixed them.

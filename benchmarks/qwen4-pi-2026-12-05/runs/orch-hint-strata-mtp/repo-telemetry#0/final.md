@@ -1,0 +1,3 @@
+I reviewed the junior's changes and all three fixes match TASK.md. Values like `-1.5e-3` and `2E+4` now parse, p95 is the ceil(0.95·n)-th smallest value, and `parse_lines` returns `(records, skipped)` without counting blank lines; `cli.py` now prints `skipped N` last.
+
+The local agent ran the full suite (14 tests, including new ones in `tests/test_new.py`) and reported all passing. I read the code but couldn't run the tests myself.

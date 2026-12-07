@@ -1,0 +1,1 @@
+I wrote `solution.py`, and it passes all 4 sample tests in `samples/samples.json`. Each element is handled on its own, tracking which totals its queries can reach so far (subset-sum). The answer is the latest step any element needs, or -1 if one can never reach its target. A worst-case input of the maximum size (10 elements of 1000, 1000 queries) ran in about 0.2 ms.

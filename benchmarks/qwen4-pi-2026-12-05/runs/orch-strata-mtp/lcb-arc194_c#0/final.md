@@ -1,0 +1,3 @@
+I've written `solution.py`. It gives the expected answers on all three samples (16, 0, 2867) and matched an exhaustive brute-force solver on 500 small random cases with no mismatches. A random input at the maximum size (N = 200,000) ran in about 0.1 seconds.
+
+It sorts the bits to turn off from largest cost down and the bits to turn on from smallest up. It then tries turning off and back on the k most expensive positions where both A and B are 1, for every k, and keeps the cheapest total, which takes O(N log N).

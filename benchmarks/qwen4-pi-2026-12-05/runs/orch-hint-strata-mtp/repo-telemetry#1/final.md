@@ -1,0 +1,3 @@
+All three fixes are in and the full test suite passes (8 tests, as reported by the local agent). I read the changed files against TASK.md and they match it: `-1.5e-3`, `2E+4` and other negative or exponent values now parse, p95 uses the nearest rank ceil(0.95·n) computed with integer maths, and `parse_lines` returns `(records, skipped)` (blank lines are skipped without being counted), with `cli.py` printing `skipped N` last.
+
+Two small points: `records` comes back as a tuple rather than a list, which works but differs from before. And the new CLI test writes `tmp_telemetry_input.txt` in the working folder and never deletes it; I found no leftover copy after the run.

@@ -1,0 +1,2 @@
+I fixed `merge()` in `schedule.py`: it now drops empty intervals, sorts unsorted input and merges intervals that touch. I also added `free_slots()`, which clips busy times to the window, merges them and returns the gaps of at least `min_len`.
+I read the code and 16 new tests (17 in total) and they match TASK.md; the local agent reports all 17 pass with `python -m unittest discover -s tests -t .` (I couldn't run them myself), and it also added an empty `tests/__init__.py`, saying test discovery needed it.

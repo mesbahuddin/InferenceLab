@@ -1,0 +1,3 @@
+I've written `answer.c`. It sets up SysTick to interrupt exactly every 1 ms at 72 MHz using the processor clock, without calling `SysTick_Config()`: it stops the counter, clears `VAL`, sets `LOAD = 71999`, then writes `CLKSOURCE | TICKINT | ENABLE` to `CTRL` in one go. I checked the code myself; the local agent reported that it compiles with the given `arm-none-eabi-gcc` command with no errors or warnings, and `answer.o` was produced, but I didn't run the compiler myself.
+
+`answer.md` explains the reload value and the write order. One sentence in it is slightly wrong: writing any value to `VAL` clears it to 0 and doesn't load that value into the counter. The code isn't affected.

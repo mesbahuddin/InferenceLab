@@ -1,0 +1,2 @@
+I wrote `answer.c`, which sets PA5 to general-purpose output by changing only its two mode bits (bits 11:10 of `GPIOA->MODER`) to `01` and leaving every other pin's mode as it was.
+It compiles for the Cortex-M4 with the command from TASK.md, with no warnings or errors; I didn't add the optional `answer.md`.

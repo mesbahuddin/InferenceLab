@@ -1,0 +1,3 @@
+`solution.py` is finished and I checked it against TASK.md. The local agent reports it passes all 3 samples, agrees with a brute-force solver (`brute.py`) on 500 random small tests, and handles a random N=200,000 input in 0.14 s.
+
+The first run left no report, so I had the agent run the checks again; it changed no code. The test scripts `brute.py` and `stress.py` are still in the folder, and the stray `nul` file and `testtmp` folder have been deleted.

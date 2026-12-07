@@ -1,0 +1,3 @@
+I fixed the ring buffer in `ring.py`. It now keeps an explicit byte count, so a full buffer reports its real size instead of 0. Reads that wrap past the end of the storage now return all their bytes, and I added `peek(n)`, with `get` built on top of it. `put`, `get`, `free` and `len()` work the same way as before.
+
+The local agent reports all 10 tests passing with `python -m unittest discover -s tests -t .`, including a 5,000-operation random comparison against a reference model. It also added `tests/__init__.py`.

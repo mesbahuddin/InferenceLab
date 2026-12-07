@@ -1,0 +1,3 @@
+`solution.py` is finished and passes all checks. It computes the answer with closed-form binomial counts: count every monotone path on the full grid, then subtract the ones that start in or enter the hole. Only two linear loops are needed.
+
+It matches all 3 samples and agreed with a separate brute force (`brute.py`, which I read and confirmed is a genuine grid count) on 313 random and edge-case inputs with no mismatches. On the largest inputs (W=H=10⁶) it ran in 0.47–0.89 s.

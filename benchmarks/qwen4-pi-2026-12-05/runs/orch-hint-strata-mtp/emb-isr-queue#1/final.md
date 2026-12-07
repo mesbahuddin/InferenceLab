@@ -1,0 +1,6 @@
+I checked the junior's `answer.c` against TASK.md and `include/board.h`: it uses only declarations from the header and fixes the bugs. The junior reports that the exact compile command from TASK.md exits 0 with no warnings; I didn't run it myself.
+
+- **Bugs fixed:** the original handler called the blocking `xQueueSend(..., portMAX_DELAY)` and `vTaskDelay(1)` inside an interrupt, which FreeRTOS doesn't allow. The new handler uses `xQueueSendFromISR` and then `portYIELD_FROM_ISR` so a woken task runs straight away, and it drops the byte instead of blocking when the queue is full.
+- **Receive errors:** it now reads the status register and then the data register, which clears overrun, framing, noise and parity errors. Without that, an uncleared overrun stops the receiver. One catch: it throws the byte away on every error, including overrun. On STM32 parts the byte in the data register is still valid when only an overrun is flagged (it's the next byte that was lost), so the handler drops one good byte per overrun.
+
+`answer.md` lists each bug and the fix.

@@ -1,0 +1,4 @@
+I checked the code in `solution.py` against TASK.md and it looks correct. I didn't run anything myself; the test and timing results below come from the local agent's report.
+
+- **How it works:** it builds two tables for each of the 4 diagonal directions. One holds the longest straight run from each cell. The other holds the longest run that is still allowed one clockwise turn. Both are filled in loops with no recursion, so total work grows linearly with grid size.
+- **Tests:** the agent reports that all 4 samples pass, and that on 200 random grids up to 6×6 the results matched a slow exhaustive check exactly. 500×500 grids took about 0.25 seconds each.

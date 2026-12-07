@@ -1,0 +1,3 @@
+I fixed `merge()` and added `free_slots()` in `schedule.py`, with 22 tests in `tests/test_schedule.py`. The local agent ran `python -m unittest discover -s tests -t .` and reported all 22 passing; I read the code and tests against TASK.md but couldn't run them myself.
+
+`merge()` now sorts its input, merges intervals that touch, and drops empty ones; `free_slots()` handles busy intervals that are unsorted, overlap or extend outside the window, and applies `min_len`. The agent also added an empty `tests/__init__.py`, which it said test discovery with `-t .` needed. One small difference from the original: `merge()` now converts start and end to whole numbers, so decimal times would be rounded down; that's fine as long as times stay whole minutes, as the file says.

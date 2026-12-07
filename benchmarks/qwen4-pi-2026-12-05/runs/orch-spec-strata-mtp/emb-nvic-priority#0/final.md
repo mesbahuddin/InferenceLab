@@ -1,0 +1,5 @@
+I've checked the final `answer.md` against TASK.md and it's done.
+
+USART2 may use NVIC preemption priorities 5 to 15 but not 0 to 4. The kernel masks everything at 5 (`0x50`) or below in urgency inside its critical sections, and lower numbers are more urgent on Cortex-M. A handler at 0–4 can therefore interrupt the kernel mid-operation, and calling `xQueueSendFromISR()` from it would corrupt kernel data. The recommended call is `HAL_NVIC_SetPriority(USART2_IRQn, 5, 0);` followed by `HAL_NVIC_EnableIRQ(USART2_IRQn)`, with `NVIC_PRIORITYGROUP_4` so all four bits are preemption bits.
+
+The first draft wrongly said the kernel's own interrupts (PendSV and SysTick) run at level 5; they run at the lowest level, 15 (`0xF0`). I sent it back and that section is now correct. One small wording slip remains: section 3 says subpriority is "never masked by BASEPRI". In fact the mask ignores the subpriority bits and acts on the preemption priority. It doesn't change the answer.

@@ -1,0 +1,3 @@
+`solution.py` is written and gives the right output on all 3 samples. It also matched a brute-force simulator on 500 random strings and ran a worst-case 300,000-character input in about 0.09 s.
+
+It makes one right-to-left pass, turning each "WA" into "AC", so a run of W's followed by an A becomes A followed by C's. The local agent also left two test files in the folder, `scratch_brute.py` and `big.in`, which you can delete.

@@ -1,0 +1,3 @@
+`answer.md` now answers all four parts of TASK.md. It took three rounds with the local agent: its first draft had wrong HFSR/CFSR bit positions and some made-up bit names. I had it correct those against the ARMv7-M bit layouts and checked the final file myself.
+
+The answer: `s` is NULL, so `ldr r3, [r0, #8]` reads `s->cb` at 0x8, and the caller is found from the stacked LR (call at about 0x08001B1C). The fault became a HardFault (HFSR.FORCED, bit 30) because BusFault was disabled (`SHCSR.BUSFAULTENA = 0`); on an STM32F4 with flash aliased at 0x0, the load instead reads the NMI handler's address from the vector table and calls it, which usually means a silent hang rather than a fault.

@@ -1,0 +1,3 @@
+I checked `solution.py` and the algorithm is correct. It works out when each row gets cleared: row k goes at the latest time any column's k-th lowest block reaches it. It then answers each query by comparing the query time with the clearing time for that block's row. It runs in O(N log N + Q) time.
+
+The local agent ran both samples and reports that the output matches `samples/1.out` and `samples/2.out`; I didn't run the samples myself, and no large-input timing test was done.

@@ -1,0 +1,3 @@
+I fixed the ring buffer in `ring.py` and added `peek(n)`. The 9 tests (1 existing, 8 new) pass, including a randomized check of over 3,000 mixed operations per size (capacities 1 to 17) against a simple FIFO model. I read through the code and tests and they match what TASK.md asks for.
+
+A full buffer no longer reads as empty, reads that wrap past the end of storage return all their bytes, and `peek` returns exactly what `get` would without removing anything. The agent also added an empty `tests/__init__.py` file.

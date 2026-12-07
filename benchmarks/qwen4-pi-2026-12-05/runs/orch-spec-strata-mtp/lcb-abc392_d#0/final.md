@@ -1,0 +1,3 @@
+I checked `solution.py`: it computes the matching probability for every pair of dice and loops only over the smaller die's values. The local agent ran it on both samples, which matched the expected output; it also passed 400 random tests against a brute-force checker.
+
+The agent's largest test cases (100 dice with 1,000 faces each, and one die with 99,000 faces) ran in about 0.2 s and 0.05 s; I reviewed the timing script but didn't rerun it myself.

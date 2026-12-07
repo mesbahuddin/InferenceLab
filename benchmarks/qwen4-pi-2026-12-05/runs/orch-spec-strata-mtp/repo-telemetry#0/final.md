@@ -1,0 +1,3 @@
+All three fixes are in and the tests pass (10 of 10, run by the local agent with `python -m unittest discover -s tests -t .`). `parse_line` now accepts negative and exponent values like `-1.5e-3` and `2E+4`; p95 is now the ceil(0.95·n)-th smallest value; and `parse_lines` returns `(records, skipped)`, skipping bad lines and counting only non-blank ones, while `cli.py` always prints `skipped N` as its last line.
+
+I sent the first attempt back once: it had stopped accepting values with a trailing dot like `1.`, which the original code allowed, and it put the new tests below the `if __name__ == "__main__"` block. Both are fixed and covered by tests, and the agent also added an empty `tests/__init__.py`.

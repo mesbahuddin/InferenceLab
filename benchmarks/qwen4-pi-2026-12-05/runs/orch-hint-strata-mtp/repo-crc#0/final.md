@@ -1,0 +1,3 @@
+I fixed `crc16_ccitt_false` in `crc.py` and added `crc16_xmodem` and `crc16_kermit` next to it. The local agent reports that all 10 tests pass with `python -m unittest discover -s tests -t .`; I read the code and tests and they match TASK.md, but I couldn't run anything myself.
+
+The old function mixed the wrong bit order with the 0x1021 polynomial: it took bits from the low end, while CCITT-FALSE needs them from the high end. It now does that, and the three functions give the check values 0x29B1, 0x31C3 and 0x2189. The tests also cover chaining at several split points (including empty pieces) and empty input, and check that results always fit in 16 bits. The agent also added an empty `tests/__init__.py`.

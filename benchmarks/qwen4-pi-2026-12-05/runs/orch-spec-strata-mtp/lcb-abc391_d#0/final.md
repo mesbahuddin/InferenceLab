@@ -1,0 +1,3 @@
+I checked `solution.py` and it's ready: it passes both samples, matched a step-by-step brute-force simulator on 1,700 small random tests with no mismatches, and ran in at most 0.22 s on the largest allowed inputs (W=1, W=N and W=N/2).
+
+It sorts each column bottom to top: the r-th lowest block in every column is removed together in the r-th clear of the bottom row, and the program computes when each clear happens. If any column is empty, nothing is ever removed and every answer is Yes.

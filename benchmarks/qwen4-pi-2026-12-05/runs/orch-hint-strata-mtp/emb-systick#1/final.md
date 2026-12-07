@@ -1,0 +1,3 @@
+I checked `answer.c` against TASK.md and it is correct. `systick_init()` sets LOAD to 71999 (72 MHz × 1 ms − 1), clears VAL, then sets CTRL to processor clock, interrupt enabled and counter enabled. It does not call `SysTick_Config()`.
+
+The local agent says the compile command in TASK.md finished with no warnings or errors, but I didn't run it again myself. It also wrote `answer.md`, which explains these values.

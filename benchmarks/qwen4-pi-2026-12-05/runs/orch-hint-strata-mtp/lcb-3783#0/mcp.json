@@ -1,0 +1,19 @@
+{
+ "mcpServers": {
+  "local-worker": {
+   "command": "C:\\Program Files\\Python314\\python.exe",
+   "args": [
+    "-I",
+    "F:\\InferenceLab\\mcp\\local-worker\\local_worker_mcp.py"
+   ],
+   "env": {
+    "LOCAL_WORKER_PI": "%USERPROFILE%\\.pi\\agent\\bin\\pi.cmd",
+    "LOCAL_WORKER_PI_MODEL": "inferencelab-128k/qwen4-35b-a3b",
+    "LOCAL_WORKER_THINKING": "medium",
+    "LOCAL_WORKER_TIMEOUT": "1800",
+    "LOCAL_WORKER_ROOTS": "F:\\InferenceLab\\benchmarks\\qwen4-pi-2026-12-05\\runs\\orch-hint-strata-mtp\\lcb-3783#0\\work",
+    "LOCAL_WORKER_LOG_DIR": "F:\\InferenceLab\\benchmarks\\qwen4-pi-2026-12-05\\runs\\orch-hint-strata-mtp\\lcb-3783#0\\worker"
+   }
+  }
+ }
+}

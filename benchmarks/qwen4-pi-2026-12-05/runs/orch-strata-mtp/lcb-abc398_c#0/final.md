@@ -1,0 +1,2 @@
+I checked `solution.py`: it counts each integer, then prints the label of the person with the largest integer that appears only once, or -1 if there is none. It runs in linear time, so the larger hidden tests should be fine.
+The local agent ran both sample tests and reported that both matched the expected outputs (9 and -1); I read the code myself but did not run anything.

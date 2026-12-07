@@ -1,0 +1,2 @@
+`solution.py` is written and passes all 4 sample tests, plus 2,000 random cross-checks against a brute-force checker that tries every possible trade (strings of length 1–10).
+It counts the existing '1's and adds the largest combined length of two neighbouring runs of '0's. It runs in O(n) and took about 6.5 ms on a random 100,000-character string.

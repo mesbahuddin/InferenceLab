@@ -1,0 +1,3 @@
+I accepted the junior's `solution.py` after reading the code. The agent reports that it passes all 3 samples and matches a brute-force DP on 650 small cases (every L, R, D, U on a few small grids plus random tests, edges included), with 0 mismatches.
+
+It counts every path in the full rectangle with a closed formula, then subtracts the paths that touch the hole, grouped by the first hole cell they reach. Each part is O(W+H) with precomputed factorials, and the agent timed the largest inputs (W = H = 10⁶) at 0.84 s and 0.25 s.

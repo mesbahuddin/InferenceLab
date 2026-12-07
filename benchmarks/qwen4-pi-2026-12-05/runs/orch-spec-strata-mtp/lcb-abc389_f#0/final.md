@@ -1,0 +1,2 @@
+I'm done: `solution.py` gives the expected output on all three samples, matches a brute-force simulator on 320 random tests, and runs every max-size input in under the 2-second target.
+The slowest max-size case is every interval covering the whole range, at about 1.9 s per run (the others took 1.6 s and 1.0 s), so there's little room to spare if the grader's machine is slower than this one.

@@ -1,0 +1,1 @@
+I've reviewed `solution.py` and it's correct. The local agent reported that it passes both samples, gives 1 for the single-person case (N=1), and takes about 0.1 s on a random 300,000-person input. It also left a generated test file, `big.in`, in the folder, which isn't needed and can be deleted.

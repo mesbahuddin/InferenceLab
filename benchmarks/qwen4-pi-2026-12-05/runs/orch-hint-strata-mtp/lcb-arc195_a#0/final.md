@@ -1,0 +1,3 @@
+I wrote the ticket and reviewed the result. `solution.py` is in place and passes all 3 samples, and it matched an exhaustive brute-force checker on 1,000 random small cases (0 mismatches). It uses a dynamic-programming count of matching subsequences, capped at 2, and only updates positions that a given value can advance, so the work is about linear. The junior's timings for N = 2·10⁵ worst cases were all under 0.15 s.
+
+One small risk I noticed in review but didn't stress-test: it drops finished entries with `list.remove`, which in theory costs quadratic time if one value's list grows very large. I couldn't build an input that triggers this, so I left it as is.

@@ -1,0 +1,2 @@
+`solution.py` is written and gives the right output on all 3 samples. It also matched a brute-force simulator of the procedure on 2,500 random strings, with no differences.
+It runs in one pass over the string: each run of W's directly before an A becomes A followed by the same number of C's. On 300,000-character inputs it took about 0.05 s.

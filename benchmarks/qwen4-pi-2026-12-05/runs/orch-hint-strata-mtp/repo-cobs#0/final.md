@@ -1,0 +1,3 @@
+I fixed `encode()` in `cobs.py` and wrote `decode()`. Both now follow standard COBS, and all 7 tests pass. Long runs are now split into blocks of 254, and `decode()` raises `ValueError` if the input contains a zero byte or a code byte points past the end. It also raises `ValueError` on empty input.
+
+The new tests cover the published COBS examples, the 300-byte zero-free case, a random round-trip check, and the error cases. The junior also added an empty `tests/__init__.py` and left a stray `nul` file behind, which has since been deleted.

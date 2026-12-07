@@ -1,0 +1,3 @@
+I've written a corrected handler in `answer.c` and an explanation in `answer.md`. It compiles for the Cortex-M4 with zero warnings; I didn't see that build myself, the local agent reported it. The original was wrong because it called the blocking `xQueueSend(..., portMAX_DELAY)` and `vTaskDelay` inside an interrupt, and never switched to a woken task. It also left an overrun flag uncleared if it was set without RXNE, which re-triggers the interrupt forever.
+
+The new handler sends with `xQueueSendFromISR`, drops the byte if the queue is full, and calls `portYIELD_FROM_ISR`. It always clears the error flags, and bytes that arrive with a noise, framing or parity error are not passed on to the queue.

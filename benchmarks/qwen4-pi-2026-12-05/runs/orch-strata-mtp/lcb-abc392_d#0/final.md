@@ -1,0 +1,1 @@
+I checked `solution.py` and it works: it counts the faces on each die, and for every pair of dice it adds up the matches over the shared numbers and divides by K_i·K_j. The local agent ran it on both samples and it matched the expected outputs (0.333333333333333 and 0.666666666666667), and it took at most 0.24 s on two maximum-size tests (100 dice × 1000 faces).

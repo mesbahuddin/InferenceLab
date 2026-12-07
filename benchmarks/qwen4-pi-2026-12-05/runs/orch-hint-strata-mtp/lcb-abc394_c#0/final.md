@@ -1,0 +1,3 @@
+I checked `solution.py` against the problem and it's correct. It reads the string once from left to right: each A swallows the run of W's just before it, giving A followed by that many C's. So it runs in linear time.
+
+The local agent ran the checks, not me: all 3 samples pass, 600 random strings match a brute-force simulator, and 300,000-character inputs finish in about 0.04 s. It also left a test file, `scratch_brute.py`, in the folder, which you can delete.

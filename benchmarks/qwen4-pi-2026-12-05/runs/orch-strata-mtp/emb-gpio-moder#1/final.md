@@ -1,0 +1,2 @@
+I wrote `answer.c` with `pa5_output()`, which sets PA5's mode bits (bits 11:10 of `GPIOA->MODER`) to 01 and leaves every other pin's mode unchanged.
+It compiles with the target command from TASK.md with no warnings or errors under `-Wall -Wextra`; I haven't run it on hardware.

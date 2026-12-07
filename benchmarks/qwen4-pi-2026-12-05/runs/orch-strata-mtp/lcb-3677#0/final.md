@@ -1,0 +1,1 @@
+I've written `solution.py` and it passes both sample tests, agrees with a brute-force check on 200 random grids up to 5×5, and solves a 500×500 grid in 0.038 s. It works through the grid row by row, keeping the best total for each cell with 0, 1 or 2 robbers neutralized, so the work grows only with the number of cells.

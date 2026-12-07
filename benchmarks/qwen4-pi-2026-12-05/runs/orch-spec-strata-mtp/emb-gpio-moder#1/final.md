@@ -1,0 +1,3 @@
+`answer.c` now has `pa5_output()`. It sets PA5's mode bits (MODER bits 11:10) to `01` (general-purpose output) in a single read-modify-write of `GPIOA->MODER`. That works whatever mode the pin was in before, and leaves every other pin's mode bits unchanged. `answer.md` explains the bit layout.
+
+According to the local agent, the target compile command finished with no warnings or errors. I reviewed the code line by line against TASK.md but didn't run the compile myself.

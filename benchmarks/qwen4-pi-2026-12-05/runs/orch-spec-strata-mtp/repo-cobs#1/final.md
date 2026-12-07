@@ -1,0 +1,3 @@
+I fixed `encode()` and wrote `decode()` in `cobs.py`, both following standard COBS, and the local agent reports all 12 tests pass (`python -m unittest discover -s tests -t .`). I read the code and tests and they match TASK.md: 300-byte runs with no zeros now encode correctly, and bad input raises `ValueError`.
+
+Two things you didn't ask for: `decode(b"")` raises `ValueError`, since `encode()` never produces empty output (empty input encodes to `01`). The agent also added an empty `tests/__init__.py` so the test command finds the tests.

@@ -1,0 +1,3 @@
+I checked `solution.py`, and it's finished. It passes all 4 sample tests and matched a brute-force checker on 800 random small grids. Two 500×500 timing cases ran in about 0.15s each, well under the time limit.
+
+The approach is an iterative DP with no recursion: for each of the four diagonal directions it computes the longest straight chain, then the longest chain with at most one clockwise turn, then the best result starting from each 1.

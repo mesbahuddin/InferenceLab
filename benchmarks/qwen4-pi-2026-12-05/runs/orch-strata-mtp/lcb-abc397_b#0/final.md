@@ -1,0 +1,1 @@
+I've written `solution.py`, and it gives the right answer on all three samples: `ioi` → 1, `iioo` → 2, `io` → 0. It reads the string once, adding a character whenever the next one doesn't match the expected `i`/`o` pattern, then adds one more if the final length is odd — so it runs in linear time and will handle the larger hidden tests easily.

@@ -1,0 +1,3 @@
+I checked `solution.py` against TASK.md and it is correct, so one call to the local agent was enough. It runs in O(n) time.
+
+The agent reports that all 4 sample tests pass and that the solution matched a brute-force checker on 4,800 random strings (n ≤ 12). It also says an input of 100,000 characters ran in about 0.02 s. I read the code but did not rerun these tests myself, since I can't run commands here.

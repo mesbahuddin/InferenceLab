@@ -1,0 +1,3 @@
+I checked the junior's `answer.c`: `log_stats` prints all four values on one line using the matching portable format for each type (`PRIu32`, `PRIu64`, `%zu`, `PRId16`), with no casts. It compiles for the ARM target with no warnings or errors under `-Wall -Wextra -Wformat=2`. There is no Linux gcc on this machine, so the 64-bit Linux side was not compiled for real, and `answer.md` explains each format choice.
+
+One catch: if the firmware links the smaller newlib-nano printf (`--specs=nano.specs`), the 64-bit `bytes` value won't print correctly. That library leaves out 64-bit number support by default, even though the code compiles cleanly.

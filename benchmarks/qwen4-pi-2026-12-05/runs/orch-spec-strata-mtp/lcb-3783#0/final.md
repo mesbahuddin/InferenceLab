@@ -1,0 +1,3 @@
+I delegated the task, read through the result and checked it: `solution.py` is in place and works. It does the lexicographic ordering by counting how many valid permutations follow each choice, and caps those counts just above the largest possible k so the numbers stay small even when n = 100.
+
+The local agent's test script `test_solution.py` passed: all 3 samples match, n = 1 to 8 match a brute-force check for every k (including k past the end, which correctly returns `[]`), and n = 100 with k = 10^15 runs in about 0.1 ms.

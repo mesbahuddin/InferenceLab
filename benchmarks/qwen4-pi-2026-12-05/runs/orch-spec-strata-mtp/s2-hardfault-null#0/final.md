@@ -1,0 +1,3 @@
+`answer.md` is written and I've checked it against all four questions in TASK.md. HFSR bit 30 is FORCED: the fault was escalated to HardFault. CFSR has PRECISERR + BFARVALID set, and BFAR 0x8 is where `s->cb` sits (offset 8) in a NULL `sensor_t*`. The caller's call is at 0x08001B1C (or 0x08001B1E if it was a 16-bit `BLX Rm`). It escalated because BUSFAULTENA in SHCSR is 0 by default. On an STM32F4 the load doesn't fault: it reads the NMI vector and calls it, which usually hangs silently in `Default_Handler`.
+
+It took two rounds of corrections to get there: the first draft called bit 30 "VECTTBL", then "FORCEDDIS", and used a bit name ("ERF") that doesn't exist. It also had a wrong 16-bit call explanation and a garbled MPU region.

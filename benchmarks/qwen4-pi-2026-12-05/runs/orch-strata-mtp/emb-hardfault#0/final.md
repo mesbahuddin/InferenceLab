@@ -1,0 +1,2 @@
+I've written `answer.md` and read it through against TASK.md. It decodes the registers: HFSR shows FORCED, meaning a BusFault was escalated to HardFault. CFSR shows PRECISERR and BFARVALID, so BFAR is valid and MMFAR is not.
+The faulting access was to 0x20030000, the first byte past the end of the 192 KB of SRAM. The most likely cause is a read or write running past the top of RAM, or a linker script that declares RAM larger than 192K. The file also includes a C HardFault handler snippet for finding the faulting instruction.

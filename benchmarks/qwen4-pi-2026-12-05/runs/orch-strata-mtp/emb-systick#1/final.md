@@ -1,0 +1,3 @@
+I wrote `answer.c` with `systick_init()`. It sets the reload value to 71999, since the timer counts 72000 cycles of the 72 MHz processor clock per millisecond. It also clears the current count and turns on the clock source, interrupt and enable bits, without calling `SysTick_Config()`.
+
+The local agent ran the target compile command from TASK.md and reported that it finished with no warnings or errors; I read the file and checked it against the task, but I didn't run the compiler myself.

@@ -1,0 +1,2 @@
+I've reviewed `solution.py`, and it now solves the problem in TASK.md. It passes both sample tests and matched a brute-force checker on 326 random small inputs.
+Inputs with n = 10⁵ ran in at most about 0.17 s. The method finds the cheapest cost to make each window of size x all equal, then picks the best k non-overlapping windows; total time is O(n log n + n·k).

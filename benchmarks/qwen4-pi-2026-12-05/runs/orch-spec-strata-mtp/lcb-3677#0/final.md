@@ -1,0 +1,3 @@
+I checked `solution.py` and it's correct. It covers the start and end cells, totals that end up negative, and grids that are a single row or column. It runs in time proportional to the grid size.
+
+The local agent reports that both samples, the edge cases (`[[-5]]` gives 0, `[[-1,-2,-3]]` gives -1) and 300 random small grids checked against a brute-force search all pass, and that a 500×500 grid runs in about 0.08s. I read the code but didn't run those tests myself.

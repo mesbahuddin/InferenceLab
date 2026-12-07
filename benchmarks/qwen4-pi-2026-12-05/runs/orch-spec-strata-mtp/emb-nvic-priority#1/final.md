@@ -1,0 +1,3 @@
+I've checked `answer.md` against TASK.md and it now answers the question correctly. USART2 may use NVIC preemption priorities 5–15 and must not use 0–4. A critical section sets BASEPRI to 0x50 (5 << 4), which blocks only priorities 5–15. An ISR at 0–4 can therefore interrupt the kernel mid-update and corrupt it, and FreeRTOS's `configASSERT` in `vPortValidateInterruptPriority()` will catch the bad priority.
+
+The call it gives is `HAL_NVIC_SetPriority(USART2_IRQn, 5, 0); HAL_NVIC_EnableIRQ(USART2_IRQn);`, with the required `NVIC_PRIORITYGROUP_4` grouping. The first draft got the BASEPRI masking backwards and had wrong comments about the assert code and where the check is called from; I sent it back once and the fixed version is correct and consistent.

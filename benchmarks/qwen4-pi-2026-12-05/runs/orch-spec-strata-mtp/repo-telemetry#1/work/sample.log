@@ -1,0 +1,5 @@
+2026-12-05T10:00:00Z sensor=temp1 value=21.5
+
+2026-12-05T10:01:00Z sensor=temp1 value=-1.5e-3
+2026-12-05T10:02:00Z sensor=temp2 value=abc
+2026-12-05T10:03:00Z sensor=temp2 value=2E+4

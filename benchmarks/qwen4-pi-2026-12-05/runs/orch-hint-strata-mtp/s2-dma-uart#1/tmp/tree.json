@@ -1,0 +1,1752 @@
+{
+  "sha": "f40728d5960043501a368235439679e38e744477",
+  "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/trees/f40728d5960043501a368235439679e38e744477",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1ce45e4a6a4141a5f50d28146d9b492027e45baf",
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/trees/1ce45e4a6a4141a5f50d28146d9b492027e45baf"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "bb0bd9d4eea81af279898f8a08bc44ba9b997969",
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/trees/bb0bd9d4eea81af279898f8a08bc44ba9b997969"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7960c7301583a0e8ae7381c891a04e95f828202d",
+      "size": 1520,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/7960c7301583a0e8ae7381c891a04e95f828202d"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bdb811907d21dab5582fd18b86b6f3605469475b",
+      "size": 330,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/bdb811907d21dab5582fd18b86b6f3605469475b"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa02ce532981d537189d501d621fa6fca3d4fe1b",
+      "size": 916,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/fa02ce532981d537189d501d621fa6fca3d4fe1b"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/question.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "09f8e0212f8cf6aef7d0fdeecb88fb3544eb35eb",
+      "size": 700,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/09f8e0212f8cf6aef7d0fdeecb88fb3544eb35eb"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf0ca35d956d7e48ca487a9279aeb427a16ca6fd",
+      "size": 3412,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/bf0ca35d956d7e48ca487a9279aeb427a16ca6fd"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f0d0cbb0917715d5fc510e5ca1a000b74d8551ab",
+      "size": 2604,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/f0d0cbb0917715d5fc510e5ca1a000b74d8551ab"
+    },
+    {
+      "path": "Inc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c598da3ebc3b82b0f6bfb4588350b1608c70ea6e",
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/trees/c598da3ebc3b82b0f6bfb4588350b1608c70ea6e"
+    },
+    {
+      "path": "Inc/Legacy",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d1fea05050b8f7f55be887fba9a0c4a32f182fd2",
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/trees/d1fea05050b8f7f55be887fba9a0c4a32f182fd2"
+    },
+    {
+      "path": "Inc/Legacy/stm32_hal_legacy.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6f396816b0f72e2cd0658ea023159a25f7049f38",
+      "size": 242798,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/6f396816b0f72e2cd0658ea023159a25f7049f38"
+    },
+    {
+      "path": "Inc/Legacy/stm32f4xx_hal_can_legacy.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e4d774b0d53383b2237115d33a1b9fcf7b466505",
+      "size": 34865,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/e4d774b0d53383b2237115d33a1b9fcf7b466505"
+    },
+    {
+      "path": "Inc/Legacy/stm32f4xx_hal_eth_legacy.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ab84a468b0ff9923f326d8963c58cf8d8a80e6d4",
+      "size": 108723,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/ab84a468b0ff9923f326d8963c58cf8d8a80e6d4"
+    },
+    {
+      "path": "Inc/stm32_assert_template.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ae73f0fb6dcaf964d71d3d542989c534213618c",
+      "size": 1991,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/3ae73f0fb6dcaf964d71d3d542989c534213618c"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f7eb847b3c1546bbe5b1c775e76f56dcd9cf9d84",
+      "size": 12683,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/f7eb847b3c1546bbe5b1c775e76f56dcd9cf9d84"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_adc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c79a073e913dc6bd23b29561db4916755c75ff22",
+      "size": 45720,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/c79a073e913dc6bd23b29561db4916755c75ff22"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_adc_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ce8484dda77cff800f032d9bb3aba84c518e094",
+      "size": 25761,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/8ce8484dda77cff800f032d9bb3aba84c518e094"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_can.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b1478eb653ea219b70c68df4b9101bf6bbd81087",
+      "size": 43537,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/b1478eb653ea219b70c68df4b9101bf6bbd81087"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_cec.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2abdc3b5b051556bb3b320aad36c1d462dcb0ef2",
+      "size": 35836,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/2abdc3b5b051556bb3b320aad36c1d462dcb0ef2"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_conf_template.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e09ee6d397e03c557ada56ae70f6757289e15d7f",
+      "size": 20153,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/e09ee6d397e03c557ada56ae70f6757289e15d7f"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_cortex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "76909305142c2c6f4875da2641891eabb4897096",
+      "size": 17098,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/76909305142c2c6f4875da2641891eabb4897096"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_crc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "89a702101fa1078b63e47f8c44c580663b91ab95",
+      "size": 4912,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/89a702101fa1078b63e47f8c44c580663b91ab95"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_cryp.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "12e6cf0e979e744a470ba27c77036b8b2224b611",
+      "size": 28104,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/12e6cf0e979e744a470ba27c77036b8b2224b611"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_cryp_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd12742e0698910b29a88b8fcca299961ff44c0c",
+      "size": 3174,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/dd12742e0698910b29a88b8fcca299961ff44c0c"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_dac.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ee217afa0e9f6ab12e1c73e08477c2905e93cd7",
+      "size": 17887,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/3ee217afa0e9f6ab12e1c73e08477c2905e93cd7"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_dac_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1bb5ce4563c2445780e78dc14fbeac7743eb3d60",
+      "size": 10554,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/1bb5ce4563c2445780e78dc14fbeac7743eb3d60"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_dcmi.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b7e82dc5e4ecaff5f5d021751c6addba406cf052",
+      "size": 23596,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/b7e82dc5e4ecaff5f5d021751c6addba406cf052"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_dcmi_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b4f181c9d7b6747d78f119127d4e3eebf3406937",
+      "size": 8957,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/b4f181c9d7b6747d78f119127d4e3eebf3406937"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_def.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1df0d7d07496a0fad45f052e0ce8005d558b5b75",
+      "size": 7563,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/1df0d7d07496a0fad45f052e0ce8005d558b5b75"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_dfsdm.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2b0f1937d09c306a24d0c052fc8dd976c1162cdd",
+      "size": 62891,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/2b0f1937d09c306a24d0c052fc8dd976c1162cdd"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_dma.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ff3836b65bf12f5d0890c62d8ba0985add7fb8e",
+      "size": 37869,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/7ff3836b65bf12f5d0890c62d8ba0985add7fb8e"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_dma2d.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b09e831b8c5e9b13b5a7811d00930e49f8217426",
+      "size": 27810,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/b09e831b8c5e9b13b5a7811d00930e49f8217426"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_dma_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9858c741047d96466df0609c1bf88f0800b30ace",
+      "size": 2651,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/9858c741047d96466df0609c1bf88f0800b30ace"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_dsi.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "faf4cf4de92e6671344e90df206e66039e43cc26",
+      "size": 57664,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/faf4cf4de92e6671344e90df206e66039e43cc26"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_eth.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "360397e45111b6b6f72c8ce3479f6b25601856bc",
+      "size": 90459,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/360397e45111b6b6f72c8ce3479f6b25601856bc"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_exti.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b18a2287a1fb892603312c2cb7bd7a3aa0affbca",
+      "size": 14833,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/b18a2287a1fb892603312c2cb7bd7a3aa0affbca"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_flash.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41f77d28f19b914a2d0dbabe22a66c90cfbd569e",
+      "size": 14303,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/41f77d28f19b914a2d0dbabe22a66c90cfbd569e"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_flash_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a8217d36ce6f385bafab96b34e8a6df23e131b27",
+      "size": 65035,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/a8217d36ce6f385bafab96b34e8a6df23e131b27"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_flash_ramfunc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2112e747ce76591d7752f78099b12731b669d554",
+      "size": 2206,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/2112e747ce76591d7752f78099b12731b669d554"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_fmpi2c.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "60ed94b812bd90a26dd99b4477f022885741b0f9",
+      "size": 40970,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/60ed94b812bd90a26dd99b4477f022885741b0f9"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_fmpi2c_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "995b5d3f4ca82e958ef5fe2ae97db5b86430a35c",
+      "size": 4168,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/995b5d3f4ca82e958ef5fe2ae97db5b86430a35c"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_fmpsmbus.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "84c5400240b90dc3fb55e34b8c091a70897622b8",
+      "size": 39048,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/84c5400240b90dc3fb55e34b8c091a70897622b8"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_fmpsmbus_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e83a598dd869a138be32862f608a809b01d9f295",
+      "size": 3660,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/e83a598dd869a138be32862f608a809b01d9f295"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_gpio.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5f3d749ede93a4a3b41062f68451d9bf6a3fdcab",
+      "size": 13687,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/5f3d749ede93a4a3b41062f68451d9bf6a3fdcab"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_gpio_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4344acdff77b6d7f7c4ba258fca076605cfd8b60",
+      "size": 80322,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/4344acdff77b6d7f7c4ba258fca076605cfd8b60"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_hash.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5fb9b8d5f7cefd64e71db062158c8b47861898b1",
+      "size": 26521,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/5fb9b8d5f7cefd64e71db062158c8b47861898b1"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_hash_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef13fe57c7f5fcfcc3b52b26f1b0d169b107d312",
+      "size": 7815,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/ef13fe57c7f5fcfcc3b52b26f1b0d169b107d312"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_hcd.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06604055dda5d3eb7d45dc91ec3a320bb587460d",
+      "size": 12963,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/06604055dda5d3eb7d45dc91ec3a320bb587460d"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_i2c.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a7a67efb96f456e8199875185a7e989c4afdf4d",
+      "size": 34977,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/9a7a67efb96f456e8199875185a7e989c4afdf4d"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_i2c_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "31ad99c3a2d751157acc3c8d3761c4ccb1313459",
+      "size": 2974,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/31ad99c3a2d751157acc3c8d3761c4ccb1313459"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_i2s.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2a940b8991528c1166f0584e7c051c224efb29a3",
+      "size": 27620,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/2a940b8991528c1166f0584e7c051c224efb29a3"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_i2s_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3aaa45b76e13177f1d59615cd006578db4af0026",
+      "size": 8005,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/3aaa45b76e13177f1d59615cd006578db4af0026"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_irda.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5735215dc199efbdffdecfe40969e0f892f53422",
+      "size": 31506,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/5735215dc199efbdffdecfe40969e0f892f53422"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_iwdg.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5273730c147899c6fa48370ec34a4bb05b60a187",
+      "size": 6607,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/5273730c147899c6fa48370ec34a4bb05b60a187"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_lptim.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7063e5cd2aaa2f95921adc3a6ef17e02ffe3011e",
+      "size": 36654,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/7063e5cd2aaa2f95921adc3a6ef17e02ffe3011e"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_ltdc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7165690fb86367e70e1de1cae85c972845f0ce48",
+      "size": 33297,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/7165690fb86367e70e1de1cae85c972845f0ce48"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_ltdc_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a981727943d37f86273c5cefc3bb079a45ac8f4e",
+      "size": 2505,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/a981727943d37f86273c5cefc3bb079a45ac8f4e"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_mmc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "599dd7a97ac2f1e9abd2e9eb4c9f48563bf532bf",
+      "size": 37312,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/599dd7a97ac2f1e9abd2e9eb4c9f48563bf532bf"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_nand.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9db3882aa9d23a489c527009d328f0957a481e86",
+      "size": 14844,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/9db3882aa9d23a489c527009d328f0957a481e86"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_nor.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "427c2ccd1a68905b14b3f6ac5634871f58495826",
+      "size": 11395,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/427c2ccd1a68905b14b3f6ac5634871f58495826"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_pccard.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0be5de517514c02099c843d93b1160f462c0884f",
+      "size": 11805,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/0be5de517514c02099c843d93b1160f462c0884f"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_pcd.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e4f68c7d969f1db93302ac5e649dce71e168bef1",
+      "size": 19313,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/e4f68c7d969f1db93302ac5e649dce71e168bef1"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_pcd_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "284c9d565de1f84eab47c5c4064e0e274000eb0c",
+      "size": 3368,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/284c9d565de1f84eab47c5c4064e0e274000eb0c"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_pwr.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7273d5ed8d28f11fe4ca5c25e2406ee883eba07",
+      "size": 14456,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/a7273d5ed8d28f11fe4ca5c25e2406ee883eba07"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_pwr_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "57fd4d93a7a9fb16b00c2bc211fd72d9ef8c10b2",
+      "size": 15884,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/57fd4d93a7a9fb16b00c2bc211fd72d9ef8c10b2"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_qspi.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "12b08022c5f4bb6bc306b3595033f19d2e695146",
+      "size": 36886,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/12b08022c5f4bb6bc306b3595033f19d2e695146"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_rcc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e3909ada856b4c9e2d15e1cab7c1d8698e45a16",
+      "size": 73468,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/2e3909ada856b4c9e2d15e1cab7c1d8698e45a16"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_rcc_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b6213407ff9fccd8d0eb80cc3bfbc910e7c7887",
+      "size": 436806,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/3b6213407ff9fccd8d0eb80cc3bfbc910e7c7887"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_rng.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87279ef79cabeee7fc651844e0d747911a75b72f",
+      "size": 11927,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/87279ef79cabeee7fc651844e0d747911a75b72f"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_rtc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d787b4b9481c053ff50f5140cde59d99c872349b",
+      "size": 39556,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/d787b4b9481c053ff50f5140cde59d99c872349b"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_rtc_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dbedc866dc68606c4e2b35c82d264b72c83d16e0",
+      "size": 46059,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/dbedc866dc68606c4e2b35c82d264b72c83d16e0"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_sai.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "368316d20a46438912b7ef14e0ff2e676245b222",
+      "size": 38711,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/368316d20a46438912b7ef14e0ff2e676245b222"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_sai_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "75ba6d20f58262b9e53f1342bf582e7aa1f7c72e",
+      "size": 3769,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/75ba6d20f58262b9e53f1342bf582e7aa1f7c72e"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_sd.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13de9883725b3dd4d3db687200bb29edd567a389",
+      "size": 37535,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/13de9883725b3dd4d3db687200bb29edd567a389"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_sdram.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "856772dd0eca3c24a0d330895794d705c551ada9",
+      "size": 9330,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/856772dd0eca3c24a0d330895794d705c551ada9"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_smartcard.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7aa4ce34b8d387c49b6d9872af133ad95e5778be",
+      "size": 37935,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/7aa4ce34b8d387c49b6d9872af133ad95e5778be"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_smbus.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d0ffed83cb059e31ec9483a6dc547161da5b3be5",
+      "size": 32948,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/d0ffed83cb059e31ec9483a6dc547161da5b3be5"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_spdifrx.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "386903bcf05e186978977f438715f7f890117595",
+      "size": 26124,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/386903bcf05e186978977f438715f7f890117595"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_spi.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "84d1b515356e19d78192d001cb4e601b7e6a51c1",
+      "size": 31983,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/84d1b515356e19d78192d001cb4e601b7e6a51c1"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_sram.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a6e61110eea67ccfabf9a6279a6f8bbfc6c98905",
+      "size": 8761,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/a6e61110eea67ccfabf9a6279a6f8bbfc6c98905"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_tim.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bbc933f6298d19aaf684404937d751e5b9641571",
+      "size": 121987,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/bbc933f6298d19aaf684404937d751e5b9641571"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_tim_ex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f1d01b07d9f9356bc168c5794208cb808f09fed",
+      "size": 16732,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/4f1d01b07d9f9356bc168c5794208cb808f09fed"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_uart.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e6ce82fca7d5018d8f30049d0bba42387f44a422",
+      "size": 45527,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/e6ce82fca7d5018d8f30049d0bba42387f44a422"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_usart.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7cb4a1cc59a8322cf512b76b44cfce521ca0e2f",
+      "size": 29171,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/a7cb4a1cc59a8322cf512b76b44cfce521ca0e2f"
+    },
+    {
+      "path": "Inc/stm32f4xx_hal_wwdg.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b7c388b023b0e5212ed62a97071e3640c6375dc9",
+      "size": 10165,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/b7c388b023b0e5212ed62a97071e3640c6375dc9"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_adc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "13f6751b2e1c218d4b62d0aff84a7fbac949120a",
+      "size": 284748,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/13f6751b2e1c218d4b62d0aff84a7fbac949120a"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_bus.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce19d4d963d1dc73bed284c34daa09bdb7860e6b",
+      "size": 99874,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/ce19d4d963d1dc73bed284c34daa09bdb7860e6b"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_cortex.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a183ea7557d82e75cd7d06e8ed054d77c9f7846",
+      "size": 24301,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/9a183ea7557d82e75cd7d06e8ed054d77c9f7846"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_crc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ada06d58020af7fdffb6692c42f0d79857a7172",
+      "size": 5338,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/8ada06d58020af7fdffb6692c42f0d79857a7172"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_dac.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4bff015f188c48647043ea87d051aea1e3f54b1d",
+      "size": 68155,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/4bff015f188c48647043ea87d051aea1e3f54b1d"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_dma.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "055ba5f226f1a1d09e929b74bdc4f5ad88afbc2d",
+      "size": 106997,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/055ba5f226f1a1d09e929b74bdc4f5ad88afbc2d"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_dma2d.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9715c87b208646e2211f2bb55dcb836c175ec9ef",
+      "size": 76168,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/9715c87b208646e2211f2bb55dcb836c175ec9ef"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_exti.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "65ab691840834f89b01152c4bac354b2e1729ce5",
+      "size": 34065,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/65ab691840834f89b01152c4bac354b2e1729ce5"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_fmc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70b2cbcc6a307b47204160a7901a2a4d59587f90",
+      "size": 61238,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/70b2cbcc6a307b47204160a7901a2a4d59587f90"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_fmpi2c.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3c14b6ef2f8369f10c9f4b20d6465458862a002",
+      "size": 87813,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/a3c14b6ef2f8369f10c9f4b20d6465458862a002"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_fsmc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e8be7dec25d6a6e561bb90e42d9b96af5844a3f7",
+      "size": 47314,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/e8be7dec25d6a6e561bb90e42d9b96af5844a3f7"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_gpio.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6bee7fd15e9b53c220733732c5b2f97047cb7b79",
+      "size": 37445,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/6bee7fd15e9b53c220733732c5b2f97047cb7b79"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_i2c.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92d4a74a1ad83650a3e85ea62cf543e0cc279051",
+      "size": 67469,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/92d4a74a1ad83650a3e85ea62cf543e0cc279051"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_iwdg.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c035298906e0f3b5b0bbac33b5dcea663b66e49e",
+      "size": 9098,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/c035298906e0f3b5b0bbac33b5dcea663b66e49e"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_lptim.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "273d89dc7b2181377e78d0a0660f93450b662acf",
+      "size": 51664,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/273d89dc7b2181377e78d0a0660f93450b662acf"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_pwr.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea23dc528a787a20e3f0d013631c098a9fcfc67f",
+      "size": 31539,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/ea23dc528a787a20e3f0d013631c098a9fcfc67f"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_rcc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0a6a5b9286274ebd31a007215aea57a972e90c86",
+      "size": 341256,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/0a6a5b9286274ebd31a007215aea57a972e90c86"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_rng.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21c7330ce64610ce666ef8b684805156a7e2b5ad",
+      "size": 8777,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/21c7330ce64610ce666ef8b684805156a7e2b5ad"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_rtc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f4ac94be626bbe68069e38243c97acfd868233f",
+      "size": 138138,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/8f4ac94be626bbe68069e38243c97acfd868233f"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_sdmmc.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "66aeabe562a85fa18dddf67d895786ad3b13e703",
+      "size": 60648,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/66aeabe562a85fa18dddf67d895786ad3b13e703"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_spi.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a6705398872772524d59cfeff963bf80075a5a6b",
+      "size": 66636,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/a6705398872772524d59cfeff963bf80075a5a6b"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_system.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "84ea5c4d1a32511168b9bc305d26583d410cd350",
+      "size": 70672,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/84ea5c4d1a32511168b9bc305d26583d410cd350"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_tim.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ee6bf1e4ae1e64e6415234e462cd0d50527bfc1",
+      "size": 174975,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/3ee6bf1e4ae1e64e6415234e462cd0d50527bfc1"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_usart.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ed83b6c6ec032f3fd1fd0c74ef52b0d49f89bd7f",
+      "size": 97617,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/ed83b6c6ec032f3fd1fd0c74ef52b0d49f89bd7f"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_usb.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ac42961e30b3098f69bf024d785b59a87e77939",
+      "size": 25300,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/6ac42961e30b3098f69bf024d785b59a87e77939"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_utils.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "accdac7b8dc4d2a19ac0b9a69d91c614e047d293",
+      "size": 10642,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/accdac7b8dc4d2a19ac0b9a69d91c614e047d293"
+    },
+    {
+      "path": "Inc/stm32f4xx_ll_wwdg.h",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bcc4c5c45c21153c6ede10960ac2cb5e05e034ce",
+      "size": 10172,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/bcc4c5c45c21153c6ede10960ac2cb5e05e034ce"
+    },
+    {
+      "path": "LICENSE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e94b88c387ed256a134b77c74de4d6fb70da2bfe",
+      "size": 1484,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/e94b88c387ed256a134b77c74de4d6fb70da2bfe"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e41b4b21404be5aaf5290a7a161e66761a1abd2",
+      "size": 2692,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/3e41b4b21404be5aaf5290a7a161e66761a1abd2"
+    },
+    {
+      "path": "Release_Notes.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3544f5708ad5c3f844f065d18ff1345abb83c76a",
+      "size": 215502,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/3544f5708ad5c3f844f065d18ff1345abb83c76a"
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b784d151bde6999c79750ac8e9a7452dcccb6293",
+      "size": 1697,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/b784d151bde6999c79750ac8e9a7452dcccb6293"
+    },
+    {
+      "path": "SW_Security_Level.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e3ad99b4bd7bedf7ad56cd03c20232c7cdd6e6cb",
+      "size": 5668,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/e3ad99b4bd7bedf7ad56cd03c20232c7cdd6e6cb"
+    },
+    {
+      "path": "Src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f83aaa4d75efb3a9c87a277ffc44491dff05fc71",
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/trees/f83aaa4d75efb3a9c87a277ffc44491dff05fc71"
+    },
+    {
+      "path": "Src/Legacy",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "c14c66d974f39c0d701f2340ab98ac608c96e99a",
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/trees/c14c66d974f39c0d701f2340ab98ac608c96e99a"
+    },
+    {
+      "path": "Src/Legacy/stm32f4xx_hal_can.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e1751422581e05f29fa1bdbff11a5d39c17c7292",
+      "size": 53430,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/e1751422581e05f29fa1bdbff11a5d39c17c7292"
+    },
+    {
+      "path": "Src/Legacy/stm32f4xx_hal_eth.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8de9453a8b67069e39c2ff037f9a6d56db033d44",
+      "size": 79199,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/8de9453a8b67069e39c2ff037f9a6d56db033d44"
+    },
+    {
+      "path": "Src/stm32f4xx_hal.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8f3b4705f005994fb02946603aa7e0b33d004d54",
+      "size": 19188,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/8f3b4705f005994fb02946603aa7e0b33d004d54"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_adc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "658c355348625677499536aa8fa7a11309f7adb0",
+      "size": 78730,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/658c355348625677499536aa8fa7a11309f7adb0"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_adc_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9e7a66998a38159c804bd948cdb47b11882f00c8",
+      "size": 41132,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/9e7a66998a38159c804bd948cdb47b11882f00c8"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_can.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9278c96e1883ea0909c0c10754fed68b41ca0ef2",
+      "size": 81255,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/9278c96e1883ea0909c0c10754fed68b41ca0ef2"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_cec.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6a39d16ac6395e917fcaa7946ef10bab3c184c92",
+      "size": 31715,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/6a39d16ac6395e917fcaa7946ef10bab3c184c92"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_cortex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c3d2ba8e5aa0505f40e4694f94f61dd31b10a03c",
+      "size": 19368,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/c3d2ba8e5aa0505f40e4694f94f61dd31b10a03c"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_crc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6162b74b854276906655874e5e79104d2f10c127",
+      "size": 9733,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/6162b74b854276906655874e5e79104d2f10c127"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_cryp.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cb94fe953839e2d22b62f36faf9799ea63ef0bc4",
+      "size": 235047,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/cb94fe953839e2d22b62f36faf9799ea63ef0bc4"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_cryp_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fed271c4d0bfa8785e32bb88a1d767155c98dc50",
+      "size": 21719,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/fed271c4d0bfa8785e32bb88a1d767155c98dc50"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_dac.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4fafe0bb6eeb88838cba0c905cca119ce42cc4e3",
+      "size": 47185,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/4fafe0bb6eeb88838cba0c905cca119ce42cc4e3"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_dac_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e5ab5121dafb773ff66aa7a4a57bfd67b154567",
+      "size": 17157,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/6e5ab5121dafb773ff66aa7a4a57bfd67b154567"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_dcmi.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fc342888865095ba3ff8bc51dde49ac4d508cd4d",
+      "size": 37475,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/fc342888865095ba3ff8bc51dde49ac4d508cd4d"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_dcmi_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bbc64c6aaba8c78a0e3528debead086d7ec0bb1a",
+      "size": 7636,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/bbc64c6aaba8c78a0e3528debead086d7ec0bb1a"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_dfsdm.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dab1a25267af61138970e647bfface6df8526b38",
+      "size": 152587,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/dab1a25267af61138970e647bfface6df8526b38"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_dma.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3dbb47766e308c7d5718cde0883f734252f1d6f0",
+      "size": 39525,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/3dbb47766e308c7d5718cde0883f734252f1d6f0"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_dma2d.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f5b18450564288694bfb7534298f13e0409fc6c9",
+      "size": 73094,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/f5b18450564288694bfb7534298f13e0409fc6c9"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_dma_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7167e77e3445fa79f29199d10a235a5cec9f5eef",
+      "size": 10274,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/7167e77e3445fa79f29199d10a235a5cec9f5eef"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_dsi.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3fb583661fcb4a7e9bde3a9b60eee72feda7fda6",
+      "size": 98665,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/3fb583661fcb4a7e9bde3a9b60eee72feda7fda6"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_eth.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e0440df628c53f689b7091078590a4a783e6134",
+      "size": 112070,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/2e0440df628c53f689b7091078590a4a783e6134"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_exti.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3e46312297bc7a18bc4a0e472cc0c10cc7e3cb2d",
+      "size": 15072,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/3e46312297bc7a18bc4a0e472cc0c10cc7e3cb2d"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_flash.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "808949ea2d9bb5c4315df5c78b298463026d810e",
+      "size": 24084,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/808949ea2d9bb5c4315df5c78b298463026d810e"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_flash_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a1e59cb6eab3eff3d1ef3b7145fae636c3d96ea",
+      "size": 51101,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/5a1e59cb6eab3eff3d1ef3b7145fae636c3d96ea"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_flash_ramfunc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e6ab3ac863bebd8cf17bd33f58556fb3b22e474d",
+      "size": 5965,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/e6ab3ac863bebd8cf17bd33f58556fb3b22e474d"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_fmpi2c.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dfafd63a7ec50602410843025f7909f98cc89e88",
+      "size": 260558,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/dfafd63a7ec50602410843025f7909f98cc89e88"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_fmpi2c_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "267a9ef13d65ec6499b0fd88ab1e1f9c29fd9dbd",
+      "size": 8405,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/267a9ef13d65ec6499b0fd88ab1e1f9c29fd9dbd"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_fmpsmbus.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6f0ab0fe0a3e586f61b5f037c0801d98ead5ca11",
+      "size": 103709,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/6f0ab0fe0a3e586f61b5f037c0801d98ead5ca11"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_fmpsmbus_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "033f0ff0ee1369d7967405295705b6e48851b08e",
+      "size": 5154,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/033f0ff0ee1369d7967405295705b6e48851b08e"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_gpio.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "067b2480c19d7b2e7f384ae2b4ede283e52cba49",
+      "size": 18736,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/067b2480c19d7b2e7f384ae2b4ede283e52cba49"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_hash.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf90fc1e099322346785cb61a87f3d59325faf52",
+      "size": 134837,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/bf90fc1e099322346785cb61a87f3d59325faf52"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_hash_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "619d88e32b5ded79ff4573f8d3930ce1c840cadb",
+      "size": 49011,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/619d88e32b5ded79ff4573f8d3930ce1c840cadb"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_hcd.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "af53f222bc9ddf9b455bd4193074bcf7b81979da",
+      "size": 59531,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/af53f222bc9ddf9b455bd4193074bcf7b81979da"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_i2c.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ff0f3aa7bc0c927544ded7d0c6dcda9e6c065d3",
+      "size": 241638,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/8ff0f3aa7bc0c927544ded7d0c6dcda9e6c065d3"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_i2c_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64aabaa46e3891421215aa32e4ece968628c7f29",
+      "size": 5350,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/64aabaa46e3891421215aa32e4ece968628c7f29"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_i2s.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bae4340daa8d040ea0dcc69d011ac243d0b0cfbd",
+      "size": 69572,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/bae4340daa8d040ea0dcc69d011ac243d0b0cfbd"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_i2s_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "444006579bd98ae2145b99f0bced6262adaa6d16",
+      "size": 38541,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/444006579bd98ae2145b99f0bced6262adaa6d16"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_irda.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ef2d6af56c4d40b4c1e3af233e43814fbea6c5d",
+      "size": 96065,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/1ef2d6af56c4d40b4c1e3af233e43814fbea6c5d"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_iwdg.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc03a530b84ea913de0cb44d76d1c8d3e009fb9c",
+      "size": 9715,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/bc03a530b84ea913de0cb44d76d1c8d3e009fb9c"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_lptim.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "05fa66da80a8ad78f24dacce6d05cf4c5c48e8a7",
+      "size": 75190,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/05fa66da80a8ad78f24dacce6d05cf4c5c48e8a7"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_ltdc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b99015b186670808208d4e45241b6ba47efcbd08",
+      "size": 71920,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/b99015b186670808208d4e45241b6ba47efcbd08"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_ltdc_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ab2ca72ec4c099ef51470ca35c606ecd74584df5",
+      "size": 6234,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/ab2ca72ec4c099ef51470ca35c606ecd74584df5"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_mmc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a4ad90503a06b6bd643e683e846a8552cfb6e4c",
+      "size": 106271,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/7a4ad90503a06b6bd643e683e846a8552cfb6e4c"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_msp_template.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "82de111b26b7d2a4fddec5f46595a86d57295e0f",
+      "size": 2739,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/82de111b26b7d2a4fddec5f46595a86d57295e0f"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_nand.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df22cad0779d8611c98ebde67590f8779b64529b",
+      "size": 76294,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/df22cad0779d8611c98ebde67590f8779b64529b"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_nor.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "22366b4005d134ecf39810d4d7ba3c0381be33a9",
+      "size": 51242,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/22366b4005d134ecf39810d4d7ba3c0381be33a9"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_pccard.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a568d570416942249d2c1e9606b46e2043668adb",
+      "size": 30382,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/a568d570416942249d2c1e9606b46e2043668adb"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_pcd.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2165db18d083955a07c944d7ea20ca91bd1bf936",
+      "size": 62725,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/2165db18d083955a07c944d7ea20ca91bd1bf936"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_pcd_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b66be6ac35efe4283c43a68473070224da86db3c",
+      "size": 10411,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/b66be6ac35efe4283c43a68473070224da86db3c"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_pwr.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8250898fb8214761d74e2c86306f3df94af250fc",
+      "size": 23240,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/8250898fb8214761d74e2c86306f3df94af250fc"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_pwr_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "77f9c35b1604b87a849c93bac9f16b7aaad1213f",
+      "size": 22773,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/77f9c35b1604b87a849c93bac9f16b7aaad1213f"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_qspi.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "84044668c2536343beae36e77b5c11f5ba890a9d",
+      "size": 96623,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/84044668c2536343beae36e77b5c11f5ba890a9d"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_rcc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c18fa09b202e256947b0aebbf0ce315d351e722f",
+      "size": 42493,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/c18fa09b202e256947b0aebbf0ce315d351e722f"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_rcc_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04317181b80b72c9f0e4a91a035212ca830aaf4b",
+      "size": 156313,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/04317181b80b72c9f0e4a91a035212ca830aaf4b"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_rng.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "885ce69aa933d0cef159b4cc9bac9000333c2d83",
+      "size": 25656,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/885ce69aa933d0cef159b4cc9bac9000333c2d83"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_rtc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96d70da8a2bc5976c40b27153f67a98b2cadd177",
+      "size": 67212,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/96d70da8a2bc5976c40b27153f67a98b2cadd177"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_rtc_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2a032ab52a052eaa9264108fffa79c76cfadc4bf",
+      "size": 60543,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/2a032ab52a052eaa9264108fffa79c76cfadc4bf"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_sai.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "84120c2d17fc015ea8ba05aafd7e5005a1d48799",
+      "size": 83634,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/84120c2d17fc015ea8ba05aafd7e5005a1d48799"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_sai_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d5e8c4d670932b83c33757c99ff867d43b44d07",
+      "size": 10651,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/2d5e8c4d670932b83c33757c99ff867d43b44d07"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_sd.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8de8021609456c2ebaf69efc9547f7359ce9a443",
+      "size": 103764,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/8de8021609456c2ebaf69efc9547f7359ce9a443"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_sdram.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "da5226fa6edef7e32275ba3cf5b2a9e0bb4d7d8e",
+      "size": 39644,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/da5226fa6edef7e32275ba3cf5b2a9e0bb4d7d8e"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_smartcard.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1af12fba8fd94615d78bc0b841067ccf765dfa22",
+      "size": 85670,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/1af12fba8fd94615d78bc0b841067ccf765dfa22"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_smbus.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d771b9bd9232ccdfd0a8590166814b10d2d49146",
+      "size": 95906,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/d771b9bd9232ccdfd0a8590166814b10d2d49146"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_spdifrx.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b0ab1fa4d3c361b47d122b9a0588a366b837125",
+      "size": 53445,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/3b0ab1fa4d3c361b47d122b9a0588a366b837125"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_spi.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "92757d857fb59932cc1dd0b7c774047d4bcb8a48",
+      "size": 125176,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/92757d857fb59932cc1dd0b7c774047d4bcb8a48"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_sram.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96b06f1940e49885dc2505943c21970a5ac28b19",
+      "size": 33735,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/96b06f1940e49885dc2505943c21970a5ac28b19"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_tim.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46105561d0ebca8078af0b0f313d25207cbd2dc3",
+      "size": 245559,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/46105561d0ebca8078af0b0f313d25207cbd2dc3"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_tim_ex.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7106b1f914c3d86dc2e424873020338551cb9a22",
+      "size": 81652,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/7106b1f914c3d86dc2e424873020338551cb9a22"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_timebase_rtc_alarm_template.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3852be97eb9495a9b5bf0a91ef1b7005b985669c",
+      "size": 11037,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/3852be97eb9495a9b5bf0a91ef1b7005b985669c"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_timebase_rtc_wakeup_template.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b47e180acf5f08279704bc96ef133879c7779b2",
+      "size": 10633,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/5b47e180acf5f08279704bc96ef133879c7779b2"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_timebase_tim_template.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "545d08cefa543226eb172be07e42f479c058a45b",
+      "size": 5916,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/545d08cefa543226eb172be07e42f479c058a45b"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_uart.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf6d201ba4562904a911c808bb909eb029c8dfa7",
+      "size": 136921,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/cf6d201ba4562904a911c808bb909eb029c8dfa7"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_usart.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b71888484f71becd4fa47516ae514cc4324bd6bb",
+      "size": 103102,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/b71888484f71becd4fa47516ae514cc4324bd6bb"
+    },
+    {
+      "path": "Src/stm32f4xx_hal_wwdg.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d3deebdf7cb591838cfcb4052690d3c962eb7cc1",
+      "size": 15198,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/d3deebdf7cb591838cfcb4052690d3c962eb7cc1"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_adc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cdb750fe6f57130e4346bba6df2c503ddb26bd51",
+      "size": 42704,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/cdb750fe6f57130e4346bba6df2c503ddb26bd51"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_crc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b64b4761bad16449cc7fc968645c794388d2e42e",
+      "size": 2466,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/b64b4761bad16449cc7fc968645c794388d2e42e"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_dac.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "77ce3587c7de5235c22497936803031c760bfdc9",
+      "size": 12082,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/77ce3587c7de5235c22497936803031c760bfdc9"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_dma.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a83c086430a5097ada8cdb4f5564db0af102cc30",
+      "size": 17963,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/a83c086430a5097ada8cdb4f5564db0af102cc30"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_dma2d.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6cb13f0ef52bf007c27e9eb6162b007425f67263",
+      "size": 23031,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/6cb13f0ef52bf007c27e9eb6162b007425f67263"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_exti.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce2f7b054b62fa98f87b66921d110bc80a9c0cb2",
+      "size": 7091,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/ce2f7b054b62fa98f87b66921d110bc80a9c0cb2"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_fmc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94dd0c600728811bcf8a8591014dc99678583c9f",
+      "size": 55111,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/94dd0c600728811bcf8a8591014dc99678583c9f"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_fmpi2c.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "94718b7b24cd3d5ca0ef641872700d6db256081e",
+      "size": 7748,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/94718b7b24cd3d5ca0ef641872700d6db256081e"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_fsmc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "435c7c179dcea878c1304bb88c97b0d755ecae6c",
+      "size": 39528,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/435c7c179dcea878c1304bb88c97b0d755ecae6c"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_gpio.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4d100b522b5771f075c41b9b8a36c0ec3018c284",
+      "size": 10607,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/4d100b522b5771f075c41b9b8a36c0ec3018c284"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_i2c.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d25e5901301b523e201e122d82c5127fa76177de",
+      "size": 8480,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/d25e5901301b523e201e122d82c5127fa76177de"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_lptim.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb75125d066b30a3dc3308d90e22ee9e538b23f7",
+      "size": 9296,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/bb75125d066b30a3dc3308d90e22ee9e538b23f7"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_pwr.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0c6f61e3dbf2b5e52576168f41013125e2e0651f",
+      "size": 2095,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/0c6f61e3dbf2b5e52576168f41013125e2e0651f"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_rcc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f59fef4a703ee6e772c4ef548b63f3020a3be1c9",
+      "size": 51178,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/f59fef4a703ee6e772c4ef548b63f3020a3be1c9"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_rng.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fc1ea50baa57f5833b0a437ee76b388f57fd1ed9",
+      "size": 2701,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/fc1ea50baa57f5833b0a437ee76b388f57fd1ed9"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_rtc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4d106da398266c291ddc359b80d0aa2a2620b1db",
+      "size": 29889,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/4d106da398266c291ddc359b80d0aa2a2620b1db"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_sdmmc.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ac5804f86e2604edd3ce83c6280b230663e842b2",
+      "size": 49897,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/ac5804f86e2604edd3ce83c6280b230663e842b2"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_spi.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8011d3de2f46a5d9aa23145e64f8f8494867b8ef",
+      "size": 23422,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/8011d3de2f46a5d9aa23145e64f8f8494867b8ef"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_tim.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cae3d73ece5a33b4c4937ab60b188d0f78856b6d",
+      "size": 44637,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/cae3d73ece5a33b4c4937ab60b188d0f78856b6d"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_usart.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b1ffa838e3337636b7cadee569ccf96281d67bd",
+      "size": 18591,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/5b1ffa838e3337636b7cadee569ccf96281d67bd"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_usb.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "471d7fc0f49ebf20d53dbc45d5ef3cfd782aaaaa",
+      "size": 67066,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/471d7fc0f49ebf20d53dbc45d5ef3cfd782aaaaa"
+    },
+    {
+      "path": "Src/stm32f4xx_ll_utils.c",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "34df6eaec31706d28a17d1ebc54c056861455761",
+      "size": 31581,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/34df6eaec31706d28a17d1ebc54c056861455761"
+    },
+    {
+      "path": "_htmresc",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "aa55797fa18134dde03c8ac0c53193931fb83ae2",
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/trees/aa55797fa18134dde03c8ac0c53193931fb83ae2"
+    },
+    {
+      "path": "_htmresc/favicon.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06713eec4974e141c6e9b4156d34e61e89f282ca",
+      "size": 4126,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/06713eec4974e141c6e9b4156d34e61e89f282ca"
+    },
+    {
+      "path": "_htmresc/mini-st_2020.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "986f4d4205026678459972a428f4102e0f5e737c",
+      "size": 57898,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/986f4d4205026678459972a428f4102e0f5e737c"
+    },
+    {
+      "path": "_htmresc/st_logo_2020.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6cebb5ac70e0594cbe37a6b60036a80ef3bed37",
+      "size": 7520,
+      "url": "https://api.github.com/repos/STMicroelectronics/stm32f4xx-hal-driver/git/blobs/d6cebb5ac70e0594cbe37a6b60036a80ef3bed37"
+    }
+  ],
+  "truncated": false
+}

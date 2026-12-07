@@ -1,0 +1,2 @@
+All three fixes from TASK.md are done: exponent and negative values now parse, p95 uses the nearest-rank rule (the ceil(0.95·n)-th smallest value, computed without floating-point rounding errors), and `parse_lines` returns `(records, skipped)` while `cli.py` prints `skipped N` as its last line.
+I read every changed file and it matches the task; the local agent ran `python -m unittest discover -s tests -t .` and reported all 7 tests passing (the 2 existing ones plus 5 new). It also added an empty `tests/__init__.py`, and the new CLI test leaves one temporary file behind.

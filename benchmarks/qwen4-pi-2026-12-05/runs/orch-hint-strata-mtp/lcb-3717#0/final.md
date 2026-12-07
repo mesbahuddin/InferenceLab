@@ -1,0 +1,2 @@
+`solution.py` is done and passes all its checks: both samples, 241 random cases compared against a brute-force solver, and n=100,000 runs in about 0.4–0.5 s each. It uses a sliding-window median from Fenwick trees (indexed by value) to get each window's cost, then a DP over positions and the number of windows chosen.
+The first version had two indexing bugs, now fixed: it returned wrong answers when values were near +10^6, and it looped forever when a value was exactly −10^6.

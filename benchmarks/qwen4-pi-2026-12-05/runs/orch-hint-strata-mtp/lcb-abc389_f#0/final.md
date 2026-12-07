@@ -1,0 +1,3 @@
+`solution.py` is finished and checked. It passes all 3 sample tests, matches a brute-force simulation on 300 small random tests, and ran a full-size input (N=200,000, Q=300,000) in 0.82 s. The local agent ran those checks; I read the code and it is correct.
+
+It works because a higher starting rating never ends lower, so each contest raises a continuous range of starting values. A Fenwick tree tracks those ranges and finds each one fast, so queries never replay all N contests. The first agent call ran out of time before testing, and a second call did the tests, removed an unused variable and deleted a stray `nul` file. Some leftover test files are still in the folder (`prof.py`, `prof_out.txt`, `sol_timed.py`, `check_brute.py`, `gen_max.py`, `max.in`).

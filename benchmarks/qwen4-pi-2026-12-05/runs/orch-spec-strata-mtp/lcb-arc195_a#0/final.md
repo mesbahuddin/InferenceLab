@@ -1,0 +1,3 @@
+I checked `solution.py` and it's ready. It ran in about 0.1–0.16 s on test inputs of up to 200,000 elements. It matches the expected output on all 3 samples and agrees with a brute-force counter on 500 random small cases with 0 mismatches.
+
+I reviewed the code against TASK.md and the logic is correct. The local agent also left its helper files in the folder: `brute.py`, `stress.py` and four large test inputs (`big1.in`–`big4.in`).

@@ -1,0 +1,3 @@
+I checked `solution.py` against TASK.md and it meets the requirements. It counts how many valid permutations can follow each prefix, keeping those counts capped above 10^15 so they stay small, then picks the k-th one digit by digit and returns `[]` if k is too large.
+
+According to the junior's report, it passes all 3 samples and matches a brute-force check on 1,409 cases (all n ≤ 8, k up to the count plus 2), and n = 100 runs in under 1 ms. I read the code but didn't run those tests myself, since I can't execute anything here.

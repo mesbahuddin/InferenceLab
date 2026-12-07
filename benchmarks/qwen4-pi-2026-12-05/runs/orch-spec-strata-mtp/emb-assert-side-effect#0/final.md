@@ -1,0 +1,3 @@
+I've written the corrected function in `answer.c`. In release builds the empty `configASSERT()` throws away its whole argument, so `xQueueSend()` is never compiled in. `producer_step()` then does nothing and every value is silently lost. The fix stores the send's result in a variable first, then asserts on that variable in debug builds. In release builds a failed send increments a `g_producer_send_failures` counter so it isn't silently ignored. `answer.md` explains this. It compiles with no warnings both with the real `configASSERT` and with an empty one.
+
+One small error is left in `answer.md`: it says the empty macro expands to `((void)0)`, but under the task's definition it expands to nothing at all. The conclusion is still right.

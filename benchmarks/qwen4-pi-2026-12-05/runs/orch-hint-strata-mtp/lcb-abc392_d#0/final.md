@@ -1,0 +1,3 @@
+I checked `solution.py` and it's correct. It counts how often each value appears on each die, then tries all pairs of dice (at most 4,950) and keeps the highest matching probability.
+
+The local agent reported that both samples matched the expected output and that the answers agreed with a slow brute-force check on generated tests. Its worst-case inputs ran in 0.14–0.21 s. I didn't run anything myself. It also left three test inputs (`worst1.in`, `worst2.in`, `worst3.in`) in the folder, which you can delete.

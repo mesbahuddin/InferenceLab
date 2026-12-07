@@ -1,0 +1,3 @@
+I've written `solution.py`. It passes all 3 sample tests in `samples/samples.json` (expected 3, 1, 2 and got 3, 1, 2), and I read the code myself to confirm it's correct.
+
+It turns each row into a set of distinct values, joins two rows when they share at least k values, and counts the resulting groups. With at most 100 rows of 100 values, that should run well within the time limit on the hidden tests. The local agent also left a helper script, `test_samples.py`, that it used to run the samples.

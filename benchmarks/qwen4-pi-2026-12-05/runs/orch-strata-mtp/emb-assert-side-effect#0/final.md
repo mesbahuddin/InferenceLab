@@ -1,0 +1,3 @@
+I've written the fix to `answer.c` with an explanation in `answer.md`. The bug: the `xQueueSend()` call sits inside `configASSERT()`, so in release builds, where the assert expands to nothing, the value is never sent and the consumer silently gets nothing. The fix sends unconditionally, stores the result in `status`, asserts on `status == pdPASS`, and adds `(void)status` so release builds don't warn about an unused variable.
+
+`answer.c` compiles cleanly for Cortex-M4 with the command from TASK.md. My attempt to also test a release build didn't work: `board.h` redefined `configASSERT` back over the empty version, so the empty-assert case wasn't actually compiled.

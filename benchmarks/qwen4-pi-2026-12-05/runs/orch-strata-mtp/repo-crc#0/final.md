@@ -1,0 +1,3 @@
+I fixed `crc16_ccitt_false` in `crc.py` and added `crc16_xmodem` and `crc16_kermit`; on `b'123456789'` they return the required 0x29B1, 0x31C3 and 0x2189. All three are chainable and always return 16-bit values. I read the code and tests myself, and the local agent's run of `python -m unittest discover -s tests -t .` reported all 5 tests passing (check values, empty input, chaining across several splits, and result range); I didn't run the tests myself.
+
+The agent also added an empty `tests/__init__.py` so that test command can find the tests.

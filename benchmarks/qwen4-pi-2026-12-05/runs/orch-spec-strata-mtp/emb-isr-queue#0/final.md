@@ -1,0 +1,3 @@
+I've written the corrected handler in `answer.c` and the explanation in `answer.md`. The original handler called the task-level `xQueueSend()` with `portMAX_DELAY` and then `vTaskDelay(1)`, neither of which may be called from an interrupt. It also never asked for a task switch and never cleared USART error flags. The new version uses `xQueueSendFromISR()`, drops the byte if the queue is full, and calls `portYIELD_FROM_ISR()` at the end. It also clears error flags by reading SR then DR, and still queues the good byte when there's an overrun.
+
+I read both files against `TASK.md`. The compile check was run by the local agent, not me: it reported that the given `arm-none-eabi-gcc` command finished with zero warnings or errors.

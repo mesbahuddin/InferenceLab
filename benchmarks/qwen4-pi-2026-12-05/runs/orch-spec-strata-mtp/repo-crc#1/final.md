@@ -1,0 +1,3 @@
+I fixed `crc16_ccitt_false` in `crc.py` (the old code processed bits in the wrong direction, so it gave the wrong result) and added `crc16_xmodem` and `crc16_kermit` with the same `(data, crc=<init>)` signature. All three give the expected check values (0x29B1, 0x31C3, 0x2189), can be chained, and always return 16-bit unsigned ints. The local agent ran `python -m unittest discover -s tests -t .` and all 6 tests passed. I read the code and tests and they match TASK.md.
+
+The new tests are in `tests/test_crc.py`, and the agent also added an empty `tests/__init__.py`.

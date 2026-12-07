@@ -95,3 +95,85 @@ task's own `/tmp` files into its run folder (`runs\<engine>\<task>\tmp\`) when i
 - One broken tool call (`<tool_call>=` as text, emb-assert-side-effect#1, which failed). The 5 Dec run had none; the Loop run had 2.
 - Against GSQ on Strata + MTP, the fresh run still wins clearly: 7 runs only here vs 3 only on GSQ (Q8_0 down), 8 vs 3
   (#7896 engine). The GSQ decision stands.
+
+## Cloud plans, local works: Opus 5.5 orchestrating Pi + Strata + MTP (2026-12-07/08)
+
+Asked after a post claiming that a cloud model planning and a local model coding gets near-cloud quality at a quarter of
+the cloud usage. Claude Code (Opus 5.5, headless, `--tools Read,Glob,Grep`) reads TASK.md and the files but cannot write
+or run anything; all writing and running goes to the local model through `..\..\mcp\local-worker` (a universal stdio MCP
+server; its `local_agent` tool runs the same Pi + Strata + MTP setup as `strata-mtp` in the task folder). Grading is
+unchanged. Rows carry `orch` (Opus tokens, `cost_usd`) and `worker` (calls, tokens, time); logs per run in
+`runs\<engine>\<task>#<n>\orchestrator.jsonl` and `worker\`. Three ways for the senior (Opus) to treat the junior (Qwen):
+
+- **A `orch-strata-mtp`, senior dictates** (`run-orch.log`): plan, delegate, check, send back with corrections. In practice
+  Opus solved every task itself and handed over the solution: the algorithm step by step in 14 of 16 coding tasks and the
+  code in 2, the full bug list with fixes for embedded C, the algorithm plus exact test vectors for the repos. By line
+  overlap only 0–20% of the code was copied from the task text, so Qwen still wrote the code, but not the solution.
+- **B `orch-spec-strata-mtp`, spec and review only** (`run-orch-spec.log`): Opus may say what to deliver and how to
+  verify it, never the approach, algorithm or code; it sends back the failing case, not the fix.
+- **C `orch-hint-strata-mtp`, hints when stuck** (`run-orch-hint.log`): first call as B, with `timeout_s` 900. After a
+  wrong or timed-out round Opus names the problem and gives the key idea; after a second it gives the algorithm or fix.
+
+| | Pi alone 5 Dec | Pi alone 7 Dec | A dictates | B spec only | C hints |
+|---|---|---|---|---|---|
+| **Passed, as graded** | 44 | 43 | **47** | 45 | 44 |
+| **Passed, grader false negatives counted** | 44 | 43 | **49** | **49** | **49** |
+| Coding (16), fair | 13 | 15 | 16 | 15 | 15 |
+| Embedded C (22), fair | 20 | 16 | 21 | 22 | 22 |
+| Repo (12) | 11 | 12 | 12 | 12 | 12 |
+| Total time | 0.69 h | 0.98 h | 0.86 h | 4.16 h | 2.32 h |
+| Local output tokens | 420K | 466K | **262K** | 1,253K | 762K |
+| Worker calls / task (max) | | | 1.2 (2) | 1.8 (6) | 1.5 (4) |
+| Opus output tokens | | | 123K | 131K | 99K |
+| Opus cache reads / writes | | | 2.02M / 458K | 3.18M / 601K | 2.32M / 467K |
+| Opus `cost_usd` (usage indicator) | | | $6.53 | $8.07 | **$6.18** |
+
+**Grader false negatives.** Every failure of all five runs was checked: coding failures regraded, embedded answers read
+against the missed pattern. 11 orchestrated failures are correct answers the grader rejects; no Pi-alone failure is:
+- `sys.stdout.buffer.write(...)`: `lcb_harness.run_stdin` swaps stdout for a `StringIO`, which has no `.buffer`.
+  B `lcb-abc391_d`, C `lcb-abc391_d` and `lcb-abc389_f` pass 42/42 and 43/43 with a shim that adds it. (Earlier
+  unsloth, strata-loop and two GSQ runs lost a task the same way; the strata-mtp runs did not.)
+- `s2-dma-uart` wants the index wrap as `& (N - 1)` or `% N`. The answers wrote `& RX_BUF_MASK` (a `(SIZE - 1u)`
+  macro) or `& (UART_RX_BUF_SIZE - 1u)`, which the regex misses only for the `u`: A #1, B #0 #1, C #0 #1. (Both
+  Pi-alone 5 Dec failures also miss DMAR/CIRC/MINC, so they stay failures.)
+- `s2-freertos-bugs#1` wants a literal 5–15 in `NVIC_SetPriority(ADC_IRQn, ...)`; A, B and C pass
+  `configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY` (= 5, unshifted, and they explain why the shifted macro is wrong).
+  The 7 Dec Pi-alone failure passes the shifted `configMAX_SYSCALL_INTERRUPT_PRIORITY`, a real bug, so it stays a failure.
+
+Real failures left: A `emb-printf#0` (`%lu` for a `uint64_t`), B `lcb-abc389_f` and C `lcb-abc392_d` (both import
+numpy, which the grader's Python does not have; plain stdlib is the norm for these tasks).
+
+Paired on the fair scores (exact sign test): against 5 Dec, A +6 −1 (p = 0.13), B +5 −0 (p = 0.06), C +5 −0 (p = 0.06);
+against 7 Dec each is +7 −1 (p = 0.07). A, B and C differ from each other by one run either way. So all three
+orchestrated runs are about 5–6 runs better than Pi alone, close to but not quite significant on 50 runs.
+
+What it says:
+- **Quality: yes, a senior helps, in any of the three roles.** About 49/50 against 43–44 for Pi alone. The one gain
+  seen against both Pi-alone runs is `s2-dma-uart` (both samples; Pi alone misses DMAR/CIRC/MINC or the SR-then-DR
+  read). The rest are tasks Pi alone fails on one day and passes on the other (lcb-3795, lcb-abc392_d, lcb-abc389_f,
+  repo-cobs#1 on 5 Dec; lcb-abc394_c, emb-nvic-priority#0, emb-assert-side-effect#1, s2-hardfault-null#0 on 7 Dec):
+  the senior's review makes those pass every time.
+- **Who solves matters for time and local work, not for the score.** A is fastest (0.86 h, about Pi alone) and makes Qwen
+  write 40% less than alone. B makes Qwen solve everything: 4.8x A's time and 4.8x its local tokens, with long trial and
+  error on a few tasks (lcb-abc389_f 42 min, emb-dcache-dma#1 36 min with 6 rounds, s2-dma-uart 26–29 min with 4 rounds
+  and 228K tokens each). C sits between (2.3 h, 762K).
+- **Cloud usage is mostly re-reading, not writing.** Opus wrote 99–131K tokens in all three; the difference is cache
+  reads, i.e. rounds: every extra worker call is another Opus turn over the whole conversation. B's review rounds made it
+  the most expensive (+24% over A) even though Opus no longer works out solutions; on the coding tasks alone B was the
+  cheapest ($1.38 vs $1.54), on embedded C the dearest ($4.97 vs $3.52). C was the cheapest overall ($6.18, $0.12/task):
+  short specs, and it stops the extra rounds early by hinting. A Claude-alone baseline was not run, so the post's "a
+  quarter of the cloud usage" is not checked here; `cost_usd` is the CLI's API-price figure, used only to compare runs.
+- **When the junior solves, it reaches for "fast" idioms** (bytes I/O, numpy) that the grader cannot run: all 5
+  coding failures in B and C. Opus's own code in A used plain stdout writes. Worth a line in any spec.
+- Broken tool calls: 1 (`<tool_call>=` as text in C `lcb-abc397_b`, which still passed). A and B had none.
+
+Harness bug found in the trial: `local_worker_mcp.py` started Pi through `cmd /c pi.cmd`, which cut the task at its first
+newline and read `|` as a pipe (the trial's emb-hardfault took 14 worker calls, 3 of them with an empty task, and one
+crashed with `'15' is not recognized`). It now starts Pi's `pi-launcher.js` with Pi's Node directly. The buggy trial is
+kept in `runs\_trial-orch-cmdbug-2026-12-07\` and `trial-orch-cmdbug.jsonl`; the fixed trial (1 call, 42 s) in
+`runs\_trial-orch-fixed-2026-12-07\` and `trial-orch.jsonl`.
+
+**Decision.** For daily work, A (the senior gives the algorithm or fix, the local model writes, runs and tests) gives the
+best quality per hour, with Opus usage in the same range as C. C (hints only when stuck) is the cheapest on Opus at the
+same quality but takes 2.7x as long. B is the worst of both and is not worth using. Since the gain in all three comes
+from Opus's review and help rather than from Qwen solving alone, a cheaper senior (Sonnet) in C or A is the next thing to try.

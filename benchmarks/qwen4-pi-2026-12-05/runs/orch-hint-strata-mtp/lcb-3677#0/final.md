@@ -1,0 +1,3 @@
+I checked `solution.py` against TASK.md and it is correct. It tracks the best profit at each cell for 0, 1 or 2 robbers neutralized, including at the start cell, and runs in O(m·n) time.
+
+The local agent reports that both sample tests pass, that 3,000 small random grids matched a separate brute-force checker, and that a random 500×500 grid took 0.049 s. I didn't run anything myself. The 0.049 s looks too fast for plain Python, so that timing may have been measured wrong, but the approach is linear and should still fit the time limit.

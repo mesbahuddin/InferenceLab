@@ -1,0 +1,3 @@
+`answer.c` now has `systick_init()`. It sets SysTick's reload value to 72000 − 1 = 71999, so it counts 72,000 cycles of the 72 MHz processor clock and interrupts every 1 ms. It clears the counter, then turns on the processor-clock source, the interrupt and the counter itself, and doesn't use `SysTick_Config()`.
+
+The local agent ran the given `arm-none-eabi-gcc` command and reports it finished with exit code 0 and no warnings; I checked both files against TASK.md. `answer.md` has a short explanation.

@@ -1,0 +1,3 @@
+I delegated `solution.py` to the local agent and read the code. It sorts by cost once, then works out each candidate total from precomputed prefix sums. The approach is sound and runs fast enough for the hidden tests.
+
+The local agent reports that all 3 samples match, about 2,000 random small cases agree with a brute-force checker with no mismatches, and N=200,000 runs in about 0.4 s. I read the code but did not rerun these checks myself.

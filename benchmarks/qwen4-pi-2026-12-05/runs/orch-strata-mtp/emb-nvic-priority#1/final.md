@@ -1,0 +1,3 @@
+I checked `answer.md` and it matches what TASK.md asks for. USART2 may use preemption priorities 5–15. Priorities 0–4 are above FreeRTOS's limit for interrupts that call the kernel, so they aren't masked during its critical sections and would trip `vPortValidateInterruptPriority()`.
+
+The call it gives is `HAL_NVIC_SetPriority(USART2_IRQn, 6, 0);`, with `NVIC_PRIORITYGROUP_4` set so there are no sub-priority bits. It also says 5 works if USART2 needs the highest allowed priority.

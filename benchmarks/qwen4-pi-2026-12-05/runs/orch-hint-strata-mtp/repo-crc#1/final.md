@@ -1,0 +1,3 @@
+I fixed `crc16_ccitt_false` in `crc.py`: it was shifting bits in the reflected direction but using the unreflected polynomial. It now returns 0x29B1 for `b"123456789"`. I also added `crc16_xmodem` (0x31C3) and `crc16_kermit` (0x2189). All three can be chained and always return 16-bit values.
+
+I read the changed code and it matches TASK.md. The local agent added tests in `tests/test_crc.py` for check values, empty input, chaining at every split point and output range, plus an empty `tests/__init__.py`. It reports all 8 tests pass with the TASK.md command; I didn't run them myself.

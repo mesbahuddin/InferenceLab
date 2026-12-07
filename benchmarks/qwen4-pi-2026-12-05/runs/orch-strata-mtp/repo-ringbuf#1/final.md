@@ -1,0 +1,4 @@
+I fixed the ring buffer in `ring.py` and added tests. The local agent reports that `python -m unittest discover -s tests -t .` passes all 8 tests; I read the code and tests and they match TASK.md, but I couldn't run the tests myself.
+
+- **Fix:** the buffer now keeps an explicit count of unread bytes, so a full buffer reports `capacity` instead of 0. Reads and writes that wrap past the end of storage handle both pieces, so wrapped reads are no longer short. The new `peek(n)` returns what `get(n)` would without consuming it, and `get` is built on `peek`.
+- **Tests:** `tests/test_ring.py` now covers a full buffer, writes larger than capacity, wrap-around, `peek`, zero and empty reads, and a randomized comparison against a simple model. The agent also added an empty `tests/__init__.py`, which it said test discovery needs.

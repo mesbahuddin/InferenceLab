@@ -1,0 +1,3 @@
+I checked `answer.c` against TASK.md and it's correct. The junior's report says it compiled with the given command with no warnings or errors. I didn't run the compiler myself.
+
+`systick_init()` sets the reload value to 71999 (72,000 ticks = 1 ms at 72 MHz), clears the current count, then turns on SysTick using the processor clock with its interrupt enabled, without calling `SysTick_Config()`. There's also a short explanation in `answer.md`.

@@ -1,0 +1,3 @@
+I fixed `ring.py` in place. A full buffer now reports `len == capacity` and refuses further writes, reads that wrap past the end of storage come back complete, and I added `peek(n)`. The local agent reports all 9 tests pass, including a randomised comparison against a simple reference buffer at capacities 1–16; I read the code and tests but couldn't run them myself.
+
+The agent also added an empty `tests/__init__.py` so the test command works on this machine, and `RingBuffer(0)` still crashes on `put`/`get`, as it did before.

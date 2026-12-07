@@ -1,0 +1,3 @@
+I fixed `crc16_ccitt_false` in `crc.py` and added `crc16_xmodem` and `crc16_kermit`. The local agent reports all 17 tests pass with `python -m unittest discover -s tests -t .`; I reviewed the code but couldn't run the tests myself. All three give the required check values (0x29B1, 0x31C3, 0x2189), can be chained, and always return 16-bit unsigned results.
+
+The bug was that the old code shifted right but used the forward polynomial 0x1021, which needs left shifts. The agent also added an empty `tests/__init__.py`, because the test command wouldn't run on Python 3.14 without it.

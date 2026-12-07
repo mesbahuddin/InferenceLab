@@ -1,0 +1,3 @@
+I fixed `merge()` and added `free_slots()` in `schedule.py`, and all 15 tests pass. The local agent wrote the code and I reviewed it against TASK.md. `merge()` now sorts the input, joins intervals that overlap or touch, and drops empty ones. `free_slots()` cuts the busy intervals to the window, merges them, and returns the gaps of at least `min_len`, including a gap exactly equal to `min_len`.
+
+The agent also added `tests/__init__.py`, which it said test discovery needed. One comment in the `min_len` test is misworded: it says "only the shorter gap passes" where it means the longer one. The test itself is correct.

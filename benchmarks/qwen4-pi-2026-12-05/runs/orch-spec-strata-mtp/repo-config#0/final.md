@@ -1,0 +1,3 @@
+I fixed and extended `parse` in `cfg.py` so it handles all four points in TASK.md. All 23 tests pass under `python -m unittest discover -s tests -t .` (the original one plus 22 new ones in `tests/test_cfg.py`).
+
+I sent the first version back because the backslash line-continuation didn't work in two cases: when a double-quoted value carried on to the next line, and when the very last line ended in a backslash. Both are fixed now and have tests. The agent also added an empty `tests/__init__.py`.

@@ -1,0 +1,3 @@
+I've written `solution.py` and checked it: it passes both sample tests and matches a slow, simple reference version on 300 random small cases. On worst-size inputs (n=100,000, k=15, x = 2, 1000 and 6666) each run took about 0.15s. Those timings are from the local agent's run, not one I timed myself.
+
+It works out the cheapest cost for each window of size x, using a running median kept in two heaps, then uses dynamic programming (O(n·k)) to pick the best k non-overlapping windows. I also read through the heap bookkeeping and found no problems.

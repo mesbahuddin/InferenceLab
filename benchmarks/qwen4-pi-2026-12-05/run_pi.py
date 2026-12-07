@@ -79,7 +79,51 @@ ENGINES = {"unsloth": unsloth_cmd, "strata-mtp": lambda: strata_cmd("strata-gguf
     "strata-gsq8d-mtp": lambda: gsq_strata_cmd("strata-gsq8d-int8-mtp-128k"),
     "strata-gsqpr-mtp": lambda: gsq_strata_cmd("strata-gsqpr-int8-mtp-128k"),
     # the 5 Dec strata-mtp setup again, unchanged, as a fresh run (2026-12-07): new rows and run folders
-    "strata-mtp-r2": lambda: strata_cmd("strata-gguf-int8-mtp-128k")}
+    "strata-mtp-r2": lambda: strata_cmd("strata-gguf-int8-mtp-128k"),
+    # orchestrated (2026-12-07): Claude Code plans and checks with read-only tools, and hands all writing and running
+    # to the same Pi + Strata + MTP agent through ..\..\mcp\local-worker (the article's "cloud plans, local works")
+    "orch-strata-mtp": lambda: strata_cmd("strata-gguf-int8-mtp-128k"),
+    # the same, but the orchestrator may only specify and review (no algorithm, no code), so the solving is the local
+    # model's: shows how much of orch-strata-mtp's result is Opus's own problem-solving
+    "orch-spec-strata-mtp": lambda: strata_cmd("strata-gguf-int8-mtp-128k"),
+    # in between: specify and review only, but give hints (approach, then the algorithm or fix) once the local agent is
+    # stuck: after a round it got wrong, or a call that ran into the 15-min limit it is asked to set
+    "orch-hint-strata-mtp": lambda: strata_cmd("strata-gguf-int8-mtp-128k")}
+
+CLAUDE = Path(os.environ.get("ORCH_CLAUDE", ""))       # Claude Code CLI (the desktop app's copy has no PATH entry)
+ORCH_MODEL = os.environ.get("ORCH_MODEL", "sonnet")
+ORCH_TIMEOUT = 45 * 60
+MCP_SERVER = LAB / "mcp/local-worker/local_worker_mcp.py"
+ORCH_PROMPT = ("Read TASK.md in the current folder and get the task done. You are the orchestrator: plan the work and "
+               "check the results, but delegate all writing, editing and running of code to the local_agent tool, with "
+               "cwd set to the current folder ({work}). You cannot write files or run commands yourself. Give the local "
+               "agent complete, self-contained instructions; it does not see this conversation, only the folder. After "
+               "each call, read the files it changed and check them against TASK.md; when something is wrong, missing "
+               "or untested, send it back with specific corrections. Stop when the deliverable is in place and checked, "
+               "with a two-line summary.")
+ORCH_SPEC_PROMPT = ("Read TASK.md in the current folder and get the task done. You are the orchestrator, like a senior "
+                    "developer who writes the ticket and reviews the work of a junior: delegate all writing, editing and "
+                    "running of code to the local_agent tool, with cwd set to the current folder ({work}). You cannot "
+                    "write files or run commands yourself. Your instructions to the local agent say WHAT to deliver: the "
+                    "files, interfaces, requirements and constraints, and how to verify the result (which commands or "
+                    "tests to run). They must NOT give the algorithm, the approach, pseudo-code or code: working out how "
+                    "to solve it is the local agent's job. It does not see this conversation, only the folder, so make "
+                    "the instructions self-contained. After each call, read the files it changed and check them against "
+                    "TASK.md; when something is wrong, missing or untested, send it back describing the problem you found "
+                    "(the failing case, the requirement it misses), not the fix. Stop when the deliverable is in place "
+                    "and checked, with a two-line summary.")
+ORCH_HINT_PROMPT = ("Read TASK.md in the current folder and get the task done. You are the orchestrator, like a senior "
+                    "developer who writes the ticket and reviews the work of a junior: delegate all writing, editing and "
+                    "running of code to the local_agent tool, with cwd set to the current folder ({work}) and timeout_s "
+                    "set to 900. You cannot write files or run commands yourself. The local agent does not see this "
+                    "conversation, only the folder, so make every instruction self-contained. First call: say WHAT to "
+                    "deliver (the files, interfaces, requirements, constraints) and how to verify it, but do NOT give the "
+                    "algorithm, the approach, pseudo-code or code; let the junior solve it. After each call, read the "
+                    "files it changed and check them against TASK.md. If the result is right, stop. If it is wrong, "
+                    "missing or untested, or the call stopped at its time limit, the junior is stuck: from then on help "
+                    "step by step, only as much as needed. Second call: name the problem you found and give a hint (the "
+                    "key idea or approach, or where the bug is). If it is still wrong after that, give the full algorithm "
+                    "or the exact fix. Stop when the deliverable is in place and checked, with a two-line summary.")
 
 
 def gsq_strata_cmd(case):
@@ -286,6 +330,67 @@ def run_pi(work, events_path):
     return code, round(time.perf_counter() - t0, 1)
 
 
+def run_orch(work, run_dir, prompt=ORCH_PROMPT):
+    """Claude Code as orchestrator over the local-worker MCP server; the worker is Pi on the same local engine."""
+    cfg = run_dir / "mcp.json"
+    cfg.write_text(json.dumps({"mcpServers": {"local-worker": {
+        "command": sys.executable, "args": ["-I", str(MCP_SERVER)],
+        "env": {"LOCAL_WORKER_PI": str(PI), "LOCAL_WORKER_PI_MODEL": PI_MODEL, "LOCAL_WORKER_THINKING": "medium",
+                "LOCAL_WORKER_TIMEOUT": str(PI_TIMEOUT), "LOCAL_WORKER_ROOTS": str(work),
+                "LOCAL_WORKER_LOG_DIR": str(run_dir / "worker")}}}}, indent=1), encoding="utf-8")
+    cmd = [str(CLAUDE), "-p", prompt.format(work=work), "--model", ORCH_MODEL, "--output-format", "stream-json",
+           "--verbose", "--no-session-persistence", "--setting-sources", "", "--strict-mcp-config", "--mcp-config", str(cfg),
+           "--tools", "Read,Glob,Grep", "--allowedTools",
+           "Read,Glob,Grep,mcp__local-worker__local_agent,mcp__local-worker__local_ask,mcp__local-worker__local_status"]
+    env = dict(os.environ, MCP_TOOL_TIMEOUT=str((PI_TIMEOUT + 120) * 1000), MCP_TIMEOUT="60000")
+    t0 = time.perf_counter()
+    with open(run_dir / "orchestrator.jsonl", "w", encoding="utf-8") as out:
+        proc = subprocess.Popen(cmd, cwd=work, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env)
+        try:
+            code = proc.wait(ORCH_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            kill_tree(proc.pid)
+            code = "timeout"
+    return code, round(time.perf_counter() - t0, 1)
+
+
+def summarise_orch(run_dir):
+    """The orchestrator's result event (turns, tokens, its tool calls) plus the worker's calls.jsonl."""
+    final, turns, tools, errors, o = "", 0, {}, [], {}
+    for line in (run_dir / "orchestrator.jsonl").read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            ev = json.loads(line)
+        except json.JSONDecodeError:
+            if line.strip():
+                errors.append(line.strip()[:200])
+            continue
+        if ev.get("type") == "assistant":
+            for part in (ev.get("message") or {}).get("content") or []:
+                if part.get("type") == "tool_use":
+                    tools[part.get("name")] = tools.get(part.get("name"), 0) + 1
+        elif ev.get("type") == "result":
+            final, turns = ev.get("result") or "", ev.get("num_turns", 0)
+            u = ev.get("usage") or {}
+            o = {"input": u.get("input_tokens", 0), "cache_read": u.get("cache_read_input_tokens", 0),
+                 "cache_write": u.get("cache_creation_input_tokens", 0), "output": u.get("output_tokens", 0),
+                 "cost_usd": ev.get("total_cost_usd"), "models": list((ev.get("modelUsage") or {}).keys())}
+            if ev.get("is_error"):
+                errors.append(str(ev.get("api_error") or final)[:300])
+    w = {"calls": 0, "output_tokens": 0, "wall_s": 0.0, "turns": 0}
+    calls = run_dir / "worker" / "calls.jsonl"
+    if calls.exists():
+        for line in calls.read_text(encoding="utf-8").splitlines():
+            c = json.loads(line)
+            w["calls"] += 1
+            w["output_tokens"] += c.get("output_tokens", 0)
+            w["turns"] += c.get("turns", 0)
+            w["wall_s"] += c.get("wall_s", 0)
+            errors += c.get("errors", [])[:1]
+    w["wall_s"] = round(w["wall_s"], 1)
+    return {"final": final, "tools": tools, "turns": turns, "context_tokens": 0, "output_tokens": w["output_tokens"],
+            "errors": errors[:5], "orch": o, "worker": w}
+
+
 def summarise_events(path):
     """Final assistant text, tool calls, turns and token usage from Pi's JSON event stream."""
     final, tools, turns, usage, errors = "", {}, 0, {"input": 0, "output": 0}, []
@@ -359,9 +464,17 @@ def main():
                 work.mkdir(parents=True)
                 {"lcb": setup_lcb, "emb": setup_emb, "repo": setup_repo}[t["kind"]](t, work)
                 t_start = time.time()
-                code, wall = run_pi(work, run_dir / "events.jsonl")
-                keep_tmp(run_dir / "events.jsonl", t_start - 1, run_dir / "tmp")
-                ev = summarise_events(run_dir / "events.jsonl")
+                if engine.startswith("orch-"):
+                    prompt = (ORCH_SPEC_PROMPT if engine.startswith("orch-spec-") else
+                              ORCH_HINT_PROMPT if engine.startswith("orch-hint-") else ORCH_PROMPT)
+                    code, wall = run_orch(work, run_dir, prompt)
+                    for f in sorted((run_dir / "worker").glob("agent-*.jsonl")):
+                        keep_tmp(f, t_start - 1, run_dir / "tmp")
+                    ev = summarise_orch(run_dir)
+                else:
+                    code, wall = run_pi(work, run_dir / "events.jsonl")
+                    keep_tmp(run_dir / "events.jsonl", t_start - 1, run_dir / "tmp")
+                    ev = summarise_events(run_dir / "events.jsonl")
                 (run_dir / "final.md").write_text(ev["final"], encoding="utf-8")
                 try:
                     g, from_file = grade(t, work, ev["final"])
@@ -370,11 +483,14 @@ def main():
                 row = {"engine": engine, "task": t["id"], "sample": s, "kind": t["kind"], "difficulty": t["difficulty"],
                        "pass": bool(g.get("pass")), "exit": code, "wall_s": wall, "from_file": from_file,
                        **{k: ev[k] for k in ("turns", "tools", "context_tokens", "output_tokens", "errors")},
+                       **({"orch": ev["orch"], "worker": ev["worker"]} if "orch" in ev else {}),
                        "grade": {k: v for k, v in g.items() if k != "pass"}}
                 with open(out, "a", encoding="utf-8") as f:
                     f.write(json.dumps(row) + "\n")
+                extra = (f"  worker calls {ev['worker']['calls']}  claude out {ev['orch'].get('output', 0)}"
+                         if "orch" in ev else "")
                 print(f"[{engine}] {t['id']}#{s}: {'PASS' if row['pass'] else 'fail'}  {wall:.0f} s  turns {ev['turns']}  "
-                      f"out {ev['output_tokens']}  {ev['errors'][:1] or ''}", flush=True)
+                      f"out {ev['output_tokens']}{extra}  {ev['errors'][:1] or ''}", flush=True)
                 if proc.poll() is not None:
                     raise RuntimeError("engine exited")
         finally:

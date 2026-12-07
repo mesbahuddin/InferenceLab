@@ -1,0 +1,1 @@
+I wrote `log_stats` in `answer.c` using `PRIu32`, `PRIu64`, `%zu` and `PRId16`, so each value gets the right format on both targets. `answer.md` explains the choices, and notes that newlib-nano's `printf` can't print 64-bit values. It compiles with no warnings on ARM (also checked with `-Wformat=2`); I couldn't test the 64-bit Linux build because this machine has no host gcc.

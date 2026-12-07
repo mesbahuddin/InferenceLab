@@ -1,0 +1,3 @@
+I've written the decode to `answer.md` and checked it against the task. It took several rounds because the local agent kept getting the bits wrong at first, swapping VECTTBL/FORCED and claiming UNALIGNED/DIVBYZERO.
+
+HFSR.FORCED is set because a precise BusFault (CFSR PRECISERR + BFARVALID) was escalated to HardFault. BFAR = 0x20030000 is valid and MMFAR is not; the address is the first byte past the 192 KB SRAM, most likely from a stack underflow, an off-by-one overrun at the top of RAM, or a linker script with the wrong RAM size.

@@ -1,0 +1,3 @@
+I've written `solution.py`. It matches the expected output for all 3 samples and agreed with a brute-force simulation on 300 random small cases. On a maximum-size input (200,000 contests, 300,000 queries) it ran in about 0.81 s.
+
+Because a higher starting rating never ends up lower, each contest raises one unbroken range of starting ratings by 1. The program finds that range with a binary search on a Fenwick tree, so each contest and each query takes about log(500,000) steps. The local agent also left two test files in the folder, `brute_check.py` and `big.in`.

@@ -1,0 +1,3 @@
+I checked `answer.md` line by line against the register definitions and it's correct and complete. Nothing was compiled or run; the example HardFault handler code is untested.
+
+The fault is a precise data bus error (BFARVALID and PRECISERR set), escalated to HardFault (HFSR FORCED). BFAR is the valid address register, and MMFAR only shows the same value because it's the same physical register. The access was to 0x20030000, the first byte past the end of the 192 KB of SRAM. The most likely cause is an off-by-one access one past the end of RAM or dereferencing `_estack`; a stack underflow is also possible.

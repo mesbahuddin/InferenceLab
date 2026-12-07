@@ -1,0 +1,3 @@
+`answer.md` is written and I checked it against TASK.md. USART2 may use preemption priorities **5–15** but not 0–4, because FreeRTOS's critical sections (BASEPRI = 5 << 4 = 0x50) can't mask priorities 0–4. The answer uses grouping `NVIC_PRIORITYGROUP_4` and the exact call is `HAL_NVIC_SetPriority(USART2_IRQn, 5, 0);`.
+
+The first draft had BASEPRI backwards: it said the more urgent interrupts were the masked ones. A second pass corrected that section, and I re-read the file to confirm the fix.

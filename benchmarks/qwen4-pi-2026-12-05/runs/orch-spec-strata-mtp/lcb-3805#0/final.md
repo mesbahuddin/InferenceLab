@@ -1,0 +1,3 @@
+I checked `solution.py` and it's correct: it reads the string as runs of '0's and '1's in one pass. The answer is the number of '1's plus the largest sum of the two zero-blocks on either side of any inner block of '1's, or just the '1' count if no trade is possible.
+
+The local agent reports that all 4 samples pass and that it matched a brute force that tries every possible trade on 5,510 strings (all strings up to length 8, plus random ones up to length 12). It also reports about 10 ms on 100,000-character inputs. I didn't run the tests myself; its test script is `test_solution.py`.

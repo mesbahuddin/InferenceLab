@@ -1,0 +1,3 @@
+I checked `solution.py` against TASK.md and it is correct. It ranks each block within its column and works out when each round of full-row clears happens. A block is gone at time T if its row has been cleared by then. That is the standard approach for this problem, and it handles the case where a column is empty and no row is ever cleared.
+
+The junior's report says the output matches both samples byte for byte, 900 random cross-checks against a brute-force simulator matched, and the largest inputs ran in about 0.2 s. I read the code but did not run anything myself.

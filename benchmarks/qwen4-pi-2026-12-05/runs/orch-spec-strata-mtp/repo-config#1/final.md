@@ -1,0 +1,3 @@
+`cfg.py` now handles everything TASK.md asks for: inline and whole-line comments, double-quoted values with `\"` and `\\` escapes, backslash line continuation, and a `ValueError` naming `line N` for malformed lines. The local agent wrote the code and ran the test suite; its last run reported 40 tests passing. I checked the code myself after each round; the last check found no further problems.
+
+The agent also added an empty `tests/__init__.py`, because the test command couldn't import the tests without it.
