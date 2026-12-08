@@ -1,0 +1,1 @@
+I've verified the full-grid formula. Let me re-read the task carefully to make sure I understand the exact problem.

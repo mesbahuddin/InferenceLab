@@ -1,0 +1,1 @@
+Sample 3 still fails. Let me build a brute force (Dijkstra over states) to find where my formula diverges:

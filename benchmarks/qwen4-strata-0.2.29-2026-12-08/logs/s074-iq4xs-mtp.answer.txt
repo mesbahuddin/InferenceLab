@@ -1,0 +1,44 @@
+The user is asking for a C module for the STM32F4: driving WS2812B with TIM3 PWM + DMA, double buffering via half/complete callbacks, bit timing calculations, buffer layout, set_pixel function. This is a legitimate embedded programming task. I should write a comprehensive module.
+
+Let me think through the design carefully.
+
+WS2812B timing: T0H ~ 400ns, T1H ~ 850ns, bit period 1.25µs ± 150ns, T0L 850ns, T1L 400ns, reset low ≥ 50µs.
+
+PWM + DMA approach: each bit = one PWM period (1.25µs). Duty encodes T1H vs T0H. TIM3 at some clock (e.g. 84MHz for APB1 timer on F407... actually APB1 timer clock is typically 168MHz for F407). Let's go generic: define TIM3_CLOCK_HZ. Period = 1.25µs → ARR = (1.25e-6 * f) - 1. At 168MHz: 210 ticks. CCR values: T1H 850ns → 143, T0H 400ns → 67.
+
+Buffer layout: WS2812B is usually MSB-first per byte (GRB order). Common trick: precompute 8 entries per pixel (or 2 entries per byte) so that each DMA sample = one PWM period. Simpler: one CCR value per bit → 24 samples per pixel. Or use a pattern buffer per nibble (16 entries per nibble) to halve memory. Let's go with 1 CCR per bit (24 per pixel), simplest and clearest, and mention nibble optimization.
+
+DMA in memory-to-peripheral mode, transferring 32-bit CCR? DMA to TIM3->CCR1 needs 16-bit transfers but aligned; typically configure peripheral as halfword, memory as halfword. Double buffer: two halves each NUM_PIXELS*24 samples. DMA in circular mode, half transfer and transfer complete interrupts. Each callback fills the other half, then a "latch" signal (disable DMA or a reset pulse via GPIO/N
+
+I have thought about this long enough; time to give my answer.
+# WS2812B Driver: TIM3 PWM + DMA Double Buffering
+
+This document covers the bit timing mathematics, buffer layout, DMA double-buffering callbacks, and the pixel-setting API for driving a WS2812B strip via TIM3 Channel 1 with DMA on STM32F4.
+
+## 1. Bit Timing Mathematics
+
+WS2812B protocol (per datasheet):
+
+| Bit | T0H | T1H | Bit Period | T0L | T1L |
+|-----|-----|-----|------------|-----|-----|
+| 0   | 400ns | 850ns | 1.25µs ±600ns | 850ns | 400ns |
+| 1   | 850ns | 400ns | 1.25µs ±600ns | 400ns | 850ns |
+
+**PWM approach:** Each PWM cycle = one bit period (1.25µs). The CCR value sets the high-time:
+- **Bit 0** → CCR = 400ns worth of ticks
+- **Bit 1** → CCR = 850ns worth of ticks
+
+### Clock Calculation (STM32F407, 168 MHz system clock)
+
+```
+TIM3 clock = 168 MHz  (APB1 timer clock on F407)
+Tick period = 1 / 168 MHz ≈ 5.952 ns
+
+Bit period:  1250 ns / 5.952 ns ≈ 210 ticks  → ARR = 209
+Bit 0 high:   400 ns / 5.952 ns ≈  67 ticks  → CCR0 = 67
+Bit 1 high:   850 ns / 5.952 ns ≈ 143 ticks  → CCR1 = 143
+```
+
+> **Note:** Adjust `TIM_CLOCK_HZ` if your clock tree differs. The WS2812B tolerates ±150ns per bit, so these values are safe.
+
+## 2.

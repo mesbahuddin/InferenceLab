@@ -1,0 +1,2 @@
+﻿== s077-iq4xs-mtp-ram0: desktop VRAM before 1513 MiB
+{"case": "s077-iq4xs-mtp-ram0", "load_s": 69.9, "warmup_tps": 144.1, "vram_mib": 15127, "tokens_vs_chunks": [1024, 1005], "decode": [177.1, 183.2, 167.4], "decode_median": 177.1, "read9k": {"tokens": 10565, "s": 14.37, "tps": 735}, "read33k": {"tokens": 29682, "s": 40.5, "tps": 733}}

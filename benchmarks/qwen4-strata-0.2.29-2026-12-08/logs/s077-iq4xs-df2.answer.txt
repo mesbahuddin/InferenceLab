@@ -1,0 +1,51 @@
+The user is asking for a C module for an STM32F4 that drives WS2812B via TIM3 PWM + DMA double buffering. Need to explain bit timing calculations, buffer layout, DMA half/complete callbacks, set_pixel function.
+
+WS2812B bit timing: T0H ~400ns (350–450), T1H ~800ns (700–900), bit period 1.2µs ±150ns, reset >50µs low.
+
+Approach: generate 24 PWM periods per WS2812 bit… common technique: 24-bit WS2812 data at 800 kHz = 1.25µs per bit. Timer clock 168 MHz (STM32F407 typically 168 MHz). Options:
+
+1. 1 µs resolution approach: timer period 1.25 µs… not clean. Common approach: use timer at high frequency with PWM. E.g., timer period = 30 counts at 24 MHz (1.25 µs), each count = 41.67 ns. Then T0H = 9–10 counts (~400 ns), T1H = 19–20 counts (~800 ns). Actually well-known trick: run timer at 24 MHz (or use ARR = 31 → 1.29 µs, close to 1.25). Alternative, 16 MHz: period 20 counts = 1.25 µs, T0H = 6 (375 ns), T1H = 13 (812.5 ns). Hmm.
+
+Better approach used in many examples: timer clock 168 MHz? Too fast for 400 ns granularity. Common design: prescaler so timer counts at 24 MHz → 41.6667 ns per tick. Period = 30 ticks = 1.25 µs. WS2812 datasheet: 1.25 µs ±150 ns so fine. T0H: 10 ticks = 416.67 ns (datasheet 400 ±150 → 250–550 OK). T1H
+
+I have thought about this long enough; time to give my answer.
+# WS2812B Driver for STM32F4 (TIM3 + DMA)
+
+This module generates WS2812B-compatible bit streams using PWM with DMA double buffering. The DMA feeds duty-cycle values into TIM3 CCR2, producing the precise timing required by the protocol.
+
+## Bit Timing Maths
+
+WS2812B requires:
+- **T0H**: 400ns ±150ns high, 850ns low → total 1.25µs
+- **T1H**: 800ns ±150ns high, 450ns low → total 1.25µs
+- **Reset**: >50µs low between frames
+
+**Strategy**: Use a fast timer (e.g., 48MHz) with a 1.25µs period. At 48MHz, 1.25µs = 60 ticks:
+- T0H = 19 ticks (396ns), T1H = 38 ticks (792ns)
+- Each WS2812 bit becomes one PWM period
+- 24 bits per pixel (GRB order)
+
+## Module Interface
+
+```c
+// ws2812.h
+#ifndef WS2812_H
+#define WS2812_H
+
+#include <stdint.h>
+
+#define WS2812_MAX_PIXELS 512
+#define WS2812_DMA_BUFFER_SIZE (WS2812_MAX_PIXELS * 24)
+
+typedef enum {
+    WS2812_OK = 0,
+    WS2812_ERROR_INIT,
+    WS2812_ERROR_INVALID_PIXEL
+} ws2812_status_t;
+
+ws2812_status_t ws2812_init(uint16_t num_pixels);
+ws2812_status_t ws2812_set_pixel(uint16_t index, uint8_t r, uint8_t g, uint8_t b);
+void ws2812_set_all(uint8_t r, uint8_t g, uint8_t b);
+void ws2812_clear(void);
+void ws2812_refresh(void);
+void ws2812_show(void);  //

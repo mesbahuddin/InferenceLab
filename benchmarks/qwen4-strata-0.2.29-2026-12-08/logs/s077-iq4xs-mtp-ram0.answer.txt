@@ -1,0 +1,38 @@
+The user is asking for a C module for the STM32F4: driving WS2812B LEDs with TIM3 PWM + DMA. I'll provide the bit timing calculation, buffer layout, double buffering via half/complete callbacks, and a set_pixel function.
+
+WS2812B bit timing: T0H 400ns, T1H 850ns, period 1.25µs (800kHz), T0L 850ns, T1L 400ns. Reset low ≥50µs (actually 280µs in the datasheet).
+
+Approach: PWM in mode 1, 800kHz carrier. Use PWM duty to set the high time. Use DMA to feed CCR3 (or TIM3's channel DMA). Common trick: set ARR so the period is 1.25µs, and for each bit, write CCR = 0 or a high value. In reality, PWM mode with duty varying per bit: PWM duty cycle value = high time. Set ARR = 1250ns worth of ticks. For T0H: CCR = 400ns worth of ticks, T1H: 850ns worth of ticks.
+
+Better approach: run TIM3 at high frequency (e.g., 170MHz timer clock, divide down), 1.25µs period = 212.5 ticks… not an integer. Use prescaler to get 1 tick = 25ns (40MHz)? 1.25µs/25ns = 50 ticks, T0H = 16 ticks (400ns), T1H = 34 ticks (850ns). Clean. Alternatively 1 tick = 50ns: period 25 ticks, T0H 8 (400ns), T1H 17 (850ns).
+
+Alternative approach: fixed-duty PWM, DMA feeding GPIO BSRR — but the user explicitly asks for TIM3 PWM + DMA and half/complete callbacks, double buffering.
+
+Design: TIM3 CH1 (PA6) or CH2 (PA7)/CH3 (PB0). Use TIM3_UP? Use DMA on TIM3_CH1. Update CCR3 (TIM3->CCR1 for CH1) on each PWM period.
+
+I have thought about this long enough; time to give my answer.
+# WS2812B Driver: TIM3 PWM + DMA (Double-Buffered)
+
+This module uses **PWM Mode 1 with software-triggered one-pulse per bit** via DMA updates to the CCR register. This is more reliable than trying to bit-bang via DMA-to-GPIO because the DMA transfers the *duty cycle* on every PWM period, and we handle the 800 kHz carrier, double buffering, and reset frame in callbacks.
+
+> **Clock assumption:** `HAL_RCC_GetHCLKFreq()` returns 168 MHz and `HAL_RCC_GetPCLK1Freq()` returns 84 MHz (typical 3.3 V F407 config). TIM3 clock = 168 MHz. Adjust `PRESCALER` if your clock tree differs.
+
+---
+
+## 1. Bit-Timing Math
+
+WS2812B datasheet timings (T1H/T0L/T1L tolerances are ~±150 ns):
+
+| Symbol   | Min     | Typ    | Max     | Meaning              |
+|----------|---------|--------|---------|----------------------|
+| T0H      | 220 ns  | 400 ns | 400 ns  | Bit '0' high time    |
+| T1H      | 580 ns  | 850 ns | 1500 ns | Bit '1' high time    |
+| T0L+T1L  | —       | 1.25 µs| —       | Bit period (~800 kHz)|
+| TRST     | 50 µs   | 280 µs | —       | Latch/reset          |
+
+We pick a timer tick of **25 ns** (40 MHz) so every timing lands on a whole tick:
+
+- Period: `1.25 µs / 25 ns = 50` → `ARR = 49`
+- T0H: `400 ns / 25 ns = 16` → `CCR = 16`
+- T1H: `850 ns / 25 ns = 34` → `CCR = 34`
+- Reset: use a **second TIM2

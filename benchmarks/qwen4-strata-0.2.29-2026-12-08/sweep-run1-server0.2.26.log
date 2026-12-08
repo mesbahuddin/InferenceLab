@@ -1,0 +1,10 @@
+== s074-iq4xs-mtp: desktop VRAM before 1555 MiB
+{"case": "s074-iq4xs-mtp", "load_s": 21.8, "warmup_tps": 171.9, "vram_mib": 15803, "tokens_vs_chunks": [1024, 1002], "decode": [201.9, 190.1, 188.4], "decode_median": 190.1, "read9k": {"tokens": 10564, "s": 3.43, "tps": 3084}, "read33k": {"tokens": 29682, "s": 7.51, "tps": 3953}}
+== s077-gsq-df2: desktop VRAM before 1278 MiB
+{"case": "s077-gsq-df2", "load_s": 15.1, "warmup_tps": 229.9, "vram_mib": 15567, "tokens_vs_chunks": [1024, 1006], "decode": [210.4, 216.3, 226.6], "decode_median": 216.3, "read9k": {"tokens": 10565, "s": 2.87, "tps": 3680}, "read33k": {"tokens": 29682, "s": 6.81, "tps": 4361}}
+== s077-gsq-mtp: desktop VRAM before 1252 MiB
+{"case": "s077-gsq-mtp", "load_s": 13.2, "warmup_tps": 199.3, "vram_mib": 15606, "tokens_vs_chunks": [1024, 998], "decode": [198.6, 224.6, 203.6], "decode_median": 203.6, "read9k": {"tokens": 10565, "s": 3.9, "tps": 2707}, "read33k": {"tokens": 29682, "s": 12.03, "tps": 2467}}
+== s077-iq4xs-df2: desktop VRAM before 1224 MiB
+{"case": "s077-iq4xs-df2", "load_s": 31.8, "warmup_tps": 86.8, "vram_mib": 15619, "tokens_vs_chunks": [1024, 995], "decode": [169.5, 194.4, 197.2], "decode_median": 194.4, "read9k": {"tokens": 10565, "s": 3.26, "tps": 3238}, "read33k": {"tokens": 29682, "s": 7.47, "tps": 3972}}
+== s077-iq4xs-mtp: desktop VRAM before 1419 MiB
+{"case": "s077-iq4xs-mtp", "load_s": 18.2, "warmup_tps": 178.6, "vram_mib": 15657, "tokens_vs_chunks": [1024, 1003], "decode": [195.3, 178.9, 203.4], "decode_median": 195.3, "read9k": {"tokens": 10565, "s": 3.19, "tps": 3313}, "read33k": {"tokens": 29682, "s": 7.23, "tps": 4105}}

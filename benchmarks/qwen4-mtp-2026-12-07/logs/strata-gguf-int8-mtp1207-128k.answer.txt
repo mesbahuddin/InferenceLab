@@ -1,0 +1,51 @@
+The user is asking for a C module for the STM32F4: WS2812B driver via TIM3 PWM + DMA double buffering. What to provide: bit timing calculation, buffer layout (encoding PWM duty per bit, typically 3 slots of 8 duty levels per bit, or a 24-duty scheme per GRB), DMA half/complete callbacks, set_pixel function.
+
+WS2812B: bit 1 = high about 0.8µs + low 0.45µs (T0H about 0.4, T1H about 0.8, period 1.2µs). Use an 84MHz timer clock. At 1.2µs, 3 duty levels per bit is ideal: 84MHz → 1.2µs = 100 counts. T1H 0.8µs = about 67 counts, T0H 0.4µs = about 33 counts, T0L 0.67, T1L 0.33. Common approach: 3 PWM periods per bit, duty: for "1": high,high,low → 100,100,33? Actually a typical layout: each bit = 3 timer cycles; encode duty pattern per bit:
+
+Bit 1: CCR = 84 (high 1µs?) let's calculate: period 100 counts = 1.19µs. Duty options:
+- 0: high about 0.35µs → 29~33
+- 1: high about 0.7~0.8µs → 58~67
+
+3 slots per bit improves tolerance. Common technique: bit value → 3 pattern values:
+- 0: [H, L, L], 1: [H, H, L], H = 1 high duty, L = low duty. With H=about 70, L=about 30: 0 = 0.83µs high total... let me compute: pattern 0 = H + L + L = 70+30+30 = 130 high out of 300 counts (3.57µs)? That's wrong — PWM period stays 100; CCR only changes per
+
+I have thought about this long enough; time to give my answer.
+Here's a robust implementation for driving WS2812B strips using TIM3 and its DMA in ping-pong (double buffer) mode on STM32F4.
+
+### 1. Header File: `ws2812_pwm.h`
+
+```c
+#ifndef WS2812_PWM_H
+#define WS2812_PWM_H
+
+#include <stdint.h>
+
+/* 
+ * Configuration: Adjust these based on your specific clock tree.
+ * Assumes APB1 Timer Clock = 84MHz (Standard for STM32F401/F411 at 84MHz SYSCLK)
+ * If your system runs at different speeds, recalculate TIM3_PERIOD.
+ */
+#define TIM3_PERIOD      37    // ~1.25us period @ 30MHz tick (see note below)
+#define TIM3_PSC         2     // Prescaler to get 30MHz timer clock from 84MHz*2
+
+// Bit timing in timer ticks (30MHz resolution = 33.3ns per tick)
+// WS2812B T0H: 400ns ±150ns → 12 ticks (400ns)
+// WS2812B T1H: 800ns ±150ns → 24 ticks (800ns)
+// WS2812B T0L+T1L reset gap is handled by the period itself.
+#define BIT0_HIGH_TICKS  12
+#define BIT1_HIGH_TICKS  24
+
+// Buffer size must be multiple of 24 bits (3 bytes) for GRB color
+// DMA operates on uint16_t, so total samples must be even.
+// We allocate double the sample count for ping-pong.
+#define PIXEL_COUNT      64
+#define SAMPLES_PER_PIXEL 24
+#define TOTAL_SAMPLES    (PIXEL_COUNT * SAMPLES_PER_PIXEL)
+#define DMA_BUFFER_SIZE  TOTAL_SAMPLES
+
+void ws2812_init(void);
+void ws2812_set_pixel(uint16_t index, uint8_t r, uint8_t g, uint8_t b);
+void ws2812_refresh(void);
+void ws2812_clear(void);
+
+#endif // WS2

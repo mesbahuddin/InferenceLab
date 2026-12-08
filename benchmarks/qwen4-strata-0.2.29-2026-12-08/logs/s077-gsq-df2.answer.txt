@@ -1,0 +1,50 @@
+The user wants a C module for STM32F4 driving WS2812B from TIM3 PWM + DMA with double buffering. Need bit timing math, buffer layout, DMA half/complete callbacks, and set_pixel function. Provide clear code with comments. Let me write a reasonably complete module: ws2812.h / ws2812.c.
+
+Key details: WS2812B: bit 1 = ~1.25us high / 0.375us low; bit 0 = 0.4us high / 0.85us low (approx). Use timer at e.g. 2.4MHz? A common approach: timer PWM at 3 MHz? Let's design: timer clock 84MHz? Actually let's choose a clock and compute.
+
+Simplest robust approach: timer running at N MHz where each PWM period = one bit. Use a PWM mode with pulse width encoded. Common trick: run timer at 3.2 MHz with period 1 µs? Hmm.
+
+Standard technique: use timer PWM frequency such that period = 1.25 µs, and duty encodes the bit. But WS2812 timing: T0H 0.4, T0L 0.85, T1H 0.7? Actually WS2812B datasheet: T1H = 1.05µs? Let me recall: WS2812B: T0H 400ns ±150, T0L 850ns, T1H 850ns, T1L 450ns (some versions T1H 700). Period ~1.25µs (some say 1.35). So bit period = 1.25 µs.
+
+A clean scheme: timer clock 2.4 MHz? With ARR giving period 1.25µs... Let's instead use a much faster timer clock so fine resolution: timer at 96 MHz? On STM32F4 max timer clock 84 MHz (or 168). Let's pick: APB1 timer clock = 84 MHz? Actually F4 max: SYSCLK 168 MHz, APB1 prescaler /2 → PCLK1 42MHz, timer x2 → 84 MHz.
+
+Use
+
+I have thought about this long enough; time to give my answer.
+# WS2812B Driver for STM32F4 — TIM3 PWM + DMA Double Buffering
+
+## Bit Timing Maths
+
+WS2812B protocol at 800 kHz (1.25 µs per bit):
+
+| Bit | High time | Low time | Duty @ 80 MHz timer clock |
+|-----|-----------|----------|---------------------------|
+| 0   | 400 ns    | 850 ns   | 32 / 100 = 32%           |
+| 1   | 800 ns    | 450 ns   | 64 / 100 = 64%           |
+
+**Timer configuration:**
+- Timer clock: 80 MHz (example from a 160 MHz SYSCLK with appropriate prescalers)
+- Period: 1.25 µs → ARR = 80 × 1.25 − 1 = **99**
+- Bit-0 duty: CCR = 32 → 400 ns high
+- Bit-1 duty: CCR = 64 → 800 ns high
+
+Each PWM cycle encodes exactly one bit. DMA feeds the CCR register with pre-computed duty values. The "latch" frame (reset >50 µs of low) is achieved by sending CCR = 0 for enough cycles, or by gating the output low after DMA complete.
+
+## Buffer Layout
+
+Each pixel = 24 bits (GRB order). Each bit = one DMA transfer to CCR. A DMA transfer is a 16-bit halfword into TIM3_CCR1. We expand bits into a lookup table so the DMA buffer holds one uint16_t per bit.
+
+For `N` pixels we need `N × 24` entries. With double buffering we allocate **two** such buffers and ping-pong via DMA half-transfer / transfer-complete interrupts.
+
+## Module Code
+
+### `ws2812.h`
+
+```c
+#ifndef WS2812_H
+#define WS2812_H
+
+#include <stdint.h>
+
+#define WS2812_NUM_PIXELS   144          // adjust to your strip length
+#define WS2812_DMA_BUF_LEN  (

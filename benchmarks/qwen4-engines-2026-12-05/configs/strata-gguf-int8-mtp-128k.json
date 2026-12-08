@@ -33,7 +33,7 @@
  "drafting": "off",
  "effort": "high",
  "thinking": "on",
- "qwen4_mtp": "F:\\InferenceLab\\models\\qwen4\\strata\\mtp-rt-UD-IQ4_XS",
+ "qwen4_mtp": "F:\\InferenceLab\\models\\qwen4\\strata\\mtp-rt-UD-IQ4_XS-1207",
  "qwen4_mtp_mode": "on",
  "qwen4_mtp_spec": 3
 }

@@ -1,0 +1,65 @@
+The user wants a C module for STM32F4 driving WS2812B from TIM3 PWM + DMA with double buffering, bit timing math, buffer layout, DMA half/complete callbacks, and a set-pixel function. Let me write a complete, well-documented module.
+
+Key design: WS2812B bit timing: T0H ~400ns, T1H ~850ns, period 1.25µs (800kHz), reset >50µs low.
+
+Approach: generate a PWM with period corresponding to 1.25 µs, and set CCR (duty) per bit to get 0 or 1. DMA feeds the CCR register (TIM3->CCR1) with a buffer of 32-bit values (or 16-bit). Buffer layout: for each LED bit, two words (or two halfwords): one for "0" duty, one for "1" duty. So 24 bits per pixel × 2 entries = 48 entries per pixel. Each entry is the CCR value.
+
+Alternatively, precompute a "template" buffer per bit value. A common trick: use a lookup table so buffer contains for each bit: value for 0, value for 1. DMA circular mode, transferring 24*N*2 entries. Use TIM3 update event / DMA in circular mode so it repeats.
+
+Careful: DMA writes to CCR1 directly, and the "0"/"1" values need to be the compare values. For high-frequency: TIM clock e.g. 84 MHz? Let's choose timer clock 150 MHz? Keep it configurable. Let's pick TIM3 on APB1 with timer clock = 2× PCLK1. Provide macros.
+
+Simplest robust: TIM3 CH1 (PA6) or CH2 (PB0)? TIM3_CH1 = PA6, TIM3_CH2 = PB0. Let's use CH1/PA6 as an example, configurable.
+
+Bit period: 1.25 µs. With timer clock 84 MHz? If ARR = period_ticks - 1. For 1.25µs at 84MHz → 105 ticks. Hmm, better choose a timer clock giving nice numbers. Let's use TIM3 clock = 105 MHz? Not standard. Let me just do
+
+I have thought about this long enough; time to give my answer.
+# WS2812B Driver for STM32F4 (TIM3 + DMA Double Buffering)
+
+## Bit Timing Analysis
+
+WS2812B protocol at 800 kHz:
+
+```
+Bit period: 1.25 µs
+  T0H: ~400 ns (logic 0 high time)
+  T0L: ~850 ns
+  T1H: ~850 ns (logic 1 high time)
+  T1L: ~400 ns
+Reset:  >50 µs low (latch)
+```
+
+## Buffer Layout (Double Buffer)
+
+```
+┌─────────────────────────────────────────────┐
+│  Buffer Half 0 (DMA currently reading)      │
+│  ┌──────────┬──────────┬─────┬──────────┐   │
+│  │ Pixel 0  │ Pixel 1  │ ... │ Pixel N-1│   │
+│  │24 bits×2 │24 bits×2 │     │24 bits×2 │   │
+│  └──────────┴──────────┴─────┴──────────┘   │
+│    = NLED × 48 uint16_t entries             │
+├─────────────────────────────────────────────┤
+│  Buffer Half 1 (CPU writes new frame)       │
+│  (same layout)                              │
+└─────────────────────────────────────────────┘
+```
+
+Each pixel = 24 entries of **2 timer ticks each** (pre-scaled for 0/1 duty), repeated 2× to fill the full half-buffer. Total half-buffer = `NLED × 48` entries.
+
+## Complete Module
+
+### `ws2812b.h`
+
+```c
+#ifndef WS2812B_H
+#define WS2812B_H
+
+#include <stdint.h>
+
+/* ── Configuration ─────────────────────────────────────────────── */
+
+#ifndef WS2812B_NLED
+#define WS2812B_NLED   64          /* Number of LEDs in strip         */
+#endif
+
+/* TIM3 clock is typically 84 MHz on STM32F4 (APB1 timer

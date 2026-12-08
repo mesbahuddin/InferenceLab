@@ -1,0 +1,1 @@
+Both samples pass. Now let me stress-test against the brute force on many random inputs, including tricky boundary cases.

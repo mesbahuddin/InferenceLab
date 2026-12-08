@@ -1,0 +1,44 @@
+The user is asking for a C module for the STM32F4: driving WS2812B LEDs with TIM3 PWM + DMA. Things to include:
+
+1. Bit timing calculation: WS2812B protocol: T0H ~400ns, T1H ~800ns, period ~1.25µs (800kHz). Bit encoding via duty: 0 = high duty ~32% (e.g., count = period * 0.4), 1 = ~64% (0.8µs/1.2µs). Common approach: timer clock such that period = 1.3µs, resolution of… Typical example: 84MHz timer, prescaler such that 1 tick = 12.5ns → period 104 ticks (1.3µs), T0H = 32 (400ns), T1H = 64 (800ns). Alternatively 1 tick 10ns: period 120, T0H=40, T1H=80? But 800ns+… period 1.2µs is fine (within tolerance, reset is >50µs). Pick timer tick 12.5ns: 84 MHz clock (typical for APB1 timer on 168MHz STM32F4? Actually on F401 APB1 timer clock is often 84MHz). Let me compute generically: TIM3 is on APB1, timer clock = 84 MHz. Prescaler 0, tick = 11.9ns. Period = 1.3µs → ARR = 103 (counting 104 ticks? ARR is 0-based: period = ARR+1). Use 12.5 ns granularity: tick 80 MHz? Simpler: use timer clock 84MHz, prescaler = 0, tick ~11.905 ns. Then:
+
+- Bit period 1.25µs → 105 ticks.
+- T0H 400ns → 33.6 → 34 ticks (~405ns)
+- T1H 800ns → 67.2 → 67 (~797ns)
+
+Or use
+
+I have thought about this long enough; time to give my answer.
+# WS2812B Driver: TIM3 PWM + DMA (STM32F4, HAL)
+
+## 1. The core concept
+
+WS2812B data is a clockless 800 kHz protocol encoded in pulse widths:
+
+| Bit | High time | Low time |
+|-----|-----------|----------|
+| 0   | ~400 ns   | ~850 ns  |
+| 1   | ~800 ns   | ~450 ns  |
+| Reset | >50 µs low | —      |
+
+The trick: **generate a free-running PWM at the bit period, and use DMA to stream a pre-computed buffer of CCR values.** Each PWM period, the timer hardware latches a new CCR, so the duty cycle *is* the bit. DMA pushes one 16-bit word per bit — the CPU does nothing during transmission.
+
+### The timing maths
+
+Assumptions (verify against your clock tree — `HAL_RCC_GetClockInfo` or CubeMX will tell you):
+
+- Timer clock: **84 MHz** (APB1 timer clock on a 168 MHz F401)
+- Tick period: 1/84 MHz ≈ **11.9 ns**
+- Bit period: 1.25 µs → **ARR = 104** (105 ticks ≈ 1.25 µs ✓)
+
+| Bit | Duty | CCR value | High time |
+|-----|------|-----------|-----------|
+| 0   | 32%  | `T0H = 32`  | 32 × 11.9 = **381 ns** ✓ |
+| 1   | 64%  | `T1H = 64`  | 64 × 11.9 = **762 ns** ✓ |
+
+These sit comfortably inside the datasheet windows (T0H 220–580 ns, T1H 580–1000 ns).
+
+### Encoding GRB order
+
+WS2812B wants **G, R, B** per pixel, MSB first. I encode once into a static buffer, then flip buffers:
+

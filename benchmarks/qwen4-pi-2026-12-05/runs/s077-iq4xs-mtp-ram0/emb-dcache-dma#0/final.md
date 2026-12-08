@@ -1,0 +1,5 @@
+Done. Wrote `answer.md` explaining:
+
+- **Why it happens**: The Cortex-M7 DCache is CPU-side only; DMA is a bus master that reads/writes AXI SRAM directly. TX fails because CPU writes to `tx_buf` may still be dirty in cache (DMA reads stale RAM); RX appears stale because old cache lines aren't invalidated when DMA writes RAM.
+- **Fix**: `SCB_CleanDCache_by_Addr(tx_buf, size)` after filling TX buffer and before starting TX DMA; `SCB_CleanInvalidateDCache_by_Addr(rx_buf, size)` after RX completes, before the CPU reads.
+- **Buffer requirement**: 32-byte (cache-line) aligned buffers with sizes rounded up to whole cache lines, since maintenance operates on whole lines — otherwise adjacent variables sharing the edge lines get corrupted/discarded on invalidation. Also noted the MPU non-cacheable region alternative and the streaming-RX partial-invalidation nuance.

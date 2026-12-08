@@ -78,6 +78,13 @@ ENGINES = {"unsloth": unsloth_cmd, "strata-mtp": lambda: strata_cmd("strata-gguf
     # file as published on engine 0.1.74 + Niko1221/Strata#7896 built here (gsqpr); configs in ..\qwen4-gsq-2026-12-06
     "strata-gsq8d-mtp": lambda: gsq_strata_cmd("strata-gsq8d-int8-mtp-128k"),
     "strata-gsqpr-mtp": lambda: gsq_strata_cmd("strata-gsqpr-int8-mtp-128k"),
+    # Strata 0.2.29 / engine 0.1.77 (2026-12-08): GSQ-RCO IQ3_XXS as published (7 Dec MTP update) with DFlash2, and
+    # UD-IQ4_XS with MTP on the same engine and server; see ..\qwen4-strata-0.2.29-2026-12-08
+    "s077-gsq-df2": lambda: s029_cmd("s077-gsq-df2"),
+    "s077-gsq-mtp": lambda: s029_cmd("s077-gsq-mtp"),
+    "s077-iq4xs-mtp": lambda: s029_cmd("s077-iq4xs-mtp"),
+    "s077-iq4xs-df2": lambda: s029_cmd("s077-iq4xs-df2"),
+    "s077-iq4xs-mtp-ram0": lambda: s029_cmd("s077-iq4xs-mtp-ram0"),  # STRATA_RAM_KEEP_GIB=0: expert arena in RAM
     # the 5 Dec strata-mtp setup again, unchanged, as a fresh run (2026-12-07): new rows and run folders
     "strata-mtp-r2": lambda: strata_cmd("strata-gguf-int8-mtp-128k"),
     # orchestrated (2026-12-07): Claude Code plans and checks with read-only tools, and hands all writing and running
@@ -129,6 +136,15 @@ ORCH_HINT_PROMPT = ("Read TASK.md in the current folder and get the task done. Y
 def gsq_strata_cmd(case):
     cmd = strata_cmd(case)
     cmd[cmd.index("--config") + 1] = str(HERE.parent / "qwen4-gsq-2026-12-06" / "configs" / f"{case}.json")
+    return cmd
+
+
+def s029_cmd(case):
+    """Strata 0.2.29 (2026-12-08): engine 0.1.77 started by 0.2.29's serve/server.py (it knows Qwen4 DFlash2);
+    configs in ..\\qwen4-strata-0.2.29-2026-12-08\\configs."""
+    cmd = strata_cmd(case)
+    cmd[cmd.index(str(STRATA_SERVER))] = str(LAB / "downloads/strata-0.2.29/src/terminal/serve/server.py")
+    cmd[cmd.index("--config") + 1] = str(HERE.parent / "qwen4-strata-0.2.29-2026-12-08" / "configs" / f"{case}.json")
     return cmd
 
 

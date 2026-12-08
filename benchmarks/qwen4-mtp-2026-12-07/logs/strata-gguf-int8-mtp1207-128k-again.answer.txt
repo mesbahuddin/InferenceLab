@@ -1,0 +1,49 @@
+The user is asking for a C module for the STM32F4: driving WS2812B LEDs with TIM3 PWM + DMA. WS2812B protocol: bit period 1.25µs, 0 = high 0.4µs, 1 = high 0.8µs (tolerance ±150ns). 24 bits per pixel in GRB order, MSB first. PWM approach: set the timer's period to N counts, and the pulse width via CCR. The DMA buffer stores CCR values; to transfer one period's worth of bits per bit time... Actual typical approach: PWM with update events triggering DMA requests — for each PWM period (bit time) DMA loads the next CCR value. So the timer is in single-shot mode... Actually, TIM3 with DMA burst mode? The common technique: timer configured so the update event triggers DMA transfers of CCR values, and the DMA buffer contains one value per bit. Period = 1.25µs. DMA in circular (or half/complete) mode for double buffering.
+
+Design:
+- Clock example: 168 MHz, APB1 timer clock 84 MHz. Timer prescaler so that counter tick = 8 MHz (0.125µs)? Period 1.25µs = 10 counts at 8MHz? Too coarse. Better: tick 64 MHz (prescaler 1), period 80 counts (1.25µs). Bit widths: T0H 0.4µs = 25.6 → 26, T1H 0.8µs = 51.2 → 51. Or use 32 MHz: 1.25µs = 40 counts; T0H = 13 (0.406), T1H = 26 (0.8125). Hmm, 26 counts = 0.8125µs, within 0.8±0.15 so OK. Use tick 64MHz? Prescaler must be integer: 84MHz/2=42? APB1 timer clock is 84MHz on F4. Prescaler options: /1 → 84MHz, period 105 counts per 1.25µs. T0
+
+I have thought about this long enough; time to give my answer.
+# WS2812B Driver for STM32F4 (TIM3 + DMA)
+
+## Concept
+
+The WS2812B protocol requires:
+- **Bit period:** 1.25 µs (800 kHz)
+- **Bit '0':** ~0.40 µs high
+- **Bit '1':** ~0.80 µs high
+- **Data order:** GRB per pixel, MSB first
+
+We configure TIM3 in PWM mode with a **1.25 µs period**, and a DMA transfer completes **one DMA request per PWM cycle**. Each DMA buffer entry is a preload value for TIM3_CCR3 — effectively one PWM period per array element. The array is filled by expanding pixels into pulse-width codes at the pixel level (not per-bit), so a 100-LED strip needs 100 entries per half-buffer, not 2400.
+
+## Clock assumptions
+
+Assuming a **168 MHz SYSCLK** with **APB1 timer clock = 84 MHz**:
+- Prescaler = 0 → counter ticks at 84 MHz
+- Period = 84 MHz × 1.25 µs = **105 counts**
+- T0H ≈ 0.40 µs → **34 counts** (0.405 µs)
+- T1H ≈ 0.80 µs → **67 counts** (0.798 µs)
+
+All within the WS2812B ±150 ns tolerance.
+
+## `ws2812b.h`
+
+```c
+#ifndef WS2812B_H
+#define WS2812B_H
+
+#include <stdint.h>
+
+#define WS2812B_MAX_LEDS   512
+
+/* Double-buffer size: one entry per LED per half. */
+#define WS2812B_HALF_LEN   WS2812B_MAX_LEDS
+
+typedef enum {
+    WS2812B_OK = 0,
+    WS2812B_ERR_PARAM,
+    WS2812B_ERR_BUSY
+} ws2812b_status_t;
+
+void     ws2812b_init(void);
+void     ws2

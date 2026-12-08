@@ -1,0 +1,3 @@
+All samples pass. Solution is in `solution.py`:
+
+**Approach:** Augment `s` to `t = '1' + s + '1'`, then parse `t` into runs. Removing an interior '1' block of length `L` (surrounded by zero blocks of lengths `a` and `b`) loses `L` ones but merges the zeros into a block of `a + L + b` that can then be filled, for a net gain of `a + b`. So the answer is `(number of 1s in s) + max(a + b)` over interior '1' blocks. Runs are parsed in one pass, so it's O(n) — handles n = 10⁵ easily (measured ~9ms for a 10⁵ random string).

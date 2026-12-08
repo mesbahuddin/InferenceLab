@@ -1,0 +1,39 @@
+The user is asking for a C module for the STM32F4: driving WS2812B LEDs with TIM3 PWM + DMA. Things to include:
+
+1. Bit timing calculation: WS2812B — T0H ~400ns, T1H ~800ns, bit period ~1.2µs (1.25µs ± tolerance), reset ≥50µs. Timer clock: calculate prescaler/ARR to get, say, a 2.4MHz PWM period (416.67ns resolution)… a common approach is to set the timer frequency to e.g. 2.4 MHz with 8 ticks per period for fine resolution, or 1 bit = 2 ticks? Typical example: timer clock 72 MHz… on F4, e.g. APB1 timer clock is 72 MHz (on some boards 84/168). Pick a 2.4 MHz timer tick: prescaler so tick = 2.4 MHz, ARR for bit period = 1.25µs → 3 ticks per bit? At 2.4 MHz, 1 tick = 416.67 ns. Bit period 1.2µs = 2.88 ticks — not clean. Better approach: timer frequency 8 MHz (125 ns tick). Bit = 1.25 µs = 10 ticks. T0H = 0.4 µs = 3.2 → 3 ticks (375ns), T1H = 0.8 µs = 6.4 → 6 ticks (750ns). Hmm, tolerance: WS2812B spec T0H 400±150ns, T1H 800±150ns. 375ns is within 250-550, OK. 750ns is within 650-950, OK. Alternative: 6.4 MHz tick (156.25ns), bit = 8 ticks (1.25µs), T0H = 2.5 → 3 ticks (469ns), T1H = 5.125 → 5 ticks (781ns). That's 5 or 3: good. Use 6
+
+I have thought about this long enough; time to give my answer.
+# WS2812B Driver: TIM3 PWM + DMA (STM32F4, double-buffered)
+
+## How it works (the core idea)
+
+WS2812B bits are defined by pulse *width*, not duty cycle:
+
+| Bit | T0H | T1H | Period | Reset |
+|-----|-----|-----|--------|-------|
+| Min | 220 ns | 580 ns | ~1.25 µs | >50 µs |
+| Typ | 400 ns | 850 ns | 1.25 µs | 50+ µs |
+| Max | 580 ns | 1000 ns | — | — |
+
+Instead of transmitting bytes over SPI, we **pre-compute the duty cycles for every bit into a RAM buffer**, and let TIM3 + DMA stream those duty values into the CCR register. The buffer layout is one entry **per bit** (24 per pixel):
+
+```
+Buffer: [bit0_msb..bit0_lsb][bit1_msb..bit1_lsb]...[bit23_msb..bit23_lsb]
+         <------ pixel 0 ----->  <------ pixel 1 ----->   ...
+```
+
+- A **1** bit → CCR = `CCR_T1H` (long pulse)
+- A **0** bit → CCR = `CCR_T0H` (short pulse)
+- DMA length = `24 × num_pixels`, so one transfer = exactly one frame.
+
+---
+
+## Bit timing maths
+
+Assume `TIM3` is clocked at **`f_tim`** (e.g. 84 MHz on an F401, check your clock tree).
+
+```
+Timer tick period   = 1 / f_tim
+Bit period target   = 1.25 µs  →  ARR+1 = round(1.25µs × f_tim)
+T0H target = 0.40 µs  →  CCR_T0H = round(0.40µs × f_tim)
+T1H target = 0.85 µs  →  CCR_T1H = round(0.85

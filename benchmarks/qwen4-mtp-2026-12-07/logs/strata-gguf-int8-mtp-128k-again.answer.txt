@@ -1,0 +1,52 @@
+The user is asking for a C module for the STM32F4: driving WS2812B LEDs with TIM3 PWM + DMA. Things to include:
+
+1. Bit timing calculation
+2. Buffer layout
+3. Double buffering via DMA half/complete callbacks
+4. Function to set one pixel
+
+Key design decisions:
+
+WS2812B bit timing (typically 800 kHz ±150 ns… actually the WS2812B spec: T0H 400 ns ±150, T1H 800 ns ±150, bit period 1250 ns ±600… reset 50 µs):
+- T0: high ~400 ns, low ~850 ns
+- T1: high ~800 ns, low ~450 ns
+- Bit period: 1250 ns → 800 kHz
+
+For the STM32F4 (typical 168 MHz, APB1 timer clock 84 MHz… actually the TIM2–7 timer clock is 84 MHz when APB1 prescaler is 1). Use TIM3 in PWM mode 1 (counter < CCR → high). 84 MHz timer clock → 11.9 ns per tick.
+
+Bit period 1250 ns / 11.9 ns ≈ 105 ticks. Choose period = 105, so 800 kHz.
+
+T1H = 800 ns / 11.9 ≈ 67 ticks. T0H = 400 ns / 11.9 ≈ 34 ticks.
+
+Approach: DMA drives CCR3 from a pattern buffer. Each DMA transfer moves 2 halfwords per bit (ARR reload trick): in fact the classic technique is: 2 DMA transfers per bit — load CCR with the high value, then load ARR with period-1? A common technique: precompute a buffer of 2 uint16_t per bit: [CCR value, period value]? Actually the classic technique for WS2812 on STM32: use PWM mode 1 with ARR = period. DMA writes to CCR. Per bit: write T1H or T0H to CCR. But to keep the PWM output correct with DMA streaming, the DMA writes CCR at the
+
+I have thought about this long enough; time to give my answer.
+# WS2812B Driver for STM32F4 (TIM3 + DMA Double Buffer)
+
+This module uses **PWM Mode 1** where the timer counter (`CNT`) counts up, and the output is **HIGH while `CNT < CCR`**. DMA streams pre-encoded `CCR` values into TIM3. A shadow buffer allows the next frame to be prepared while DMA transmits the current one.
+
+## Assumptions & Bit Timing Math
+
+- **Timer:** TIM3 on APB1. Assuming a 168 MHz SYSCLK with standard clock tree, `TIM3_clk = 84 MHz`.
+- **Timer Clock Period:** 1 tick = $1 / 84\text{ MHz} \approx 11.9\text{ ns}$.
+- **Bit Period:** WS2812B requires $1.25\,\mu s \pm 600\text{ ns}$. We target exactly $1.25\,\mu s$.
+  - $\text{Period ticks} = 1250 / 11.9 \approx \mathbf{105}$
+- **Logic "1":** High for $800\text{ ns}$.
+  - $\text{CCR}_{1} = 800 / 11.9 \approx \mathbf{67}$
+- **Logic "0":** High for $400\text{ ns}$.
+  - $\text{CCR}_{0} = 400 / 11.9 \approx \mathbf{34}$
+
+> **⚠️ Critical:** If you change SYSCLK or APB1 prescaler, you *must* recalculate these constants. Verify with a logic analyzer; WS2812B tolerances are tight.
+
+## Module Header (`ws2812b.h`)
+
+```c
+#ifndef WS2812B_H
+#define WS2812B_H
+
+#include <stdint.h>
+
+/* ---- Configuration (adjust to your hardware) ---- */
+#define WS_NUM_LEDS        144          // Total LEDs in strip
+#define WS_TIM             TIM3
+#define WS_TIM_CHANNEL     TIM_CHANNEL_2  // PF8 on STM32F401/F411
