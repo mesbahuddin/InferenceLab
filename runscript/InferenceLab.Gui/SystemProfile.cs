@@ -87,14 +87,21 @@ internal sealed record Qwen4Tuning
     // without it the first request read its prompt at ~27 tok/s and decoded from ~35 tok/s (benchmarks\qwen4-2026-12-04).
     public int WarmUpTokens { get; init; } = 256;
     public string[] ExtraArgs { get; init; } = [];
-    // "strata": Strata 0.2.26's server and engine 0.1.74 on our own UD-IQ4_XS, prepared by
-    // benchmarks\qwen4-engines-2026-12-05\strata_prep.py (models\qwen4\strata). Since 2026-12-05 the default: 191 against
-    // 85 tok/s with MTP and 44/50 against 36/50 through Pi (benchmarks\qwen4-pi-2026-12-05). "llama": Unsloth llama.cpp
-    // b12966 with the settings above (FitTarget to WarmUpTokens), the engine before.
+    // "strata": Strata's server and engine (0.2.29 / 0.1.77 since 2026-12-08; 0.2.26 / 0.1.74 before) on our own
+    // UD-IQ4_XS, prepared by benchmarks\qwen4-engines-2026-12-05\strata_prep.py (models\qwen4\strata). Since 2026-12-05
+    // the default: 191 against 85 tok/s with MTP and 44/50 against 36/50 through Pi (benchmarks\qwen4-pi-2026-12-05).
+    // "llama": Unsloth llama.cpp b12966 with the settings above (FitTarget to WarmUpTokens), the engine before.
     public string Engine { get; init; } = "strata";
     public string StrataKv { get; init; } = "int8";
-    // The MTP drafter built from the GGUF's own MTP layer (mtp-rt-<quant>), --spec 3.
+    // The MTP drafter built from the GGUF's own MTP layer, --spec 3. A folder under models\qwen4\strata; empty means
+    // mtp-rt-<quant>. The 1207 drafter (Qwen's 7 Dec MTP update) was ~6% faster (benchmarks\qwen4-mtp-2026-12-07).
     public bool StrataMtp { get; init; } = true;
+    public string? StrataMtpDrafter { get; init; } = "mtp-rt-UD-IQ4_XS-1207";
+    // The GSQ profile's trunk and pack under models\qwen4\strata (trunk40-<name>.gguf, pack-<name>), from gsq_prep.py.
+    public string GsqWeights { get; init; } = "GSQ-IQ3_XXS-1208";
+    // STRATA_RAM_KEEP_GIB for the engine: 0 lets the expert arena use all free RAM, as before 0.2.29; null keeps the
+    // 0.2.29 server's Windows rule (a fifth of the RAM, 5-8 GiB), which halved UD-IQ4_XS speed on a 32 GB PC.
+    public int? StrataRamKeepGib { get; init; } = 0;
     // Pictures through strata-vision.exe with the mmproj above, on the CPU.
     public bool StrataVision { get; init; } = true;
     public string[] StrataExtraArgs { get; init; } = [];
@@ -149,9 +156,9 @@ internal sealed record SystemProfile
             Name = "RTX 3060 (12 GB)",
             GpuMatch = ["RTX 3060"],
             Description = "12 GB VRAM · 6-core Ryzen 5 3600 · 32 GB DDR4",
-            DisabledProfiles = ["qwen-gyro"],
+            DisabledProfiles = ["qwen-gyro", "qwen4-35b-gsq"],
             InklingQ4 = new(),
-            Qwen4 = new() { KvType256k = "q8_0" },
+            Qwen4 = new() { KvType256k = "q8_0", StrataMtpDrafter = "" },
             QwenGyro = new() { PoolWorkers = null },
         },
         new()

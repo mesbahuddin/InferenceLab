@@ -33,7 +33,7 @@ internal sealed class EngineStats : IDisposable
     {
         "qwen4-35b" when system.Qwen4.UsesStrata => new EngineStats(Kind.Strata, enginePort),
         "inkling-q4" or "qwen4-35b" => new EngineStats(Kind.Llama, enginePort),
-        "qwen-gyro" => new EngineStats(Kind.Strata, enginePort),
+        "qwen-gyro" or "qwen4-35b-gsq" => new EngineStats(Kind.Strata, enginePort),
         _ => null,
     };
 

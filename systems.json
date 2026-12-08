@@ -7,7 +7,8 @@
       "name": "RTX 3060 (12 GB)",
       "gpuMatch": ["RTX 3060"],
       "description": "12 GB VRAM · 6-core Ryzen 5 3600 · 32 GB DDR4",
-      "disabledProfiles": ["qwen-gyro"],
+      // GSQ isn't prepared on this PC yet (gsq_prep.py, ~15.5 GB download).
+      "disabledProfiles": ["qwen-gyro", "qwen4-35b-gsq"],
       "inklingQ4": {
         "fitTarget": 768,
         "kvType64k": "q4_0",
@@ -32,7 +33,10 @@
         "strataKv": "int8",
         "strataMtp": true,
         "strataVision": true,
-        "strataExtraArgs": ["--kv-grow", "--vram-reserve-mib", "256", "--no-coupled-draft"]
+        "strataExtraArgs": ["--kv-grow", "--vram-reserve-mib", "256", "--no-coupled-draft"],
+        // "" = mtp-rt-UD-IQ4_XS until the 1207 drafter is built here (qwen4_mtp_rt.py on the 7 Dec part 1).
+        "strataMtpDrafter": "",
+        "strataRamKeepGib": 0
       }
     },
     {
@@ -64,7 +68,12 @@
         "strataKv": "int8",
         "strataMtp": true,
         "strataVision": true,
-        "strataExtraArgs": []
+        "strataExtraArgs": [],
+        // The 7 Dec MTP update's drafter (~6% faster) and the GSQ profile's trunk/pack under models\qwen4\strata.
+        "strataMtpDrafter": "mtp-rt-UD-IQ4_XS-1207",
+        "gsqWeights": "GSQ-IQ3_XXS-1208",
+        // 0: the expert arena may use all free RAM (0.2.29's default rule halved UD-IQ4_XS speed on 32 GB).
+        "strataRamKeepGib": 0
       },
       "qwenGyro": {
         "poolWorkers": 15,

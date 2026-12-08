@@ -7,15 +7,18 @@ internal enum ThinkingLevel { Default, Off, Low, Medium, High, Max }
 
 internal sealed record Profile(string Id, string Title, string Engine, string Description, string ModelId)
 {
-    internal bool HasBrowserChat => Id is "inkling-q4" or "qwen4-35b" or "qwen-gyro";
-    internal bool SupportsThinkingOff => Id is "qwen4-35b" or "qwen-gyro";
+    // Qwen4 has two profiles: UD-IQ4_XS (Strata or llama.cpp) and GSQ-RCO IQ3_XXS (Strata only).
+    internal bool IsQwen4 => Id is "qwen4-35b" or "qwen4-35b-gsq";
+    internal bool IsQwen4Gsq => Id == "qwen4-35b-gsq";
+    internal bool HasBrowserChat => IsQwen4 || Id is "inkling-q4" or "qwen-gyro";
+    internal bool SupportsThinkingOff => IsQwen4 || Id is "qwen-gyro";
     // Max is the long-reasoning budget for hard coding. It exists only for Inkling, whose other levels cap thinking at
     // 64-2048 tokens; Qwen already reaches 8K+ at High.
     internal bool SupportsThinkingMax => Id is "inkling-q4";
     internal const int InklingMaxThinkingBudget = 24576;
     // 256K only for Qwen4: only 10 of its 40 layers keep a KV cache, and it found all eight facts at ~240K tokens with
     // f16 and q8_0 KV (benchmarks\qwen4-longctx-2026-12-04). The other models' KV would not fit.
-    internal bool Supports256k => Id == "qwen4-35b";
+    internal bool Supports256k => IsQwen4;
     // Injected when thinking hits its budget (launcher or per-request), so the model writes its answer or tool call
     // instead of ending the turn empty. Without it, Inkling stopped silently after 8K tokens of drafting in its thinking.
     private const string BudgetMessage = "I have finished planning. Now I will write the complete response and tool calls.";
@@ -26,6 +29,10 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         // Qwen4-35B-A3B (3B active, n-gram "engram" table read from the SSD on demand). Added 2026-12-04 on Unsloth's
         // llama.cpp; on Strata + MTP since 2026-12-05 (systems.json "engine" can switch a system back to "llama").
         new("qwen4-35b", "Qwen4 35B-A3B · IQ4_XS", StrataQwen4Engine, "Agentic coding, tools and images", "qwen4-35b-a3b"),
+        // GSQ-RCO IQ3_XXS (8 Dec part 1), added 2026-12-08: writes ~220 tok/s against ~185 for IQ4_XS (more experts fit
+        // on the GPU), but scored 38/50 through Pi against 40-44 and wrote more tokens (benchmarks\qwen4-strata-0.2.29-2026-12-08).
+        // Same model id, so Pi's providers work unchanged.
+        new("qwen4-35b-gsq", "Qwen4 35B-A3B · GSQ IQ3_XXS", StrataQwen4Engine, "Faster writing, slightly less accurate", "qwen4-35b-a3b"),
         new("qwen-gyro", "Qwen 3.8 Flash-Next · Gyro-S", "Strata + DFlash2", "General work and long documents", "qwen3.8-flash-next-gyro-gyro-s"),
     ];
 
@@ -36,7 +43,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
     internal string EngineFor(SystemProfile system) =>
         Id == "qwen4-35b" ? (system.Qwen4.UsesStrata ? StrataQwen4Engine : LlamaQwen4Engine) : Engine;
 
-    internal bool UsesStrata(SystemProfile system) => Id == "qwen-gyro" || (Id == "qwen4-35b" && system.Qwen4.UsesStrata);
+    internal bool UsesStrata(SystemProfile system) => Id == "qwen-gyro" || IsQwen4Gsq || (Id == "qwen4-35b" && system.Qwen4.UsesStrata);
 
     // A request the launcher sends after load, before it reports Ready, or null for none. Qwen4's llama.cpp engine sets
     // up each expert the first time it is used; a short prompt with a 256-token answer reaches full speed in about 9 s.
@@ -102,7 +109,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             ]);
         }
 
-        if (Id == "qwen4-35b" && system.Qwen4.UsesStrata)
+        if (IsQwen4Gsq || (Id == "qwen4-35b" && system.Qwen4.UsesStrata))
             return PrepareQwen4Strata(lab, system, context, thinking, runDirectory, address);
 
         if (Id == "qwen4-35b")
@@ -176,10 +183,11 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         ]);
     }
 
-    // Qwen4 on Strata 0.2.26 outside the Strata app, as in benchmarks\qwen4-engines-2026-12-05: the 0.2.26 server
-    // (engines\strata-terminal-0.2.26, from the v0.2.26 source) on the Strata app's bundled Python, engine 0.1.74's
-    // strata.exe (qwen4exp) on the files strata_prep.py made from our GGUF (models\qwen4\strata). The engine flags are the
-    // measured ones; the server adds --mtp/--spec from the qwen4_mtp keys and --vision from the vision section.
+    // Qwen4 on Strata outside the Strata app, as in benchmarks\qwen4-strata-0.2.29-2026-12-08: the 0.2.29 server
+    // (engines\strata-terminal-0.2.29, from the v0.2.29 source) on the Strata app's bundled Python, engine 0.1.77's
+    // strata.exe (qwen4exp) on the files strata_prep.py / gsq_prep.py made from our GGUFs (models\qwen4\strata). The
+    // engine flags are the measured ones; the server adds --mtp/--spec from the qwen4_mtp keys and --vision from the
+    // vision section. Until 2026-12-08 this was the 0.2.26 server with engine 0.1.74 (same speed with MTP).
     private EngineLaunch PrepareQwen4Strata(string lab, SystemProfile system, int context, ThinkingLevel thinking,
         string runDirectory, string[] address)
     {
@@ -190,14 +198,21 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         var prepared = Path.Combine(q, "strata");
         var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
         var python = ResolveStrataPython(local, Path.Combine(local, "Strata", "components"));
-        var terminal = Path.Combine(engines, "strata-terminal-0.2.26");
+        // Falls back to the 0.2.26 server on a PC that hasn't installed 0.2.29 yet (the RTX 3060 one).
+        var terminal = new[] { "strata-terminal-0.2.29", "strata-terminal-0.2.26" }
+            .Select(d => Path.Combine(engines, d))
+            .FirstOrDefault(d => File.Exists(Path.Combine(d, "serve", "server.py"))) ?? Path.Combine(engines, "strata-terminal-0.2.29");
         var server = RequiredFile(Path.Combine(terminal, "serve", "server.py"));
-        var strata = ResolveEngineFile(engines, Path.Combine("strata-q4-lite-0.1.74-cuda13", "strata.exe"), "strata-q4-lite-*", "strata.exe");
-        var trunk = RequiredFile(Path.Combine(prepared, $"trunk40-{t.Quant}.gguf"));
-        var pack = Path.Combine(prepared, $"pack-{t.Quant}");
+        var strata = ResolveEngineFile(engines, Path.Combine("strata-q4-lite-0.1.77-cuda13", "strata.exe"), "strata-q4-lite-*", "strata.exe");
+        // The trunk and expert pack: GSQ's own for the GSQ profile; the PLE/engram table (part 2) is the same in both.
+        var weights = IsQwen4Gsq ? t.GsqWeights : t.Quant;
+        var trunk = RequiredFile(Path.Combine(prepared, $"trunk40-{weights}.gguf"));
+        var pack = Path.Combine(prepared, $"pack-{weights}");
         var tokenizer = Path.Combine(pack, "tokenizer");
         if (!Directory.Exists(tokenizer))
-            throw new DirectoryNotFoundException($"Missing the Strata pack for Qwen4 (run strata_prep.py prep)\n{tokenizer}");
+            throw new DirectoryNotFoundException(IsQwen4Gsq
+                ? $"Missing the Strata pack for Qwen4 GSQ (run benchmarks\\qwen4-strata-0.2.29-2026-12-08\\gsq_prep.py)\n{tokenizer}"
+                : $"Missing the Strata pack for Qwen4 (run strata_prep.py prep)\n{tokenizer}");
         var profile = RequiredFile(Path.Combine(prepared, "expert-profile-40x256.bin"));
         var ple = RequiredFile(Path.Combine(q, t.Quant, $"Qwen4-35B-A3B-{t.Quant}-00002-of-00002.gguf"));
         string[] args = [
@@ -216,14 +231,20 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
         var config = new Dictionary<string, object?>
         {
             ["exe"] = strata, ["args"] = args, ["cwd"] = terminal, ["tokenizer"] = tokenizer,
-            ["model_name"] = $"qwen4-35b-a3b-{t.Quant.ToLowerInvariant()}", ["arch"] = "qwen4exp_q4_lite",
+            ["model_name"] = $"qwen4-35b-a3b-{weights.ToLowerInvariant()}", ["arch"] = "qwen4exp_q4_lite",
             ["log"] = Path.Combine(runDirectory, "engine.log"), ["lib_dirs"] = Array.Empty<string>(), ["parallel"] = 1,
             ["host"] = "127.0.0.1", ["open_browser"] = false, ["drafting"] = "off",
             ["effort"] = effort, ["thinking"] = effort == "off" ? "off" : "on",
         };
+        // 0.2.29 asks the engine to keep a fifth of the RAM free on Windows (7 GiB on 32 GB). The UD-IQ4_XS expert arena
+        // (16.25 GiB) then doesn't fit and the engine reads experts from the files: long replies fell from ~210 to 92 tok/s.
+        // StrataRamKeepGib 0 turns that off; null leaves the server's rule.
+        if (t.StrataRamKeepGib is { } keep)
+            config["env"] = new Dictionary<string, string> { ["STRATA_RAM_KEEP_GIB"] = keep.ToString(invariant) };
         if (t.StrataMtp)
         {
-            var drafter = Path.Combine(prepared, $"mtp-rt-{t.Quant}");
+            // GSQ has no MTP layer of its own; it uses UD-IQ4_XS's drafter (benchmarks\qwen4-strata-0.2.29-2026-12-08).
+            var drafter = Path.Combine(prepared, string.IsNullOrWhiteSpace(t.StrataMtpDrafter) ? $"mtp-rt-{t.Quant}" : t.StrataMtpDrafter);
             RequiredFile(Path.Combine(drafter, "dense.bin"));
             config["qwen4_mtp"] = drafter;
             config["qwen4_mtp_mode"] = "on";
@@ -264,7 +285,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             RequiredFile(Path.Combine(components, "engine", "0.1.70-windows-x86_64-cuda-cuda13", "strata.exe")));
     }
 
-    // Qwen4 on Strata uses its own v0.2.26 server and 0.1.74 engine, so it only needs Strata's bundled Python
+    // Qwen4 on Strata uses its own v0.2.29 server and 0.1.77 engine, so it only needs Strata's bundled Python
     // and should not require the 0.1.70 Gyro-S engine binary to be installed.
     private static string ResolveStrataPython(string local, string components)
     {
