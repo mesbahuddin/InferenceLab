@@ -1,0 +1,11 @@
+﻿[opus-solo] lcb-abc392_d#0: fail  17 s  turns 4  out 0  worker calls 0  claude out 1594  
+[opus-solo] lcb-abc394_c#0: PASS  23 s  turns 5  out 0  worker calls 0  claude out 1236  
+[opus-solo] lcb-3795#0: PASS  12 s  turns 4  out 0  worker calls 0  claude out 1113  
+[opus-solo] lcb-abc389_f#0: PASS  76 s  turns 6  out 0  worker calls 0  claude out 3597  
+[opus-solo] emb-printf#0: fail  36 s  turns 7  out 0  worker calls 0  claude out 3762  
+[opus-solo] emb-nvic-priority#0: PASS  22 s  turns 4  out 0  worker calls 0  claude out 2318  
+[opus-solo] emb-assert-side-effect#0: PASS  26 s  turns 7  out 0  worker calls 0  claude out 2566  
+[opus-solo] s2-dma-uart#0: fail  234 s  turns 17  out 0  worker calls 0  claude out 24631  
+[opus-solo] s2-freertos-bugs#0: PASS  62 s  turns 4  out 0  worker calls 0  claude out 7069  
+[opus-solo] s2-hardfault-null#0: PASS  52 s  turns 3  out 0  worker calls 0  claude out 5605  
+[opus-solo] repo-cobs#0: PASS  40 s  turns 10  out 0  worker calls 0  claude out 4338  

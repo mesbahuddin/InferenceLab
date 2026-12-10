@@ -1,0 +1,5 @@
+I wrote `solution.py`. It gives the expected output on both sample tests, and on a maximum-size random input (100 dice with 1,000 faces each) it finished in about 0.2 seconds.
+
+**How it works:** for two dice i and j, the chance they show the same number is the sum, over every number v, of (share of i's faces showing v) × (share of j's faces showing v). The program builds a table with one row per die and one column per distinct number, where each cell is that share. Multiplying the table by its own transpose gives the probability for every pair in one step. It then ignores each die paired with itself and prints the largest value.
+
+**One thing to check:** the program needs NumPy installed. If the grader only has plain Python, it will fail. A pure-Python version that compares each pair of dice by looking up the smaller die's numbers in the other's counts would also be fast enough, so I can switch to that if NumPy isn't available.

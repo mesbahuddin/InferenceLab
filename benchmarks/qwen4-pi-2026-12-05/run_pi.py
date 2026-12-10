@@ -95,7 +95,10 @@ ENGINES = {"unsloth": unsloth_cmd, "strata-mtp": lambda: strata_cmd("strata-gguf
     "orch-spec-strata-mtp": lambda: strata_cmd("strata-gguf-int8-mtp-128k"),
     # in between: specify and review only, but give hints (approach, then the algorithm or fix) once the local agent is
     # stuck: after a round it got wrong, or a call that ran into the 15-min limit it is asked to set
-    "orch-hint-strata-mtp": lambda: strata_cmd("strata-gguf-int8-mtp-128k")}
+    "orch-hint-strata-mtp": lambda: strata_cmd("strata-gguf-int8-mtp-128k"),
+    # baseline for the post's "a quarter of the cloud usage" (2026-12-10): Claude Code alone with its own write and
+    # shell tools, no local model and no engine started, on the same prompt Pi gets
+    "opus-solo": None}
 
 CLAUDE = Path(os.environ.get("ORCH_CLAUDE", ""))       # Claude Code CLI (the desktop app's copy has no PATH entry)
 ORCH_MODEL = os.environ.get("ORCH_MODEL", "sonnet")
@@ -306,6 +309,8 @@ def keep_tmp(events_path, since, dest):
 
 
 def start_engine(name):
+    if ENGINES[name] is None:                   # cloud only: no local server
+        return None, None
     for exe in ("llama-server.exe", "strata.exe", "strata-q4-lite.exe"):
         if exe.lower() in subprocess.run(["tasklist"], capture_output=True, text=True).stdout.lower():
             raise RuntimeError(f"{exe} is already running: close the launcher's model first")
@@ -319,6 +324,8 @@ def start_engine(name):
 
 
 def stop_engine(proc, log):
+    if proc is None:
+        return
     kill_tree(proc.pid)
     try:
         proc.wait(30)
@@ -340,6 +347,23 @@ def run_pi(work, events_path):
         proc = subprocess.Popen(cmd, cwd=work, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env)
         try:
             code = proc.wait(PI_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            kill_tree(proc.pid)
+            code = "timeout"
+    return code, round(time.perf_counter() - t0, 1)
+
+
+def run_solo(work, run_dir):
+    """Claude Code alone (the opus-solo baseline): its own Read/Write/Edit/Glob/Grep/Bash/PowerShell, no MCP servers."""
+    tools = "Read,Write,Edit,Glob,Grep,Bash,PowerShell"
+    cmd = [str(CLAUDE), "-p", PROMPT, "--model", ORCH_MODEL, "--output-format", "stream-json", "--verbose",
+           "--no-session-persistence", "--setting-sources", "", "--strict-mcp-config", "--tools", tools,
+           "--allowedTools", tools]
+    t0 = time.perf_counter()
+    with open(run_dir / "orchestrator.jsonl", "w", encoding="utf-8") as out:
+        proc = subprocess.Popen(cmd, cwd=work, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+        try:
+            code = proc.wait(ORCH_TIMEOUT)
         except subprocess.TimeoutExpired:
             kill_tree(proc.pid)
             code = "timeout"
@@ -480,7 +504,11 @@ def main():
                 work.mkdir(parents=True)
                 {"lcb": setup_lcb, "emb": setup_emb, "repo": setup_repo}[t["kind"]](t, work)
                 t_start = time.time()
-                if engine.startswith("orch-"):
+                if engine == "opus-solo":
+                    code, wall = run_solo(work, run_dir)
+                    keep_tmp(run_dir / "orchestrator.jsonl", t_start - 1, run_dir / "tmp")
+                    ev = summarise_orch(run_dir)
+                elif engine.startswith("orch-"):
                     prompt = (ORCH_SPEC_PROMPT if engine.startswith("orch-spec-") else
                               ORCH_HINT_PROMPT if engine.startswith("orch-hint-") else ORCH_PROMPT)
                     code, wall = run_orch(work, run_dir, prompt)
@@ -507,7 +535,7 @@ def main():
                          if "orch" in ev else "")
                 print(f"[{engine}] {t['id']}#{s}: {'PASS' if row['pass'] else 'fail'}  {wall:.0f} s  turns {ev['turns']}  "
                       f"out {ev['output_tokens']}{extra}  {ev['errors'][:1] or ''}", flush=True)
-                if proc.poll() is not None:
+                if proc is not None and proc.poll() is not None:
                     raise RuntimeError("engine exited")
         finally:
             stop_engine(proc, log)

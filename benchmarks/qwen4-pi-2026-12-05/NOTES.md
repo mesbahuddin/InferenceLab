@@ -177,3 +177,35 @@ kept in `runs\_trial-orch-cmdbug-2026-12-07\` and `trial-orch-cmdbug.jsonl`; the
 best quality per hour, with Opus usage in the same range as C. C (hints only when stuck) is the cheapest on Opus at the
 same quality but takes 2.7x as long. B is the worst of both and is not worth using. Since the gain in all three comes
 from Opus's review and help rather than from Qwen solving alone, a cheaper senior (Sonnet) in C or A is the next thing to try.
+
+### Opus alone, for the "quarter of the usage" claim (2026-12-10)
+
+The post (bebu, 6 Dec: Gemini 4 Neon in Antigravity + Qwen4-35B over a custom MCP) measured 3% vs 12% of a 5-hour
+window on one Windows-XP-clone build, quality judged by eye. To check it here, engine `opus-solo`: Claude Code alone
+(CLI 2.1.341, Opus 5.5) with its own Read/Write/Edit/Glob/Grep/Bash/PowerShell, no MCP, Pi's one-line prompt, no local
+engine started. To keep it short, only the 11 tasks that failed in at least one earlier run, sample 0 (`run-solo.log`).
+The other columns are the same 11 rows from the earlier runs.
+
+| 11 hard tasks, sample 0 | Opus alone | A dictates | B spec only | C hints | Pi alone 5 / 7 Dec |
+|---|---|---|---|---|---|
+| Passed, grader false negatives counted | 9 | 10 | 10 | 10 | 7 / 7 |
+| Opus `cost_usd` | $2.08 | $1.76 (85%) | $2.04 (98%) | **$1.63 (78%)** | – |
+| Opus output tokens | 57.8K | 34.2K (59%) | 33.6K (58%) | **25.9K (45%)** | – |
+| Local output tokens | – | 66K | 398K | 335K | 59K / 158K |
+| Time | **10 min** | 14 min | 85 min | 46 min | 7 / 17 min |
+
+- **No 4x here: offloading saved 15–22% of Opus usage, at best (C).** Handing the code to Qwen roughly halves what Opus
+  writes, but most of the usage is Opus reading: the system prompt, TASK.md, the files and every round's results, re-read
+  each turn. Opus alone wrote little code on these tasks anyway (1–4K tokens on most), so there is little to move.
+- **The saving grows with the amount of code.** The one task where Opus alone wrote a lot (`s2-dma-uart`, 24.6K tokens,
+  $0.76) cost $0.42 in A and $0.31 in C. On the small coding tasks every mode costs the same $0.07–0.08, the floor of a
+  Claude Code session. The post's 4x comes from a build of thousands of lines, where writing dominates; it does not carry
+  over to short, reasoning-heavy tasks like ours.
+- **Quality: about the same as Opus alone.** 10/11 vs 9/11 is one run (`emb-printf`: Opus alone prints a `size_t` cast to
+  `unsigned long` with `%lu`, valid C but forbidden by the answer key; it passed the same task in its trial run). Opus
+  alone also imports numpy in `lcb-abc392_d`, the same failure as C, so that one is not Qwen's habit.
+- **Opus alone is the fastest** (10 min against 14 for A), since Opus writes faster than Qwen's agent runs, and it uses
+  no GPU.
+
+So for our kind of work the local worker buys a modest cut in subscription use (about a fifth with C, a seventh with
+A) at the same quality, for 1.4x (A) to 4.6x (C) the time. It pays off most on tasks that need a lot of code written.

@@ -158,3 +158,8 @@ A planner/reviewer lifts the local model from 43–44 to about 49 of 50. The sen
 fast as the local model alone; making the local model solve everything (B) costs 4.8x the time and more cloud usage,
 because every review round re-reads the whole conversation. Hinting only when stuck (C) used the least cloud.
 
+Against Opus alone (Claude Code with its own tools, no local worker) on the 11 hardest tasks, the pairs used 78–98% of
+Opus-alone's usage at about the same quality (10 vs 9 of 11): handing the code over halves what Opus writes, but most
+of the usage is Opus reading. The saving is large only when there is a lot of code to write (on one task Opus alone
+wrote 24.6K tokens and C cut its usage to 41%), so expect much less than the "4x" reported for whole-app builds.
+
