@@ -1,0 +1,4 @@
+Wrote `answer.md`. Summary:
+
+- **USART2 may use preemption priorities 0–5** (0 = highest, 15 = lowest). Priorities 6–15 are not allowed because the Cortex-M FreeRTOS port masks every interrupt with a numerically higher priority value than `configLIBRARY_MAX_SYSCALL_INTERRUPT_PRIORITY` (via BASEPRI) during critical sections, so those handlers must never call `xQueueSendFromISR()`.
+- **Call:** `HAL_NVIC_SetPriority(USART2_IRQn, 5);` — any 0–5 works; 5 is the standard choice (0 is legal but unnecessarily makes USART2 the top-priority interrupt). The call sets the preemption priority; the subpriority field is not what FreeRTOS masks.

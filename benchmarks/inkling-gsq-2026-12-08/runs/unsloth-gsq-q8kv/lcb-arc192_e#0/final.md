@@ -1,0 +1,5 @@
+Done. `solution.py` is a complete Python 3 program that reads `W H L R D U` from stdin and prints the number of possible paths modulo 998244353.
+
+**Approach:** The rectangular hole splits the town into four regions (above-band, right band, middle-bottom band, left strip). For the right region and above-band, the answer reduces to closed-form 2D sums of `F(x,y) = C(W-x+H-y+2, W-x+1) − 1` (paths starting at (x,y) in the full rectangle), evaluated with hockey-stick identities — no O(WH) work. The left and middle-bottom regions are handled by summing the "exit-up" and "exit-right" continuation terms with binomial identities, O(L + M + D) work. Precomputed factorials (up to W+H+5) keep each binomial at O(1).
+
+**Verification:** matches the sample outputs exactly (`192`, `4519189`, `675935675`), and was cross-checked against a brute-force DP on ~900 random small inputs plus edge cases (hole on every edge, zero-width hole, single-block town) — all passed. Large inputs (10^6 scale) run in ~1.5–1.8 s. Temporary test files were removed; only `solution.py` and the original files remain.

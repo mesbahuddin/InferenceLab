@@ -1,0 +1,188 @@
+DMA controller (DMA)                                                                                              RM0090
+
+Bits 24, 18, 8, 2 CDMEIFx: Stream x clear direct mode error interrupt flag (x = 7..4)
+                         Writing 1 to this bit clears the corresponding DMEIFx flag in the DMA_HISR register
+
+Bits 23, 17, 7, 1 Reserved, must be kept at reset value.
+
+Bits 22, 16, 6, 0 CFEIFx: Stream x clear FIFO error interrupt flag (x = 7..4)
+                         Writing 1 to this bit clears the corresponding CFEIFx flag in the DMA_HISR register
+
+10.5.5        DMA stream x configuration register (DMA_SxCR) (x = 0..7)
+
+              This register is used to configure the concerned stream.
+              Address offset: 0x10 + 0x18 × stream number
+              Reset value: 0x0000 0000
+
+31        30  29      28  27  26          25  24    23      22  21       20       19    18                    17  16
+                                                                                  CT   DBM
+          Reserved            CHSEL[2:0]      MBURST [1:0]  PBURST[1:0]  Reser-   rw                              PL[1:0]
+                                                                           ved     3    rw
+                          rw  rw          rw  rw    rw      rw  rw               HTIE    2                    rw           rw
+                                                                                  rw   TEIE
+    15    14  13      12  11  10          9   8     7        6  5        4              rw                    1            0
+PINCOS
+          MSIZE[1:0]  PSIZE[1:0] MINC PINC    CIRC  DIR[1:0] PFCTRL TCIE                     DMEIE EN
+    rw
+          rw  rw      rw  rw  rw          rw  rw    rw      rw  rw       rw                                   rw           rw
+
+          Bits 31:28 Reserved, must be kept at reset value.
+
+          Bits 27:25 CHSEL[2:0]: Channel selection
+
+                            These bits are set and cleared by software.
+                            000: channel 0 selected
+                            001: channel 1 selected
+                            010: channel 2 selected
+                            011: channel 3 selected
+                            100: channel 4 selected
+                            101: channel 5 selected
+                            110: channel 6 selected
+                            111: channel 7 selected
+                            These bits are protected and can be written only if EN is `0'
+
+          Bits 24:23 MBURST: Memory burst transfer configuration
+
+                            These bits are set and cleared by software.
+                            00: single transfer
+                            01: INCR4 (incremental burst of 4 beats)
+                            10: INCR8 (incremental burst of 8 beats)
+                            11: INCR16 (incremental burst of 16 beats)
+                            These bits are protected and can be written only if EN is `0'
+                            In direct mode, these bits are forced to 0x0 by hardware as soon as bit EN= '1'.
+
+          Bits 22:21 PBURST[1:0]: Peripheral burst transfer configuration
+
+                            These bits are set and cleared by software.
+                            00: single transfer
+                            01: INCR4 (incremental burst of 4 beats)
+                            10: INCR8 (incremental burst of 8 beats)
+                            11: INCR16 (incremental burst of 16 beats)
+                            These bits are protected and can be written only if EN is `0'
+                            In direct mode, these bits are forced to 0x0 by hardware.
+
+               Bit 20 Reserved, must be kept at reset value.
+
+330/1741                                      RM0090 Rev 23
+RM0090                 DMA controller (DMA)
+
+             Bit 19 CT: Current target (only in double buffer mode)
+                       This bits is set and cleared by hardware. It can also be written by software.
+
+                          0: The current target memory is Memory 0 (addressed by the DMA_SxM0AR pointer)
+                          1: The current target memory is Memory 1 (addressed by the DMA_SxM1AR pointer)
+                          This bit can be written only if EN is `0' to indicate the target memory area of the first transfer.
+                          Once the stream is enabled, this bit operates as a status flag indicating which memory area
+                          is the current target.
+
+             Bit 18 DBM: Double buffer mode
+
+                          This bits is set and cleared by software.
+                          0: No buffer switching at the end of transfer
+                          1: Memory target switched at the end of the DMA transfer
+                          This bit is protected and can be written only if EN is `0'.
+
+        Bits 17:16 PL[1:0]: Priority level
+                          These bits are set and cleared by software.
+                          00: Low
+                          01: Medium
+                          10: High
+                          11: Very high
+                          These bits are protected and can be written only if EN is `0'.
+
+             Bit 15 PINCOS: Peripheral increment offset size
+
+                          This bit is set and cleared by software
+                          0: The offset size for the peripheral address calculation is linked to the PSIZE
+                          1: The offset size for the peripheral address calculation is fixed to 4 (32-bit alignment).
+                          This bit has no meaning if bit PINC = '0'.
+                          This bit is protected and can be written only if EN = '0'.
+                          This bit is forced low by hardware when the stream is enabled (bit EN = '1') if the direct
+                          mode is selected or if PBURST are different from "00".
+
+        Bits 14:13 MSIZE[1:0]: Memory data size
+                          These bits are set and cleared by software.
+                          00: byte (8-bit)
+                          01: half-word (16-bit)
+                          10: word (32-bit)
+                          11: reserved
+                          These bits are protected and can be written only if EN is `0'.
+                          In direct mode, MSIZE is forced by hardware to the same value as PSIZE as soon as bit EN
+                          = '1'.
+
+        Bits 12:11 PSIZE[1:0]: Peripheral data size
+
+                          These bits are set and cleared by software.
+                          00: Byte (8-bit)
+                          01: Half-word (16-bit)
+                          10: Word (32-bit)
+                          11: reserved
+                          These bits are protected and can be written only if EN is `0'
+
+             Bit 10 MINC: Memory increment mode
+
+                          This bit is set and cleared by software.
+                          0: Memory address pointer is fixed
+                          1: Memory address pointer is incremented after each data transfer (increment is done
+                          according to MSIZE)
+                          This bit is protected and can be written only if EN is `0'.
+
+        RM0090 Rev 23  331/1741
+
+                                                 340
+DMA controller (DMA)                 RM0090
+
+              Bit 9 PINC: Peripheral increment mode
+                        This bit is set and cleared by software.
+                        0: Peripheral address pointer is fixed
+                        1: Peripheral address pointer is incremented after each data transfer (increment is done
+                        according to PSIZE)
+                        This bit is protected and can be written only if EN is `0'.
+
+              Bit 8 CIRC: Circular mode
+                        This bit is set and cleared by software and can be cleared by hardware.
+                        0: Circular mode disabled
+                        1: Circular mode enabled
+                        When the peripheral is the flow controller (bit PFCTRL=1) and the stream is enabled (bit
+                        EN=1), then this bit is automatically forced by hardware to 0.
+                        It is automatically forced by hardware to 1 if the DBM bit is set, as soon as the stream is
+                        enabled (bit EN ='1').
+
+          Bits 7:6 DIR[1:0]: Data transfer direction
+                        These bits are set and cleared by software.
+                        00: Peripheral-to-memory
+                        01: Memory-to-peripheral
+                        10: Memory-to-memory
+                        11: reserved
+                        These bits are protected and can be written only if EN is `0'.
+
+              Bit 5 PFCTRL: Peripheral flow controller
+                        This bit is set and cleared by software.
+                        0: The DMA is the flow controller
+                        1: The peripheral is the flow controller
+                        This bit is protected and can be written only if EN is `0'.
+                        When the memory-to-memory mode is selected (bits DIR[1:0]=10), then this bit is
+                        automatically forced to 0 by hardware.
+
+              Bit 4 TCIE: Transfer complete interrupt enable
+                        This bit is set and cleared by software.
+                        0: TC interrupt disabled
+                        1: TC interrupt enabled
+
+              Bit 3 HTIE: Half transfer interrupt enable
+                        This bit is set and cleared by software.
+                        0: HT interrupt disabled
+                        1: HT interrupt enabled
+
+              Bit 2 TEIE: Transfer error interrupt enable
+                        This bit is set and cleared by software.
+                        0: TE interrupt disabled
+                        1: TE interrupt enabled
+
+              Bit 1 DMEIE: Direct mode error interrupt enable
+                        This bit is set and cleared by software.
+                        0: DME interrupt disabled
+                        1: DME interrupt enabled
+
+332/1741              RM0090 Rev 23
+

@@ -10,11 +10,14 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
     // Qwen4 has two profiles: UD-IQ4_XS (Strata or llama.cpp) and GSQ-RCO IQ3_XXS (Strata only).
     internal bool IsQwen4 => Id is "qwen4-35b" or "qwen4-35b-gsq";
     internal bool IsQwen4Gsq => Id == "qwen4-35b-gsq";
-    internal bool HasBrowserChat => IsQwen4 || Id is "inkling-q4" or "qwen-gyro";
+    // Inkling has two profiles: plain, and with Hugging Face's Pi harness adapter (a LoRA trained inside Pi).
+    internal bool IsInkling => Id is "inkling-q4" or "inkling-q4-pi";
+    internal bool IsInklingPi => Id == "inkling-q4-pi";
+    internal bool HasBrowserChat => IsQwen4 || IsInkling || Id == "qwen-gyro";
     internal bool SupportsThinkingOff => IsQwen4 || Id is "qwen-gyro";
     // Max is the long-reasoning budget for hard coding. It exists only for Inkling, whose other levels cap thinking at
     // 64-2048 tokens; Qwen already reaches 8K+ at High.
-    internal bool SupportsThinkingMax => Id is "inkling-q4";
+    internal bool SupportsThinkingMax => IsInkling;
     internal const int InklingMaxThinkingBudget = 24576;
     // 256K only for Qwen4: only 10 of its 40 layers keep a KV cache, and it found all eight facts at ~240K tokens with
     // f16 and q8_0 KV (benchmarks\qwen4-longctx-2026-12-04). The other models' KV would not fit.
@@ -26,6 +29,10 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
     internal static IReadOnlyList<Profile> All { get; } =
     [
         new("inkling-q4", "Inkling 2 Mini · Q4", "Unsloth CUDA", "Balanced for prose and code", "Inkling-2-Mini-UD-Q4_K_XL"),
+        // harness-hub/Inkling-2-Mini-pi-adapted (GGUF rev 610e917, lora-F16, 26.75 MB, added 2026-12-10): ~40% fewer output
+        // tokens and fewer tool calls in Pi at effort high, per its card (vLLM, BF16 base; not re-tested on a Q4 base).
+        // Same model id, so Pi's providers work unchanged.
+        new("inkling-q4-pi", "Inkling 2 Mini · Q4 · Pi adapter", "Unsloth CUDA", "For the Pi coding agent: shorter, fewer tool calls", "Inkling-2-Mini-UD-Q4_K_XL"),
         // Qwen4-35B-A3B (3B active, n-gram "engram" table read from the SSD on demand). Added 2026-12-04 on Unsloth's
         // llama.cpp; on Strata + MTP since 2026-12-05 (systems.json "engine" can switch a system back to "llama").
         new("qwen4-35b", "Qwen4 35B-A3B · IQ4_XS", StrataQwen4Engine, "Agentic coding, tools and images", "qwen4-35b-a3b"),
@@ -84,7 +91,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             _ => "64",
         };
 
-        if (Id == "inkling-q4")
+        if (IsInkling)
         {
             var t = system.InklingQ4;
             const string folder = "inkling-mainline";
@@ -92,6 +99,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
             var model = RequiredFile(Path.Combine(models, folder, "Inkling-2-Mini-UD-Q4_K_XL.gguf"));
             var kvType = context >= 131072 ? t.KvType128k : t.KvType64k;
             string[] reasoning = effort == null ? [] : ["--reasoning", "on", "--reasoning-effort", effort];
+            string[] lora = IsInklingPi ? ["--lora", RequiredFile(Path.Combine(models, folder, "Inkling-2-Mini-pi-adapted-lora-F16.gguf"))] : [];
             string[] spec = t.DsparkDraft <= 0 ? ["--spec-type", "none"] :
             [
                 "--spec-type", "draft-dspark",
@@ -99,7 +107,7 @@ internal sealed record Profile(string Id, string Title, string Engine, string De
                 "--n-gpu-layers-draft", "99", "--spec-draft-n-max", t.DsparkDraft.ToString(invariant),
             ];
             return new(exe, Path.GetDirectoryName(exe)!, [
-                "--model", model, "--alias", ModelId, "--ctx-size", size, "--parallel", "1",
+                "--model", model, ..lora, "--alias", ModelId, "--ctx-size", size, "--parallel", "1",
                 "--fit", "on", "--fit-target", t.FitTarget.ToString(invariant),
                 "--flash-attn", "on", "--cache-type-k", kvType, "--cache-type-v", kvType,
                 "--ubatch-size", t.UbatchSize.ToString(invariant), "--batch-size", t.BatchSize.ToString(invariant),

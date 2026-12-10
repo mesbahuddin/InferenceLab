@@ -1,0 +1,53 @@
+We need answer technical. Need write C module STM32F4 drives WS2812B strip from TIM3 PWM with DMA: bit timing maths, buffer layout, DMA half/complete callbacks for double buffering, function set one pixel. Need be careful STM32F4 APIs perhaps HAL/I have finished planning. Now I will write the complete response and tool calls.Below is a typical STM32F4 (HAL-style) design. The tricky part is that WS2812B expects **strict 0.3 µs / 0.8 µs timing** — that is hard for a PWM counter to produce directly, so the standard robust approach is:
+
+- Generate a **constant-speed clock** with TIM3 PWM (`OC1`, pin e.g. PA6),
+- Feed **precomputed byte/bit pattern** via DMA to TIM3's CCR1 (or to a shadow register),
+- Use DMA **half-transfer / transfer-complete callbacks** to swap buffers and update the frame.
+
+A cleaner, battle-tested variant is to use **PWM output on TIM3 CH1 with a fixed PWM period equal to one WS2812 bit time**, and use DMA to drive `CCR1` values that toggle the output for 0.3 µs / 0.8 µs. The exact mechanism depends on whether you drive TIM3 `CCR1` or output compare directly. Below is a concrete, compilable-ish skeleton with the maths explicitly stated.
+
+## 1. Timing maths
+
+WS2812B bit cell = 1.25 µs (often specified 1.25 µs max), with:
+
+- **Logical 0**: high ~0.35 µs, then low ~0.9 µs
+- **Logical 1**: high ~0.8 µs, then low ~0.45 µs
+
+Let’s use:
+
+- Bit cell = 1.25 µs
+- High for 1 = 0.8 µs
+- High for 0 = 0.35 µs
+
+For a strip of `N` pixels, each pixel = 24 bits (GRB, MSB first). One frame = `N * 24` bits. Total data time = `N * 24 * 1.25 µs`. Then a reset/latch pulse of ≥ 50 µs (typically send a frame then hold low for ~60 µs).
+
+### Choose TIM3 PWM
+
+Let TIM3 have:
+
+- `Prescaler` = `P`
+- `PSC` chosen so the tick is fine enough.
+- `Period` (ARR) = one bit cell = 1.25 µs.
+
+If `TIM3` runs at 168 MHz (STM32F407), a 1.25 µs period is `1.25e-6 * 168e6 = 210` ticks. That is fine. If your clock is 84 MHz, use 105 ticks.
+
+Use `ARR = round(bit_time * tim_clock) - 1`.
+
+But **PWM high/low widths are not naturally 0.8 µs vs 0.35 µs in the same period** unless you modulate `CCR1` per bit. So the DMA drives a **sequence of `CCR1` values** — one per bit — that encode high widths.
+
+### DMA approach
+
+We fill a buffer of `CCR1` values, one per bit, e.g.:
+
+- `CCR1 = 0.8 µs` for a 1
+- `CCR1 = 0.35 µs` for a 0
+
+Then TIM3 PWM (center-aligned or edge-aligned?) must toggle the output accordingly.
+
+A very simple and common trick is **edge-aligned PWM with `CCR1` as the compare value** and output compare mode `PWM mode 1`. For edge-aligned PWM, the output is high when `CNT < CCR1` and low otherwise. So a bit with `CCR1 = 0.8 µs worth of ticks` gives a 0.8 µs high pulse of length 0.8 µs within the 1.25 µs bit cell. A bit with `CCR1 = 0.35 µs worth of ticks` gives a 0.35 µs high pulse. That is exactly what WS2812 needs.
+
+So:
+
+- TIM3 clock = `f_tim`
+- `ARR = f_tim * 1.25 µs - 1`
+- For bit 1: `CCR1 = f_tim

@@ -1,0 +1,95 @@
+We need answer technical. Need write C module STM32F4 WS2812B from TIM3 PWM DMA. Need bit timing maths, buffer layout, DMA half/complete callbacks double buffering, function set pixel. Need likely HAL. Need be careful WS2812B timing ~1.25 usI have finished planning. Now I will write the complete response and tool calls.Below is a clean HAL-based module. It assumes `TIM3` is the clocking source (`TIM3` is often the one with no pin conflict and supports DMA). Adjust the GPIO pin, clock source and channel as appropriate.
+
+Key maths and layout are included.
+
+## Timing maths (WS2812B)
+
+WS2812B expects, per bit:
+
+- Start pulse: ~300 ns high
+- Data bit:
+  - `0`: 0.35 µs high + 0.85 µs low (~1.2 µs total)
+  - `1`: 0.8 µs high + 0.45 µs low (~1.25 µs total)
+
+A practical STM32F4 implementation is to make the PWM period ≈ 1.25 µs and encode bits as:
+
+- `0`: PWM low most of period (short high)
+- `1`: PWM high most of period (long high)
+
+Example: with a TIM3 clock of `84 MHz` (APB1/APB2 timers can be up to 84 MHz on STM32F407), one tick = 11.904 ns.
+
+Choose PWM period ≈ 105 ticks (`105 * 11.9 ns ≈ 1.25 µs`).
+
+Set duty cycle as:
+
+- start bit: ~25 ticks high
+- data `0`: ~30 ticks high
+- data `1`: ~68 ticks high
+
+But this module uses a simpler and robust approach: **precompute a waveform buffer** using PWM duty-cycle values. Because WS2812B needs a latch/reset after the frame, this module generates a frame that includes:
+
+- start pulse
+- 24 bits per pixel
+- GRB order (common)
+- a latch gap after the frame
+
+Important: WS2812B timing is tight. Use a fixed, stable timer clock and avoid interrupts in the PWM/DMA path.
+
+## Practical implementation
+
+This module uses **DMA half/complete callbacks** and **two buffers**. It writes 16-bit PWM values (`uint16_t`) directly to TIM3's CCR register via DMA.
+
+For double buffering, the DMA engine is configured to send one buffer, then the callbacks refill it. For a frame of N pixels, the frame buffer contains:
+
+- `1` start pulse
+- `24 * N` data bits
+- latch gap
+
+Each value is a PWM duty cycle in timer ticks.
+
+## `ws2812b_tim3.h`
+
+```c
+#ifndef WS2812B_TIM3_H
+#define WS2812B_TIM3_H
+
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef struct {
+    uint16_t *buffers[2];
+    uint16_t *dma_buffer;
+    uint32_t  frame_size;        /* number of PWM ticks/values in one frame */
+    uint32_t  pixel_count;
+    uint8_t   current_buffer;
+    uint8_t   started;
+} WS2812B_t;
+
+void WS2812B_Init(void);
+void WS2812B_SetPixel(uint32_t index, uint8_t r, uint8_t g, uint8_t b);
+void WS2812B_Show(void);
+void WS2812B_Stop(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+```
+
+## `ws2812b_tim3.c`
+
+> This is a template. You will need to adapt it to your project's HAL/TIM/DMA/GPIO setup. The exact timer/DMA handles and pins must match your board.
+
+```c
+#include "ws2812b_tim3.h"
+#include "stm32f4xx_hal.h"
+
+/* -------------------------------------------------------------------
+ * Configuration
+ * ------------------------------------------------------------------- */
+
+#define WS2812B_MAX_P

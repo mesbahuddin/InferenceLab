@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InferenceLab · live</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --surface: #ffffff; --ink: #1f2328; --muted: #5f6670; --line: #e3e3df;
+    --track: #ecebe7; --fill: #3b6fb6; --good: #1f7a4d; --bad: #b4362c; --warn: #9a6400;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181b; --surface: #1e2125; --ink: #e8e9eb; --muted: #9aa1aa; --line: #2e3238;
+            --track: #2a2e34; --fill: #6d9bdc; --good: #4fb784; --bad: #e0675c; --warn: #d6a34a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 24px 40px; background: var(--bg); color: var(--ink);
+         font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+  h3 { font-size: 15px; margin: 0 0 4px; font-weight: 600; }
+  .muted { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .card { min-width: 0; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .tiles { display: flex; flex-wrap: wrap; gap: 22px; }
+  .tile .v { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tile .v.big { font-size: 34px; }
+  .tile .l { font-size: 12px; color: var(--muted); }
+  .bar { height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; margin: 8px 0 4px; }
+  .bar > span { display: block; height: 100%; background: var(--fill); border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-weight: 600; color: var(--muted); font-size: 12px; }
+  td.num, th.num { text-align: right; }
+  tr.now td { font-weight: 600; }
+  .pass { color: var(--good); } .fail { color: var(--bad); } .warn { color: var(--warn); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--fill); margin-right: 6px;
+         animation: pulse 1.6s infinite; vertical-align: 1px; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .job { padding: 10px 0; border-top: 1px solid var(--line); } .job:first-of-type { border-top: 0; padding-top: 0; }
+  .small { font-size: 12px; }
+  #stale { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>InferenceLab · live</h1>
+  <span class="muted" id="time">loading…</span>
+  <span class="warn" id="stale">⚠ dashboard server not answering</span>
+</header>
+
+<section class="card" style="margin-bottom:14px"><h2>Running now</h2><div id="jobs"></div></section>
+<div class="grid">
+  <section class="card"><h2>Engine</h2><div id="engine"></div></section>
+  <section class="card"><h2>Hardware</h2><div id="hw" class="tiles"></div><div id="procs" class="small muted" style="margin-top:8px"></div></section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const n = (v, d = 0) => v == null ? "–" : Number(v).toLocaleString(undefined, {maximumFractionDigits: d});
+const tile = (v, l, big) => `<div class="tile"><div class="v${big ? " big" : ""}">${v}</div><div class="l">${esc(l)}</div></div>`;
+const bar = (x, of) => `<div class="bar"><span style="width:${of ? Math.min(100, 100 * x / of) : 0}%"></span></div>`;
+const kinds = by => ["lcb", "emb", "repo"].map(k => `${k} ${by[k][0]}/${by[k][1]}`).join(" · ");
+const res = r => r === "PASS" ? `<span class="pass">✓ pass</span>` : `<span class="fail">✗ fail</span>`;
+const mins = s => s >= 90 ? `${n(s / 60, 1)} min` : `${s} s`;
+
+function piJob(r) {
+  return `<div class="job">
+    <h3><span class="dot"></span>Pi tasks · ${esc(r.engine)}</h3>
+    ${bar(r.done, r.total)}
+    <div><b>${r.done} of ${r.total}</b> done · <span class="pass">${r.passed} passed</span> · ${kinds(r.by_kind)}
+      ${r.elapsed_min != null ? ` · ${n(r.elapsed_min)} min so far` : ""}${r.eta_min != null ? ` · about ${r.eta_min} min left` : ""}</div>
+    ${r.current ? `<div>Now: <b>${esc(r.current)}</b> for ${n(r.current_min, 1)} min <span class="muted">(limit 30)</span></div>` : ""}
+    ${r.doing && r.doing.kind === "tool" ? `<div class="warn">The model is waiting for its own command (${esc(r.doing.tool)}), running ${mins(r.doing.for_s)}; the engine is idle until it finishes:</div>
+      <div class="small muted" style="white-space:pre-wrap;word-break:break-all">${esc(r.doing.command)}</div>` : ""}
+    ${r.fails.length ? `<div class="small fail">Failed: ${r.fails.map(esc).join(", ")}</div>` : ""}
+    <table style="margin-top:6px"><tr><th>latest</th><th></th><th class="num">time</th><th class="num">tokens</th></tr>
+      ${r.last.map(t => `<tr><td>${esc(t.task)}</td><td>${res(t.result)}</td><td class="num">${t.s} s</td><td class="num">${n(t.out)}</td></tr>`).join("")}
+    </table>
+    <div class="small muted" style="margin-top:4px">${esc(r.log)}</div>
+  </div>`;
+}
+
+function sweepJob(f) {
+  return `<div class="job">
+    <h3><span class="dot"></span>Speed test · ${esc(f.folder)}</h3>
+    <table><tr><th>setup</th><th class="num">writing tok/s</th><th class="num">3 runs</th><th class="num">reading short</th><th class="num">reading long</th><th class="num">load</th><th class="num">VRAM</th></tr>
+    ${f.rows.map(r => r.running
+      ? `<tr class="now"><td><span class="dot"></span>${esc(r.case)}</td><td colspan="6" class="muted">running for ${mins(r.since_s)}…</td></tr>`
+      : r.error ? `<tr><td>${esc(r.case)}</td><td colspan="6" class="fail">✗ ${esc(r.error.slice(0, 80))}</td></tr>`
+      : `<tr><td>${esc(r.case)}</td><td class="num"><b>${n(r.median, 1)}</b></td><td class="num muted">${(r.decode || []).map(x => n(x, 0)).join(" / ")}</td>
+          <td class="num">${n(r.read_short)}</td><td class="num">${n(r.read_long)}</td><td class="num">${n(r.load_s)} s</td><td class="num">${n(r.vram / 1024, 1)} GB</td></tr>`).join("")}
+    </table></div>`;
+}
+
+function render(s) {
+  $("time").textContent = `updated ${s.time} · refreshes every 5 s`;
+
+  const jobs = s.pi.map(piJob).join("") + s.sweeps.map(sweepJob).join("") +
+    (s.downloads.length ? `<div class="job"><h3><span class="dot"></span>Downloading</h3><table><tr><th>file</th><th class="num">GB so far</th><th class="num">MB/s</th></tr>` +
+      s.downloads.map(d => `<tr><td>${esc(d.file)}</td><td class="num">${n(d.gb, 2)}</td><td class="num">${n(d.mb_s, 1)}</td></tr>`).join("") + `</table></div>` : "");
+  $("jobs").innerHTML = jobs || `<div class="muted">Nothing running.</div>`;
+
+  const e = s.engine;
+  if (!e) $("engine").innerHTML = `<div class="muted">No engine working right now.</div>`;
+  else {
+    const live = e.live
+      ? tile(e.live.tps != null ? `${n(e.live.tps, 0)} tok/s` : "…", `${e.live.phase} · ${n(e.live.tokens)} tokens so far`, true)
+      : (s.pi.some(r => r.doing && r.doing.kind === "tool")
+        ? tile("idle", "waiting for the model's command to finish (see Running now)", true)
+        : tile("idle", "between requests", true));
+    $("engine").innerHTML = `<div class="tiles">${live}${tile(e.long_tps ? n(e.long_tps) + " tok/s" : "–", "average, long replies")}${e.hit != null ? tile(e.hit + "%", "expert cache hits") : ""}</div>` +
+      (e.fallback ? `<div class="warn" style="margin-top:8px">⚠ Experts are being read from disk (not enough free RAM at start): expect about half speed.</div>` : "") +
+      (e.recent.length ? `<table style="margin-top:10px"><tr><th>last replies</th><th class="num">tokens</th><th class="num">seconds</th><th class="num">tok/s</th></tr>` +
+        e.recent.slice(0, 5).map((r, i) => `<tr><td class="muted">${i ? "" : "newest"}</td><td class="num">${n(r.tokens)}</td><td class="num">${r.s}</td><td class="num">${n(r.tps, 1)}</td></tr>`).join("") + `</table>` : "") +
+      `<div class="small muted" style="margin-top:6px">${esc(e.log)}</div>`;
+  }
+
+  const h = s.hw;
+  $("hw").innerHTML =
+    tile(h.gpu_util != null ? `${h.gpu_util}%` : "–", "GPU load") +
+    tile(h.vram_used != null ? `${n(h.vram_used / 1024, 1)} / ${n(h.vram_total / 1024, 1)} GB` : "–", "VRAM used") +
+    tile(`<span class="${h.ram_free_gb < 3 ? "warn" : ""}">${n(h.ram_free_gb, 1)} GB</span>`, `RAM free of ${n(h.ram_total_gb)} GB`) +
+    tile(h.temp != null ? `${h.temp}°C` : "–", `${n(h.power)} W · ${n(h.clock)} MHz`);
+  $("procs").textContent = h.processes.length ? "Running: " + h.processes.map(p => `${p.name} (${n(p.mem_gb, 1)} GB)`).join(", ") : "No engine process running";
+}
+
+async function tick() {
+  try {
+    const r = await fetch("/api/state", {cache: "no-store"});
+    render(await r.json());
+    $("stale").style.display = "none";
+  } catch (err) {
+    $("stale").style.display = "inline";
+  }
+}
+tick();
+setInterval(tick, 5000);
+</script>
+</body>
+</html>

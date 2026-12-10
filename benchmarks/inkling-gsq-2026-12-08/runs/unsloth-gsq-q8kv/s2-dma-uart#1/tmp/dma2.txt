@@ -1,0 +1,996 @@
+RM0090                 DMA controller (DMA)
+
+10.3.8  Circular mode
+
+Note:   The Circular mode is available to handle circular buffers and continuous data flows (e.g.
+        ADC scan mode). This feature can be enabled using the CIRC bit in the DMA_SxCR
+10.3.9  register.
+
+Note:   When the circular mode is activated, the number of data items to be transferred is
+        automatically reloaded with the initial value programmed during the stream configuration
+        phase, and the DMA requests continue to be served.
+
+        In the circular mode, it is mandatory to respect the following rule in case of a burst mode
+        configured for memory:
+
+                    DMA_SxNDTR = Multiple of ((Mburst beat) × (Msize)/(Psize)), where:
+              ­ (Mburst beat) = 4, 8 or 16 (depending on the MBURST bits in the DMA_SxCR
+
+                    register)
+              ­ ((Msize)/(Psize)) = 1, 2, 4, 1/2 or 1/4 (Msize and Psize represent the MSIZE and
+
+                    PSIZE bits in the DMA_SxCR register. They are byte dependent)
+              ­ DMA_SxNDTR = Number of data items to transfer on the AHB peripheral port
+
+        For example: Mburst beat = 8 (INCR8), MSIZE = `00' (byte) and PSIZE = `01' (half-word), in
+        this case: DMA_SxNDTR must be a multiple of (8 × 1/2 = 4).
+
+        If this formula is not respected, the DMA behavior and data integrity are not guaranteed.
+
+        NDTR must also be a multiple of the Peripheral burst size multiplied by the peripheral data
+        size, otherwise this could result in a bad DMA behavior.
+
+        Double buffer mode
+
+        This mode is available for all the DMA1 and DMA2 streams.
+
+        The Double buffer mode is enabled by setting the DBM bit in the DMA_SxCR register.
+
+        A double-buffer stream works as a regular (single buffer) stream with the difference that it
+        has two memory pointers. When the Double buffer mode is enabled, the Circular mode is
+        automatically enabled (CIRC bit in DMA_SxCR is don't care) and at each end of transaction,
+        the memory pointers are swapped.
+
+        In this mode, the DMA controller swaps from one memory target to another at each end of
+        transaction. This allows the software to process one memory area while the second is being
+        filled/used by the DMA transfer. The double-buffer stream can work in both directions (the
+        memory can be either the source or the destination) as described in Table 46.
+
+        In Double buffer mode, it is possible to update the base address for the AHB memory port
+        on-the-fly (DMA_SxM0AR or DMA_SxM1AR) when the stream is enabled, by respecting the
+        following conditions:
+        · When the CT bit is `0' in the DMA_SxCR register, the DMA_SxM1AR register can be
+
+              written. Attempting to write to this register while CT = '1' sets an error flag (TEIF) and
+              the stream is automatically disabled.
+        · When the CT bit is `1' in the DMA_SxCR register, the DMA_SxM0AR register can be
+              written. Attempting to write to this register while CT = '0', sets an error flag (TEIF) and
+              the stream is automatically disabled.
+
+        To avoid any error condition, it is advised to change the base address as soon as the TCIF
+        flag is asserted because, at this point, the targeted memory must have changed from
+        memory 0 to 1 (or from 1 to 0) depending on the value of CT in the DMA_SxCR register in
+        accordance with one of the two above conditions.
+
+        RM0090 Rev 23  315/1741
+
+                                                 340
+DMA controller (DMA)                                                                RM0090
+
+          For all the other modes (except the Double buffer mode), the memory address registers are
+          write-protected as soon as the stream is enabled.
+
+          Table 46. Source and destination address registers in Double buffer mode (DBM=1)
+
+          Bits DIR[1:0] of the  Direction             Source address  Destination address
+          DMA_SxCR register
+
+          00                    Peripheral-to-memory DMA_SxPAR        DMA_SxM0AR /
+                                                                      DMA_SxM1AR
+
+          01                    Memory-to-peripheral  DMA_SxM0AR /    DMA_SxPAR
+                                                      DMA_SxM1AR
+
+          10                    Not allowed(1)
+
+          11                    Reserved                  -           -
+
+          1. When the Double buffer mode is enabled, the Circular mode is automatically enabled. Since the memory-
+               to-memory mode is not compatible with the Circular mode, when the Double buffer mode is enabled, it is
+               not allowed to configure the memory-to-memory mode.
+
+10.3.10   Programmable data width, packing/unpacking, endianess
+
+          The number of data items to be transferred has to be programmed into DMA_SxNDTR
+          (number of data items to transfer bit, NDT) before enabling the stream (except when the
+          flow controller is the peripheral, PFCTRL bit in DMA_SxCR is set).
+
+          When using the internal FIFO, the data widths of the source and destination data are
+          programmable through the PSIZE and MSIZE bits in the DMA_SxCR register (can be 8-,
+          16- or 32-bit).
+
+          When PSIZE and MSIZE are not equal:
+
+          · The data width of the number of data items to transfer, configured in the DMA_SxNDTR
+                register is equal to the width of the peripheral bus (configured by the PSIZE bits in the
+                DMA_SxCR register). For instance, in case of peripheral-to-memory, memory-to-
+                peripheral or memory-to-memory transfers and if the PSIZE[1:0] bits are configured for
+                half-word, the number of bytes to be transferred is equal to 2 × NDT.
+
+          · The DMA controller only copes with little-endian addressing for both source and
+                destination. This is described in Table 47.
+
+          This packing/unpacking procedure may present a risk of data corruption when the operation
+          is interrupted before the data are completely packed/unpacked. So, to ensure data
+          coherence, the stream may be configured to generate burst transfers: in this case, each
+          group of transfers belonging to a burst are indivisible (refer to Section 10.3.11).
+
+          In direct mode (DMDIS = 0 in the DMA_SxFCR register), the packing/unpacking of data is
+          not possible. In this case, it is not allowed to have different source and destination transfer
+          data widths: both are equal and defined by the PSIZE bits in the DMA_SxCR MSIZE bits are
+          don't care).
+
+316/1741                                   RM0090 Rev 23
+RM0090                                                                                          DMA controller (DMA)
+
+            Table 47. Packing/unpacking & endian behavior (bit PINC = MINC = 1)
+
+AHB     AHB         Number -           Memory port        Peripher Peripheral port address / byte lane
+memory  peripheral  of data Memory     address / byte
+port    port width  items to transfer  lane               al
+width               transfer - number
+                    (NDT)                                 transfer           PINCOS = 1         PINCOS = 0
+                                                          number
+
+                          1            0x0 / B0[7:0]      1                  0x0 / B0[7:0]      0x0 / B0[7:0]
+                                                                             0x4 / B1[7:0]      0x1 / B1[7:0]
+8       8           4  -2              0x1 / B1[7:0]      2                  0x8 / B2[7:0]      0x2 / B2[7:0]
+                                                                             0xC / B3[7:0]      0x3 / B3[7:0]
+                          3            0x2 / B2[7:0]      3
+                                                                             0x0 / B1|B0[15:0]  0x0 / B1|B0[15:0]
+                          4            0x3 / B3[7:0]      4
+                                                                             0x4 / B3|B2[15:0]  0x2 / B3|B2[15:0]
+                          1            0x0 / B0[7:0]      1
+
+8       16          2  -2              0x1 / B1[7:0]
+
+                          3            0x2 / B2[7:0]      2
+
+                          4            0x3 / B3[7:0]
+
+                          1            0x0 / B0[7:0]      1                  0x0 / B3|B2|B1|B0[31:0] 0x0 / B3|B2|B1|B0[31:0]
+
+8       32          1  -2              0x1 / B1[7:0]
+
+                          3            0x2 / B2[7:0]
+
+                          4            0x3 / B3[7:0]
+
+                          1            0x0 / B1|B0[15:0]  1                  0x0 / B0[7:0]      0x0 / B0[7:0]
+                                                                             0x4 / B1[7:0]      0x1 / B1[7:0]
+16      8           4  -                                  2                  0x8 / B2[7:0]      0x2 / B2[7:0]
+                                                                             0xC / B3[7:0]      0x3 / B3[7:0]
+                         2             0x2 / B3|B2[15:0]  3
+                                                                             0x0 / B1|B0[15:0]  0x0 / B1|B0[15:0]
+                                                          4
+
+                          1            0x0 / B1|B0[15:0]  1
+
+16      16          2  -
+
+                          2            0x2 / B1|B0[15:0]  2                  0x4 / B3|B2[15:0]  0x2 / B3|B2[15:0]
+
+16      32          1  -1              0x0 / B1|B0[15:0]  1                  0x0 / B3|B2|B1|B0[31:0] 0x0 / B3|B2|B1|B0[31:0]
+
+                          2            0x2 / B3|B2[15:0]
+
+                          1            0x0 / B3|B2|B1|B0[31:0] 1             0x0 / B0[7:0]      0x0 / B0[7:0]
+                                                                          2  0x4 / B1[7:0]      0x1 / B1[7:0]
+32      8           4  -                                                  3  0x8 / B2[7:0]      0x2 / B2[7:0]
+                                                                          4  0xC / B3[7:0]      0x3 / B3[7:0]
+
+32      16          2  -1              0x0 /B3|B2|B1|B0[31:0] 1              0x0 / B1|B0[15:0]  0x0 / B1|B0[15:0]
+                                                                          2  0x4 / B3|B2[15:0]  0x2 / B3|B2[15:0]
+
+32      32          1  -1              0x0 /B3|B2|B1|B0 [31:0] 1             0x0 /B3|B2|B1|B0 [31:0] 0x0 / B3|B2|B1|B0[31:0]
+
+Note:       Peripheral port may be the source or the destination (it could also be the memory source in
+            the case of memory-to-memory transfer).
+
+            PSIZE, MSIZE and NDT[15:0] have to be configured so as to ensure that the last transfer is
+            not incomplete. This can occur when the data width of the peripheral port (PSIZE bits) is
+            lower than the data width of the memory port (MSIZE bits). This constraint is summarized in
+            Table 48.
+
+                                       RM0090 Rev 23                                                           317/1741
+
+                                                                                                                                         340
+DMA controller (DMA)                                                             RM0090
+
+                       Table 48. Restriction on NDT versus PSIZE and MSIZE
+
+          PSIZE[1:0] of DMA_SxCR MSIZE[1:0] of DMA_SxCR NDT[15:0] of DMA_SxNDTR
+
+          00 (8-bit)   01 (16-bit)    must be a multiple of 2
+
+          00 (8-bit)   10 (32-bit)    must be a multiple of 4
+          01 (16-bit)  10 (32-bit)    must be a multiple of 2
+
+10.3.11   Single and burst transfers
+
+          The DMA controller can generate single transfers or incremental burst transfers of 4, 8 or 16
+          beats.
+
+          The size of the burst is configured by software independently for the two AHB ports by using
+          the MBURST[1:0] and PBURST[1:0] bits in the DMA_SxCR register.
+
+          The burst size indicates the number of beats in the burst, not the number of bytes
+          transferred.
+
+          To ensure data coherence, each group of transfers that form a burst are indivisible: AHB
+          transfers are locked and the arbiter of the AHB bus matrix does not degrant the DMA master
+          during the sequence of the burst transfer.
+
+          Depending on the single or burst configuration, each DMA request initiates a different
+          number of transfers on the AHB peripheral port:
+
+          · When the AHB peripheral port is configured for single transfers, each DMA request
+                generates a data transfer of a byte, half-word or word depending on the PSIZE[1:0] bits
+                in the DMA_SxCR register
+
+          · When the AHB peripheral port is configured for burst transfers, each DMA request
+                generates 4,8 or 16 beats of byte, half word or word transfers depending on the
+                PBURST[1:0] and PSIZE[1:0] bits in the DMA_SxCR register.
+
+          The same as above has to be considered for the AHB memory port considering the
+          MBURST and MSIZE bits.
+
+          In direct mode, the stream can only generate single transfers and the MBURST[1:0] and
+          PBURST[1:0] bits are forced by hardware.
+
+          The address pointers (DMA_SxPAR or DMA_SxM0AR registers) must be chosen so as to
+          ensure that all transfers within a burst block are aligned on the address boundary equal to
+          the size of the transfer.
+
+          The burst configuration has to be selected in order to respect the AHB protocol, where
+          bursts must not cross the 1 KB address boundary because the minimum address space that
+          can be allocated to a single slave is 1 KB. This means that the 1 KB address boundary
+          should not be crossed by a burst block transfer, otherwise an AHB error would be
+          generated, that is not reported by the DMA registers.
+
+318/1741               RM0090 Rev 23
+RM0090                                                                                                                                 DMA controller (DMA)
+
+10.3.12 FIFO
+
+               FIFO structure
+
+                 The FIFO is used to temporarily store data coming from the source before transmitting them
+                 to the destination.
+                 Each stream has an independent 4-word FIFO and the threshold level is software-
+                 configurable between 1/4, 1/2, 3/4 or full.
+                 To enable the use of the FIFO threshold level, the direct mode must be disabled by setting
+                 the DMDIS bit in the DMA_SxFCR register.
+                 The structure of the FIFO differs depending on the source and destination data widths, and
+                 is described in Figure 39.
+
+                                                    Figure 39. FIFO structure
+
+                                                                                                  4 words
+
+                                                                    Empty         1/4             1/2            3/4             Full
+
+                                    byte lane 3                            B15         B 11                B7         B3
+
+        Source: byte                                                                                                           Destination: word
+
+                                                       byte lane 2         B14         B10                 B6         B2
+
+B15 B14 B13 B12 B11 B10 B9 B8 B7 B6 B5 B4 B3 B2 B1 B0  byte lane 1         B13         B9                  B5         B1               W3, W2, W1, W0
+
+                                                       byte lane 0 W3 B12 W2 B8                        W1 B4          W0 B0
+
+                                                                                                  4 words
+
+                                                                    Empty         1/4             1/2            3/4             Full
+
+        Source: byte byte lane 3                                           B15              B 11            B7               B3        Destination: half-word
+                                                                                       H5 B10          H3 B6          H1 B2
+                                                       byte lane 2 H7 B14                                                                       H7, H6, H5, H4, H3, H2, H1, H0
+                                                                                             B9             B5               B1
+B15 B14 B13 B12 B11 B10 B9 B8 B7 B6 B5 B4 B3 B2 B1 B0  byte lane 1         B13
+
+                                                       byte lane 0 H6 B12 H4 B8                        H2 B4          H0 B0
+
+                                                                                                  4 words
+
+                                                                    Empty         1/4             1/2            3/4             Full
+
+              Source: half-word                        byte lane 3                     H5                  H3               H1         Destination: word
+                                                                              H7
+        H7 H6 H5 H4 H3 H2 H1 H0                                                                                             H0                   W3, W2, W1, W0
+                                                       byte lane 2                                                    W0
+                                                                                             H4              H2
+                                                       byte lane 1                     W2              W1
+                                                                              H6
+
+                                                       byte lane 0 W3
+
+                                                                                                 4-words
+
+                                                       Empty                      1/4             1/2            3/4             Full
+
+              Source: half-word                        byte lane 3         B15         B 11               B7            B3             Destination: byte
+                                                                                                                 H1 B2
+        H7 H6 H5 H4 H3 H2 H1 H0                        byte lane 2 H7 B14         H5 B10               H3 B6                                   B15 B14 B13 B12 B11 B10 B9 B8
+                                                                                        B9                  B5          B1                               B7 B6 B5 B4 B3 B2 B1 B0
+                                                       byte lane 1         B13
+
+                                                       byte lane 0 H6 B12 H4 B8                        H2 B4     H0 B0
+
+                                                                                                                                                                 ai15951
+
+                                                                    RM0090 Rev 23                                                                                319/1741
+
+                                                                                                                                                                                           340
+DMA controller (DMA)                                                                  RM0090
+
+          FIFO threshold and burst configuration
+
+          Caution is required when choosing the FIFO threshold (bits FTH[1:0] of the DMA_SxFCR
+          register) and the size of the memory burst (MBURST[1:0] of the DMA_SxCR register): The
+          content pointed by the FIFO threshold must exactly match to an integer number of memory
+          burst transfers. If this is not in the case, a FIFO error (flag FEIFx of the DMA_HISR or
+          DMA_LISR register) is generated when the stream is enabled, then the stream is
+          automatically disabled. The allowed and forbidden configurations are described in the
+          Table 49.
+
+                                 Table 49. FIFO threshold configurations
+
+          MSIZE       FIFO level MBURST = INCR4       MBURST = INCR8       MBURST = INCR16
+
+                           1/4   1 burst of 4 beats   forbidden            forbidden
+                           1/2   2 bursts of 4 beats  1 burst of 8 beats
+          Byte                   3 bursts of 4 beats  forbidden
+                           3/4
+
+                           Full  4 bursts of 4 beats  2 bursts of 8 beats  1 burst of 16 beats
+                           1/4   forbidden            forbidden
+                           1/2   1 burst of 4 beats
+          Half-word              forbidden
+                           3/4
+
+                           Full  2 bursts of 4 beats  1 burst of 8 beats   forbidden
+                           1/4
+                           1/2   forbidden            forbidden
+          Word
+                           3/4
+
+                      Full       1 burst of 4 beats
+
+Note:     In all cases, the burst size multiplied by the data size must not exceed the FIFO size (data
+          size can be: 1 (byte), 2 (half-word) or 4 (word)).
+
+          Incomplete Burst transfer at the end of a DMA transfer may happen if one of the following
+          conditions occurs:
+
+          · For the AHB peripheral port configuration: the total number of data items (set in the
+                DMA_SxNDTR register) is not a multiple of the burst size multiplied by the data size
+
+          · For the AHB memory port configuration: the number of remaining data items in the
+                FIFO to be transferred to the memory is not a multiple of the burst size multiplied by the
+                data size
+
+          In such cases, the remaining data to be transferred is managed in single mode by the DMA,
+          even if a burst transaction was requested during the DMA stream configuration.
+
+          When burst transfers are requested on the peripheral AHB port and the FIFO is used
+          (DMDIS = 1 in the DMA_SxCR register), it is mandatory to respect the following rule to
+          avoid permanent underrun or overrun conditions, depending on the DMA stream direction:
+
+          If (PBURST × PSIZE) = FIFO_SIZE (4 words), FIFO_Threshold = 3/4 is forbidden with
+          PSIZE = 1, 2 or 4 and PBURST = 4, 8 or 16.
+
+          This rule ensures that enough FIFO space at a time is free to serve the request from the
+          peripheral.
+
+320/1741                         RM0090 Rev 23
+RM0090                  DMA controller (DMA)
+
+         FIFO flush
+
+         The FIFO can be flushed when the stream is disabled by resetting the EN bit in the
+         DMA_SxCR register and when the stream is configured to manage peripheral-to-memory or
+         memory-to-memory transfers: If some data are still present in the FIFO when the stream is
+         disabled, the DMA controller continues transferring the remaining data to the destination
+         (even though stream is effectively disabled). When this flush is completed, the transfer
+         complete status bit (TCIFx) in the DMA_LISR or DMA_HISR register is set.
+
+         The remaining data counter DMA_SxNDTR keeps the value in this case to indicate how
+         many data items are currently available in the destination memory.
+
+         Note that during the FIFO flush operation, if the number of remaining data items in the FIFO
+         to be transferred to memory (in bytes) is less than the memory data width (for example 2
+         bytes in FIFO while MSIZE is configured to word), data is sent with the data width set in the
+         MSIZE bit in the DMA_SxCR register. This means that memory is written with an undesired
+         value. The software may read the DMA_SxNDTR register to determine the memory area
+         that contains the good data (start address and last address).
+
+         If the number of remaining data items in the FIFO is lower than a burst size (if the MBURST
+         bits in DMA_SxCR register are set to configure the stream to manage burst on the AHB
+         memory port), single transactions are generated to complete the FIFO flush.
+
+         Direct mode
+
+         By default, the FIFO operates in direct mode (DMDIS bit in the DMA_SxFCR is reset) and
+         the FIFO threshold level is not used. This mode is useful when the system requires an
+         immediate and single transfer to or from the memory after each DMA request.
+
+         When the DMA is configured in direct mode (FIFO disabled), to transfer data in memory-to-
+         peripheral mode, the DMA preloads one data from the memory to the internal FIFO to
+         ensure an immediate data transfer as soon as a DMA request is triggered by a peripheral.
+
+         To avoid saturating the FIFO, it is recommended to configure the corresponding stream with
+         a high priority.
+
+         This mode is restricted to transfers where:
+         · The source and destination transfer widths are equal and both defined by the
+
+               PSIZE[1:0] bits in DMA_SxCR (MSIZE[1:0] bits are don't care)
+         · Burst transfers are not possible (PBURST[1:0] and MBURST[1:0] bits in DMA_SxCR
+
+               are don't care)
+
+         Direct mode must not be used when implementing memory-to-memory transfers.
+
+10.3.13  DMA transfer completion
+
+         Different events can generate an end of transfer by setting the TCIFx bit in the DMA_LISR
+         or DMA_HISR status register:
+
+         · In DMA flow controller mode:
+               ­ The DMA_SxNDTR counter has reached zero in the memory-to-peripheral mode
+
+               ­ The stream is disabled before the end of transfer (by clearing the EN bit in the
+                     DMA_SxCR register) and (when transfers are peripheral-to-memory or memory-
+                     to-memory) all the remaining data have been flushed from the FIFO into the
+                     memory
+
+         RM0090 Rev 23  321/1741
+
+                                                  340
+DMA controller (DMA)                 RM0090
+
+Note:     · In Peripheral flow controller mode:
+
+                ­ The last external burst or single request has been generated from the peripheral
+                      and (when the DMA is operating in peripheral-to-memory mode) the remaining
+                      data have been transferred from the FIFO into the memory
+
+                ­ The stream is disabled by software, and (when the DMA is operating in peripheral-
+                      to-memory mode) the remaining data have been transferred from the FIFO into
+                      the memory
+
+          The transfer completion is dependent on the remaining data in FIFO to be transferred into
+          memory only in the case of peripheral-to-memory mode. This condition is not applicable in
+          memory-to-peripheral mode.
+
+          If the stream is configured in noncircular mode, after the end of the transfer (that is when the
+          number of data to be transferred reaches zero), the DMA is stopped (EN bit in DMA_SxCR
+          register is cleared by Hardware) and no DMA request is served unless the software
+          reprograms the stream and re-enables it (by setting the EN bit in the DMA_SxCR register).
+
+10.3.14   DMA transfer suspension
+
+Note:     At any time, a DMA transfer can be suspended to be restarted later on or to be definitively
+          disabled before the end of the DMA transfer.
+
+          There are two cases:
+
+          · The stream disables the transfer with no later-on restart from the point where it was
+                stopped. There is no particular action to do, except to clear the EN bit in the
+                DMA_SxCR register to disable the stream. The stream may take time to be disabled
+                (ongoing transfer is completed first). The transfer complete interrupt flag (TCIF in the
+                DMA_LISR or DMA_HISR register) is set in order to indicate the end of transfer. The
+                value of the EN bit in DMA_SxCR is now `0' to confirm the stream interruption. The
+                DMA_SxNDTR register contains the number of remaining data items at the moment
+                when the stream was stopped so that the software can determine how many data items
+                have been transferred before the stream was interrupted.
+
+          · The stream suspends the transfer before the number of remaining data items to be
+                transferred in the DMA_SxNDTR register reaches 0. The aim is to restart the transfer
+                later by re-enabling the stream. In order to restart from the point where the transfer was
+                stopped, the software has to read the DMA_SxNDTR register after disabling the stream
+                by writing the EN bit in DMA_SxCR register (and then checking that it is at `0') to know
+                the number of data items already collected. Then:
+
+                ­ The peripheral and/or memory addresses have to be updated in order to adjust
+                      the address pointers
+
+                ­ The SxNDTR register has to be updated with the remaining number of data items
+                      to be transferred (the value read when the stream was disabled)
+
+                ­ The stream may then be re-enabled to restart the transfer from the point it was
+                      stopped
+
+          Note that a Transfer complete interrupt flag (TCIF in DMA_LISR or DMA_HISR) is set to
+          indicate the end of transfer due to the stream interruption.
+
+10.3.15   Flow controller
+
+          The entity that controls the number of data to be transferred is known as the flow controller.
+          This flow controller is configured independently for each stream using the PFCTRL bit in the
+          DMA_SxCR register.
+
+322/1741              RM0090 Rev 23
+RM0090                 DMA controller (DMA)
+
+Note:   The flow controller can be:
+
+        · The DMA controller: in this case, the number of data items to be transferred is
+              programmed by software into the DMA_SxNDTR register before the DMA stream is
+              enabled.
+
+        · The peripheral source or destination: this is the case when the number of data items to
+              be transferred is unknown. The peripheral indicates by hardware to the DMA controller
+              when the last data are being transferred. This feature is only supported for peripherals
+              which are able to signal the end of the transfer, that is:
+
+              ­ SDIO
+
+        When the peripheral flow controller is used for a given stream, the value written into the
+        DMA_SxNDTR has no effect on the DMA transfer. Actually, whatever the value written, it is
+        forced by hardware to 0xFFFF as soon as the stream is enabled, to respect the following
+        schemes:
+
+        · Anticipated stream interruption: EN bit in DMA_SxCR register is reset to 0 by the
+              software to stop the stream before the last data hardware signal (single or burst) is sent
+              by the peripheral. In such a case, the stream is switched off and the FIFO flush is
+              triggered in the case of a peripheral-to-memory DMA transfer. The TCIFx flag of the
+              corresponding stream is set in the status register to indicate the DMA completion. To
+              know the number of data items transferred during the DMA transfer, read the
+              DMA_SxNDTR register and apply the following formula:
+
+              ­ Number_of_data_transferred = 0xFFFF ­ DMA_SxNDTR
+
+        · Normal stream interruption due to the reception of a last data hardware signal: the
+              stream is automatically interrupted when the peripheral requests the last transfer
+              (single or burst) and when this transfer is complete. the TCIFx flag of the corresponding
+              stream is set in the status register to indicate the DMA transfer completion. To know the
+              number of data items transferred, read the DMA_SxNDTR register and apply the same
+              formula as above.
+
+        · The DMA_SxNDTR register reaches 0: the TCIFx flag of the corresponding stream is
+              set in the status register to indicate the forced DMA transfer completion. The stream is
+              automatically switched off even though the last data hardware signal (single or burst)
+              has not been yet asserted. The already transferred data are not lost. This means that a
+              maximum of 65535 data items can be managed by the DMA in a single transaction,
+              even in peripheral flow control mode.
+
+        When configured in memory-to-memory mode, the DMA is always the flow controller and
+        the PFCTRL bit is forced to 0 by hardware.
+
+        The Circular mode is forbidden in the peripheral flow controller mode.
+
+        RM0090 Rev 23  323/1741
+
+                                                 340
+DMA controller (DMA)                                                                              RM0090
+
+10.3.16 Summary of the possible DMA configurations
+
+                 Table 50 summarizes the different possible DMA configurations.
+
+                             Table 50. Possible DMA configurations
+
+DMA transfer    Source       Destination      Flow        Circular Transfer Direct                Double
+mode                                                                                              buffer mode
+                                              controller mode        type              mode
+
+                                              DMA         possible   single            possible   possible
+                                                                     burst             forbidden  forbidden
+Peripheral-to-  AHB          AHB                                                       possible   possible
+memory                                                                                 forbidden  forbidden
+                peripheral port memory port                                    single  possible
+Memory-to-                                    Peripheral forbidden                     forbidden
+peripheral                                                                             possible
+                                                                               burst   forbidden
+Memory-to-
+memory          AHB          AHB              DMA         possible   single
+                memory port  peripheral port  Peripheral  forbidden  burst
+                                                                     single
+                                                                     burst
+
+                AHB          AHB                                               single  forbidden forbidden
+                                              DMA only forbidden
+                peripheral port memory port
+                                                                               burst
+
+10.3.17   Stream configuration procedure
+
+          The following sequence should be followed to configure a DMA stream x (where x is the
+          stream number):
+
+          1. If the stream is enabled, disable it by resetting the EN bit in the DMA_SxCR register,
+                then read this bit in order to confirm that there is no ongoing stream operation. Writing
+                this bit to 0 is not immediately effective since it is actually written to 0 once all the
+                current transfers have finished. When the EN bit is read as 0, this means that the
+                stream is ready to be configured. It is therefore necessary to wait for the EN bit to be
+                cleared before starting any stream configuration. All the stream dedicated bits set in the
+                status register (DMA_LISR and DMA_HISR) from the previous data block DMA
+                transfer should be cleared before the stream can be re-enabled.
+
+          2. Set the peripheral port register address in the DMA_SxPAR register. The data are
+                moved from/ to this address to/ from the peripheral port after the peripheral event.
+
+          3. Set the memory address in the DMA_SxMA0R register (and in the DMA_SxMA1R
+                register in the case of a double buffer mode). The data are written to or read from this
+                memory after the peripheral event.
+
+          4. Configure the total number of data items to be transferred in the DMA_SxNDTR
+                register. After each peripheral event or each beat of the burst, this value is
+                decremented.
+
+          5. Select the DMA channel (request) using CHSEL[2:0] in the DMA_SxCR register.
+
+          6. If the peripheral is intended to be the flow controller and if it supports this feature, set
+                the PFCTRL bit in the DMA_SxCR register.
+
+          7. Configure the stream priority using the PL[1:0] bits in the DMA_SxCR register.
+
+          8. Configure the FIFO usage (enable or disable, threshold in transmission and reception)
+
+          9. Configure the data transfer direction, peripheral and memory incremented/fixed mode,
+                single or burst transactions, peripheral and memory data widths, Circular mode,
+
+324/1741                                      RM0090 Rev 23
+RM0090                            DMA controller (DMA)
+
+               Double buffer mode and interrupts after half and/or full transfer, and/or errors in the
+               DMA_SxCR register.
+
+         10. Activate the stream by setting the EN bit in the DMA_SxCR register.
+
+         As soon as the stream is enabled, it can serve any DMA request from the peripheral
+         connected to the stream.
+
+         Once half the data have been transferred on the AHB destination port, the half-transfer flag
+         (HTIF) is set and an interrupt is generated if the half-transfer interrupt enable bit (HTIE) is
+         set. At the end of the transfer, the transfer complete flag (TCIF) is set and an interrupt is
+         generated if the transfer complete interrupt enable bit (TCIE) is set.
+
+         Warning:  To switch off a peripheral connected to a DMA stream
+                   request, it is mandatory to, first, switch off the DMA stream to
+                   which the peripheral is connected, then to wait for EN bit = 0.
+                   Only then can the peripheral be safely disabled.
+
+10.3.18  Error management
+
+         The DMA controller can detect the following errors:
+
+         · Transfer error: the transfer error interrupt flag (TEIFx) is set when:
+
+               ­ A bus error occurs during a DMA read or a write access
+
+               ­ A write access is requested by software on a memory address register in Double
+                     buffer mode whereas the stream is enabled and the current target memory is the
+                     one impacted by the write into the memory address register (refer to
+                     Section 10.3.9)
+
+         · FIFO error: the FIFO error interrupt flag (FEIFx) is set if:
+
+               ­ A FIFO underrun condition is detected
+
+               ­ A FIFO overrun condition is detected (no detection in memory-to-memory mode
+                     because requests and transfers are internally managed by the DMA)
+
+               ­ The stream is enabled while the FIFO threshold level is not compatible with the
+                     size of the memory burst (refer to Table 49)
+
+         · Direct mode error: the direct mode error interrupt flag (DMEIFx) can only be set in the
+               peripheral-to-memory mode while operating in direct mode and when the MINC bit in
+               the DMA_SxCR register is cleared. This flag is set when a DMA request occurs while
+               the previous data have not yet been fully transferred into the memory (because the
+               memory bus was not granted). In this case, the flag indicates that 2 data items were be
+               transferred successively to the same destination address, which could be an issue if
+               the destination is not able to manage this situation
+
+         In direct mode, the FIFO error flag can also be set under the following conditions:
+
+         · In the peripheral-to-memory mode, the FIFO can be saturated (overrun) if the memory
+               bus is not granted for several peripheral requests
+
+         · In the memory-to-peripheral mode, an underrun condition may occur if the memory bus
+               has not been granted before a peripheral request occurs
+
+         If the TEIFx or the FEIFx flag is set due to incompatibility between burst size and FIFO
+         threshold level, the faulty stream is automatically disabled through a hardware clear of its
+         EN bit in the corresponding stream configuration register (DMA_SxCR).
+
+                   RM0090 Rev 23  325/1741
+
+                                                            340
+DMA controller (DMA)                                                     RM0090
+
+Note:     If the DMEIFx or the FEIFx flag is set due to an overrun or underrun condition, the faulty
+          stream is not automatically disabled and it is up to the software to disable or not the stream
+          by resetting the EN bit in the DMA_SxCR register. This is because there is no data loss
+          when this kind of errors occur.
+
+          When the stream's error interrupt flag (TEIF, FEIF, DMEIF) in the DMA_LISR or DMA_HISR
+          register is set, an interrupt is generated if the corresponding interrupt enable bit (TEIE,
+          FEIE, DMIE) in the DMA_SxCR or DMA_SxFCR register is set.
+
+          When a FIFO overrun or underrun condition occurs, the data are not lost because the
+          peripheral request is not acknowledged by the stream until the overrun or underrun
+          condition is cleared. If this acknowledge takes too much time, the peripheral itself may
+          detect an overrun or underrun condition of its internal buffer and data might be lost.
+
+10.4      DMA interrupts
+
+Note:     For each DMA stream, an interrupt can be produced on the following events:
+          · Half-transfer reached
+          · Transfer complete
+          · Transfer error
+          · Fifo error (overrun, underrun or FIFO level error)
+          · Direct mode error
+
+          Separate interrupt enable control bits are available for flexibility as shown in Table 51.
+
+                                       Table 51. DMA interrupt requests
+
+                      Interrupt event  Event flag                        Enable control bit
+                                                                                  HTIE
+          Half-transfer                               HTIF                        TCIE
+                                                                                  TEIE
+          Transfer complete                            TCIF                       FEIE
+          Transfer error                               TEIF                     DMEIE
+          FIFO overrun/underrun                        FEIF
+          Direct mode error                           DMEIF
+
+          Before setting an Enable control bit to `1', the corresponding event flag should be cleared,
+          otherwise an interrupt is immediately generated.
+
+326/1741                               RM0090 Rev 23
+RM0090                                                                        DMA controller (DMA)
+
+10.5        DMA registers
+
+            The DMA registers have to be accessed by words (32 bits).
+
+10.5.1 DMA low interrupt status register (DMA_LISR)
+
+            Address offset: 0x00
+
+            Reset value: 0x0000 0000
+
+31      30  29    28  27  26          25  24  23  22        21         20  19  18  17  16
+
+        Reserved      TCIF3 HTIF3 TEIF3 DMEIF3 Reserv FEIF3 TCIF2 HTIF2 TEIF2 DMEIF2 Reserv FEIF2
+
+r       r   r     r   r   r           r   r   ed         r  r          r   r   r   ed  r
+
+15      14  13    12  11  10          9   8   7          6  5          4   3   2   1   0
+
+        Reserved      TCIF1 HTIF1 TEIF1 DMEIF1 Reserv FEIF1 TCIF0 HTIF0 TEIF0 DMEIF0 Reserv FEIF0
+
+r       r   r     r   r   r           r   r   ed         r  r          r   r   r   ed  r
+
+Bits 31:28, 15:12 Reserved, must be kept at reset value.
+
+Bits 27, 21, 11, 5 TCIFx: Stream x transfer complete interrupt flag (x = 3..0)
+                           This bit is set by hardware. It is cleared by software writing 1 to the corresponding bit in the
+                           DMA_LIFCR register.
+                           0: No transfer complete event on stream x
+                           1: A transfer complete event occurred on stream x
+
+Bits 26, 20, 10, 4 HTIFx: Stream x half transfer interrupt flag (x=3..0)
+                           This bit is set by hardware. It is cleared by software writing 1 to the corresponding bit in the
+                           DMA_LIFCR register.
+                           0: No half transfer event on stream x
+                           1: A half transfer event occurred on stream x
+
+ Bits 25, 19, 9, 3 TEIFx: Stream x transfer error interrupt flag (x=3..0)
+                           This bit is set by hardware. It is cleared by software writing 1 to the corresponding bit in the
+                           DMA_LIFCR register.
+                           0: No transfer error on stream x
+                           1: A transfer error occurred on stream x
+
+ Bits 24, 18, 8, 2 DMEIFx: Stream x direct mode error interrupt flag (x=3..0)
+                           This bit is set by hardware. It is cleared by software writing 1 to the corresponding bit in the
+                           DMA_LIFCR register.
+                           0: No Direct Mode Error on stream x
+                           1: A Direct Mode Error occurred on stream x
+
+ Bits 23, 17, 7, 1 Reserved, must be kept at reset value.
+
+ Bits 22, 16, 6, 0 FEIFx: Stream x FIFO error interrupt flag (x=3..0)
+                           This bit is set by hardware. It is cleared by software writing 1 to the corresponding bit in the
+                           DMA_LIFCR register.
+                           0: No FIFO Error event on stream x
+                           1: A FIFO Error event occurred on stream x
+
+                                          RM0090 Rev 23                                327/1741
+
+                                                                                                                 340
+DMA controller (DMA)                                                                       RM0090
+
+10.5.2        DMA high interrupt status register (DMA_HISR)
+
+              Address offset: 0x04
+              Reset value: 0x0000 0000
+
+31        30  29    28  27  26       25     24  23  22           21     20     19  18  17           16
+
+          Reserved      TCIF7 HTIF7  TEIF7  DMEIF7 Reserv FEIF7  TCIF6  HTIF6  TEIF6 DMEIF6 Reserv  FEIF6
+                                        r                           r      r                           r
+                        r   r               r   ed         r                   r   r   ed
+
+15        14  13    12  11  10       9      8   7          6     5      4      3   2   1            0
+
+          Reserved      TCIF5 HTIF5  TEIF5  DMEIF5 Reserv FEIF5  TCIF4  HTIF4  TEIF4 DMEIF4 Reserv FEIF4
+                                        r                           r      r
+                        r   r               r   ed         r                   r   r   ed           r
+
+Bits 31:28, 15:12 Reserved, must be kept at reset value.
+
+Bits 27, 21, 11, 5 TCIFx: Stream x transfer complete interrupt flag (x=7..4)
+                           This bit is set by hardware. It is cleared by software writing 1 to the corresponding bit in the
+                           DMA_HIFCR register.
+                           0: No transfer complete event on stream x
+                           1: A transfer complete event occurred on stream x
+
+Bits 26, 20, 10, 4 HTIFx: Stream x half transfer interrupt flag (x=7..4)
+                           This bit is set by hardware. It is cleared by software writing 1 to the corresponding bit in the
+                           DMA_HIFCR register.
+                           0: No half transfer event on stream x
+                           1: A half transfer event occurred on stream x
+
+ Bits 25, 19, 9, 3 TEIFx: Stream x transfer error interrupt flag (x=7..4)
+                           This bit is set by hardware. It is cleared by software writing 1 to the corresponding bit in the
+                           DMA_HIFCR register.
+                           0: No transfer error on stream x
+                           1: A transfer error occurred on stream x
+
+ Bits 24, 18, 8, 2 DMEIFx: Stream x direct mode error interrupt flag (x=7..4)
+                           This bit is set by hardware. It is cleared by software writing 1 to the corresponding bit in the
+                           DMA_HIFCR register.
+                           0: No Direct mode error on stream x
+                           1: A Direct mode error occurred on stream x
+
+ Bits 23, 17, 7, 1 Reserved, must be kept at reset value.
+
+ Bits 22, 16, 6, 0 FEIFx: Stream x FIFO error interrupt flag (x=7..4)
+                           This bit is set by hardware. It is cleared by software writing 1 to the corresponding bit in the
+                           DMA_HIFCR register.
+                           0: No FIFO error event on stream x
+                           1: A FIFO error event occurred on stream x
+
+328/1741                                    RM0090 Rev 23
+RM0090                                                             DMA controller (DMA)
+
+10.5.3    DMA low interrupt flag clear register (DMA_LIFCR)
+
+          Address offset: 0x08
+          Reset value: 0x0000 0000
+
+31 30 29 28 27  26  25              24  23        22   21  20  19  18                  17                       16
+
+Reserved  CTCIF3 CHTIF3 CTEIF3 CDMEIF3  Reserved  CFEIF3 CTCIF2 CHTIF2 CTEIF2 CDMEIF2  Reserved                 CFEIF2
+
+          w     w   w               w             w    w   w   w   w                                            w
+
+15 14 13 12 11  10  9               8   7         6    5   4   3   2                   1                        0
+
+Reserved  CTCIF1 CHTIF1 CTEIF1 CDMEIF1  Reserved  CFEIF1 CTCIF0 CHTIF0 CTEIF0 CDMEIF0  Reserved                 CFEIF0
+
+          w     w   w               w             w    w   w   w   w                                            w
+
+Bits 31:28, 15:12 Reserved, must be kept at reset value.
+
+Bits 27, 21, 11, 5 CTCIFx: Stream x clear transfer complete interrupt flag (x = 3..0)
+                           Writing 1 to this bit clears the corresponding TCIFx flag in the DMA_LISR register
+
+Bits 26, 20, 10, 4 CHTIFx: Stream x clear half transfer interrupt flag (x = 3..0)
+                           Writing 1 to this bit clears the corresponding HTIFx flag in the DMA_LISR register
+
+ Bits 25, 19, 9, 3 CTEIFx: Stream x clear transfer error interrupt flag (x = 3..0)
+                           Writing 1 to this bit clears the corresponding TEIFx flag in the DMA_LISR register
+
+ Bits 24, 18, 8, 2 CDMEIFx: Stream x clear direct mode error interrupt flag (x = 3..0)
+                           Writing 1 to this bit clears the corresponding DMEIFx flag in the DMA_LISR register
+
+ Bits 23, 17, 7, 1 Reserved, must be kept at reset value.
+
+ Bits 22, 16, 6, 0 CFEIFx: Stream x clear FIFO error interrupt flag (x = 3..0)
+                           Writing 1 to this bit clears the corresponding CFEIFx flag in the DMA_LISR register
+
+10.5.4 DMA high interrupt flag clear register (DMA_HIFCR)
+
+          Address offset: 0x0C
+
+          Reset value: 0x0000 0000
+
+31 30 29 28 27  26  25              24  23        22   21  20  19  18                  17                       16
+
+Reserved  CTCIF7 CHTIF7 CTEIF7 CDMEIF7  Reserved  CFEIF7 CTCIF6 CHTIF6 CTEIF6 CDMEIF6  Reserved                 CFEIF6
+
+          w     w   w               w             w    w   w   w   w                                            w
+
+15 14 13 12 11  10  9               8   7         6    5   4   3   2                   1                        0
+
+Reserved  CTCIF5 CHTIF5 CTEIF5 CDMEIF5  Reserved  CFEIF5 CTCIF4 CHTIF4 CTEIF4 CDMEIF4  Reserved                 CFEIF4
+
+          w     w   w               w             w    w   w   w   w                                            w
+
+Bits 31:28, 15:12 Reserved, must be kept at reset value.
+
+Bits 27, 21, 11, 5 CTCIFx: Stream x clear transfer complete interrupt flag (x = 7..4)
+                           Writing 1 to this bit clears the corresponding TCIFx flag in the DMA_HISR register
+
+Bits 26, 20, 10, 4 CHTIFx: Stream x clear half transfer interrupt flag (x = 7..4)
+                           Writing 1 to this bit clears the corresponding HTIFx flag in the DMA_HISR register
+
+ Bits 25, 19, 9, 3 CTEIFx: Stream x clear transfer error interrupt flag (x = 7..4)
+                           Writing 1 to this bit clears the corresponding TEIFx flag in the DMA_HISR register
+
+                                        RM0090 Rev 23                                                          329/1741
+
+                                                                                                                                         340
+DMA controller (DMA)                                                                                              RM0090
+
+Bits 24, 18, 8, 2 CDMEIFx: Stream x clear direct mode error interrupt flag (x = 7..4)
+                         Writing 1 to this bit clears the corresponding DMEIFx flag in the DMA_HISR register
+
+Bits 23, 17, 7, 1 Reserved, must be kept at reset value.
+
+Bits 22, 16, 6, 0 CFEIFx: Stream x clear FIFO error interrupt flag (x = 7..4)
+                         Writing 1 to this bit clears the corresponding CFEIFx flag in the DMA_HISR register
+
+10.5.5        DMA stream x configuration register (DMA_SxCR) (x = 0..7)
+
+              This register is used to configure the concerned stream.
+              Address offset: 0x10 + 0x18 × stream number
+              Reset value: 0x0000 0000
+
+31        30  29      28  27  26          25  24    23      22  21       20       19    18                    17  16
+                                                                                  CT   DBM
+          Reserved            CHSEL[2:0]      MBURST [1:0]  PBURST[1:0]  Reser-   rw                              PL[1:0]
+                                                                           ved     3    rw
+                          rw  rw          rw  rw    rw      rw  rw               HTIE    2                    rw           rw
+                                                                                  rw   TEIE
+    15    14  13      12  11  10          9   8     7        6  5        4              rw                    1            0
+PINCOS
+          MSIZE[1:0]  PSIZE[1:0] MINC PINC    CIRC  DIR[1:0] PFCTRL TCIE                     DMEIE EN
+    rw
+          rw  rw      rw  rw  rw          rw  rw    rw      rw  rw       rw                                   rw           rw
+
+          Bits 31:28 Reserved, must be kept at reset value.
+
+          Bits 27:25 CHSEL[2:0]: Channel selection
+
+                            These bits are set and cleared by software.
+                            000: channel 0 selected
+                            001: channel 1 selected
+                            010: channel 2 selected
+                            011: channel 3 selected
+                            100: channel 4 selected
+                            101: channel 5 selected
+                            110: channel 6 selected
+                            111: channel 7 selected
+                            These bits are protected and can be written only if EN is `0'
+
+          Bits 24:23 MBURST: Memory burst transfer configuration
+
+                            These bits are set and cleared by software.
+                            00: single transfer
+                            01: INCR4 (incremental burst of 4 beats)
+                            10: INCR8 (incremental burst of 8 beats)
+                            11: INCR16 (incremental burst of 16 beats)
+                            These bits are protected and can be written only if EN is `0'
+                            In direct mode, these bits are forced to 0x0 by hardware as soon as bit EN= '1'.
+
+          Bits 22:21 PBURST[1:0]: Peripheral burst transfer configuration
+
+                            These bits are set and cleared by software.
+                            00: single transfer
+                            01: INCR4 (incremental burst of 4 beats)
+                            10: INCR8 (incremental burst of 8 beats)
+                            11: INCR16 (incremental burst of 16 beats)
+                            These bits are protected and can be written only if EN is `0'
+                            In direct mode, these bits are forced to 0x0 by hardware.
+
+               Bit 20 Reserved, must be kept at reset value.
+
+330/1741                                      RM0090 Rev 23
+

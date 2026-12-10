@@ -1,0 +1,51 @@
+We need answer technical. Need write C module STM32F4 drives WS2812B strip from TIM3 PWM with DMA: bit timing maths, buffer layout, DMA half/complete callbacks for double buffering, function set one pixel. Need provide code likely C, perhaps CMSIS/HAL? TheyI have finished planning. Now I will write the complete response and tool calls.Below is a practical STM32F4 (Cortex‑M4) implementation using a timer PWM channel + DMA (memory→peripheral), double buffering via DMA half/complete interrupts, and a function to address a single pixel (plus a helper for the full strip). It is written against a typical STM32F4 HAL/LL‑style setup; adapt register names/initialization to your toolchain (HAL vs. LL vs. bare‑metal). The key maths, buffer layout and callback structure are portable.
+
+## 1. Bit timing maths
+
+WS2812B timing (typical, ± tolerances):
+- 0 bit: T0H ≈ 0.4 µs, T0L ≈ 0.85 µs (total ≈ 1.25 µs)
+- 1 bit: T0H ≈ 0.8 µs, T0L ≈ 0.45 µs (total ≈ 1.25 µs)
+- Latch reset: ≥ 50 µs of low level
+
+You generate the “0” and “1” as a high pulse followed by a low pulse. If you set the timer counter to a PWM frequency such that one timer tick is, e.g., 25 ns (40 MHz timer clock), then:
+- 0: HIGH for ~16 ticks, LOW for ~34 ticks → total 50 ticks
+- 1: HIGH for ~32 ticks, LOW for ~18 ticks → total 50 ticks
+
+Practical rule of thumb (works well on most WS2812B modules):
+- Choose a timer clock frequency f_TIM3 such that one tick ≈ 25–50 ns (e.g. 40–80 MHz timer clock).
+- For each bit, encode a “pulse length” of HIGH time and a low time such that the pair equals ~1.25 µs (50 ticks @40 MHz).
+
+Concrete example (40 MHz TIM3 clock):
+- 0 bit: HIGH 16 ticks (0.4 µs), LOW 34 ticks (0.85 µs) → total 50 ticks
+- 1 bit: HIGH 32 ticks (0.8 µs), LOW 18 ticks (0.45 µs) → total 50 ticks
+
+Then a full frame for N pixels = 24 bits × N bits × 2 (high/low) segments = 48N high/low segments.
+
+### Buffer representation options
+
+You can encode each bit as a single 16/32‑bit word or as a run‑length encoding. The simplest and most DMA‑friendly is a **byte/word per segment** or a **byte per bit** depending on your DMA peripheral model.
+
+Two common schemes:
+
+A) **One byte per bit (simple, double‑buffer friendly)**
+- For each bit, one byte encodes “high time in ticks” and “low time in ticks” in a packed format (e.g. 5 bits high + 5 bits low = 10 bits, padded to a byte).
+- TIM3 PWM is configured as “PWM” with period 50 ticks, and you toggle the output by writing the pulse width each time. But PWM generation with DMA typically means you DMA a sequence of PWM duty values to the CCR register.
+
+B) **One word per segment (HIGH/LOW pairs)**
+- DMA writes duty cycles to TIM3 CCR1 in a sequence. Each word = one pulse width. You alternate HIGH‑width and LOW‑width.
+- Example: `{16, 34}` for 0, `{32, 18}` for 1. For 24‑bit pixel, 48 words.
+
+The layout below uses **one 32‑bit word per high/low segment** (scheme B). This is easy to reason about and works with TIM PWM + DMA.
+
+## 2. Buffer layout
+
+For each pixel, 24 bits (GRB order). Each bit produces 2 segments (high + low). So per pixel:
+
+```
+48 words × 4 bytes = 192 bytes
+```
+
+For N pixels, double buffer:
+
+```
+buffer[N][48] uint32_t  // each entry = high or low segment duration

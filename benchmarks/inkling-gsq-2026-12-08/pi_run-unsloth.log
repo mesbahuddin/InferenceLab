@@ -1,0 +1,102 @@
+[unsloth-gsq-q8kv] ready in 6.6 s
+[unsloth-gsq-q8kv] lcb-3677#0: PASS  32 s  turns 9  out 3791  
+[unsloth-gsq-q8kv] lcb-abc397_b#0: PASS  14 s  turns 6  out 1394  
+[unsloth-gsq-q8kv] lcb-3805#0: PASS  121 s  turns 10  out 14524  
+[unsloth-gsq-q8kv] lcb-abc392_d#0: fail  12 s  turns 5  out 1315  
+[unsloth-gsq-q8kv] lcb-arc195_a#0: PASS  46 s  turns 7  out 4234  
+[unsloth-gsq-q8kv] lcb-abc398_c#0: PASS  6 s  turns 5  out 652  
+[unsloth-gsq-q8kv] lcb-abc394_c#0: PASS  91 s  turns 8  out 9511  
+[unsloth-gsq-q8kv] lcb-3795#0: fail  34 s  turns 7  out 3810  
+[unsloth-gsq-q8kv] lcb-3809#0: PASS  10 s  turns 7  out 1079  
+[unsloth-gsq-q8kv] lcb-abc391_d#0: fail  1800 s  turns 8  out 62388  
+[unsloth-gsq-q8kv] lcb-3783#0: PASS  56 s  turns 10  out 6769  
+[unsloth-gsq-q8kv] lcb-3733#0: fail  322 s  turns 12  out 35894  
+[unsloth-gsq-q8kv] lcb-arc192_e#0: PASS  1086 s  turns 18  out 103622  
+[unsloth-gsq-q8kv] lcb-3717#0: PASS  130 s  turns 16  out 16536  
+[unsloth-gsq-q8kv] lcb-abc389_f#0: fail  348 s  turns 38  out 34968  
+[unsloth-gsq-q8kv] lcb-arc194_c#0: fail  1800 s  turns 6  out 6564  
+[unsloth-gsq-q8kv] emb-systick#0: PASS  10 s  turns 6  out 1035  
+[unsloth-gsq-q8kv] emb-systick#1: fail  9 s  turns 6  out 958  
+[unsloth-gsq-q8kv] emb-hardfault#0: fail  1800 s  turns 3  out 11875  
+[unsloth-gsq-q8kv] emb-hardfault#1: PASS  190 s  turns 4  out 21627  
+[unsloth-gsq-q8kv] emb-isr-queue#0: PASS  20 s  turns 6  out 2363  
+[unsloth-gsq-q8kv] emb-isr-queue#1: PASS  23 s  turns 8  out 2658  
+[unsloth-gsq-q8kv] emb-printf#0: fail  18 s  turns 7  out 2160  
+[unsloth-gsq-q8kv] emb-printf#1: fail  19 s  turns 9  out 2166  
+[unsloth-gsq-q8kv] emb-gpio-moder#0: PASS  8 s  turns 5  out 926  
+[unsloth-gsq-q8kv] emb-gpio-moder#1: PASS  7 s  turns 6  out 776  
+[unsloth-gsq-q8kv] emb-nvic-priority#0: fail  217 s  turns 11  out 11312  
+[unsloth-gsq-q8kv] emb-nvic-priority#1: fail  1800 s  turns 3  out 8556  
+[unsloth-gsq-q8kv] emb-assert-side-effect#0: PASS  21 s  turns 7  out 2391  
+[unsloth-gsq-q8kv] emb-assert-side-effect#1: PASS  24 s  turns 8  out 2781  
+[unsloth-gsq-q8kv] emb-dcache-dma#0: PASS  24 s  turns 5  out 2697  
+[unsloth-gsq-q8kv] emb-dcache-dma#1: PASS  131 s  turns 10  out 7074  
+[unsloth-gsq-q8kv] s2-dma-uart#0: fail  896 s  turns 40  out 71665  
+[unsloth-gsq-q8kv] s2-dma-uart#1: fail  1800 s  turns 113  out 106055  
+[unsloth-gsq-q8kv] s2-freertos-bugs#0: fail  100 s  turns 4  out 11428  
+[unsloth-gsq-q8kv] s2-freertos-bugs#1: fail  141 s  turns 5  out 15751  
+[unsloth-gsq-q8kv] s2-hardfault-null#0: fail  1800 s  turns 3  out 9382  
+[unsloth-gsq-q8kv] s2-hardfault-null#1: fail  162 s  turns 5  out 19383  
+[unsloth-gsq-q8kv] repo-cobs#0: fail  1800 s  turns 6  out 10736  
+[unsloth-gsq-q8kv] repo-cobs#1: fail  166 s  turns 13  out 18905  
+[unsloth-gsq-q8kv] repo-crc#0: PASS  26 s  turns 13  out 3567  
+[unsloth-gsq-q8kv] repo-crc#1: PASS  37 s  turns 11  out 4960  
+[unsloth-gsq-q8kv] repo-ringbuf#0: PASS  29 s  turns 10  out 3962  
+[unsloth-gsq-q8kv] repo-ringbuf#1: PASS  22 s  turns 9  out 3044  
+[unsloth-gsq-q8kv] repo-intervals#0: PASS  26 s  turns 10  out 3444  
+[unsloth-gsq-q8kv] repo-intervals#1: PASS  21 s  turns 8  out 2867  
+[unsloth-gsq-q8kv] repo-config#0: PASS  166 s  turns 34  out 19354  
+[unsloth-gsq-q8kv] repo-config#1: PASS  174 s  turns 25  out 20925  
+[unsloth-gsq-q8kv] repo-telemetry#0: PASS  18 s  turns 8  out 2501  
+[unsloth-gsq-q8kv] repo-telemetry#1: PASS  22 s  turns 11  out 2637  
+[strata-gsq] ready in 29.4 s
+[strata-gsq] lcb-3677#0: fail  1 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-abc397_b#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-3805#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-abc392_d#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-arc195_a#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-abc398_c#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-abc394_c#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-3795#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-3809#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-abc391_d#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-3783#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-3733#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-arc192_e#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-3717#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-abc389_f#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] lcb-arc194_c#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-systick#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-systick#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-hardfault#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-hardfault#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-isr-queue#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-isr-queue#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-printf#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-printf#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-gpio-moder#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-gpio-moder#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-nvic-priority#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-nvic-priority#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-assert-side-effect#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-assert-side-effect#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-dcache-dma#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] emb-dcache-dma#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] s2-dma-uart#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] s2-dma-uart#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] s2-freertos-bugs#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] s2-freertos-bugs#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] s2-hardfault-null#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] s2-hardfault-null#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] repo-cobs#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] repo-cobs#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] repo-crc#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] repo-crc#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] repo-ringbuf#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] repo-ringbuf#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] repo-intervals#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] repo-intervals#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] repo-config#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] repo-config#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] repo-telemetry#0: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']
+[strata-gsq] repo-telemetry#1: fail  0 s  turns 1  out 0  ['404: {"message":"The model \'Inkling-2-Mini-UD-Q4_K_XL\' is not loaded; currently serving \'inkling-2-mini-gsq-rco-iq3_s\'","type":"invalid_request_error","param":"model","code":"model_not_found"}']

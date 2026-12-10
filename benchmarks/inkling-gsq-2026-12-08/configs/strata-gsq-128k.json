@@ -1,0 +1,24 @@
+{
+ "exe": "F:\\InferenceLab\\engines\\strata-inkling-0.1.73-cuda13\\strata-inkling.exe",
+ "args": [
+  "--native",
+  "F:\\InferenceLab\\models\\inkling-gsq\\Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+  "--max-context",
+  "131072",
+  "--draft",
+  "off",
+  "--kv-offload",
+  "off"
+ ],
+ "cwd": "F:\\InferenceLab\\engines\\strata-terminal-0.2.29",
+ "tokenizer": "F:\\InferenceLab\\packs\\inkling-2-mini-ud-q4_k_xl\\tokenizer",
+ "model_name": "inkling-2-mini-gsq-rco-iq3_s",
+ "arch": "inkling2_loop",
+ "log": "F:\\InferenceLab\\benchmarks\\inkling-gsq-2026-12-08\\logs\\strata-gsq-128k.engine.log",
+ "lib_dirs": [],
+ "drafting": "off",
+ "parallel": 1,
+ "aliases": [
+  "Inkling-2-Mini-UD-Q4_K_XL"
+ ]
+}

@@ -44,6 +44,8 @@
       "name": "RTX 4070 Ti SUPER (16 GB)",
       "gpuMatch": ["4070 Ti SUPER", "4070 Ti"],
       "description": "16 GB VRAM · i9-14900KF · 32 GB DDR5",
+      // GSQ scored 38/50 against 40-44 for IQ4_XS through Pi; its files were removed on 2026-12-09.
+      "disabledProfiles": ["qwen4-35b-gsq"],
       "inklingQ4": {
         "fitTarget": 768,
         "kvType64k": "q4_0",

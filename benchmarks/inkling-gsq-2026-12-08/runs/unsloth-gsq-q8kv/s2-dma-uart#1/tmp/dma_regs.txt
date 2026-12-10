@@ -1,0 +1,604 @@
+RM0090                                                                       DMA controller (DMA)
+
+        Bits 31:0 M1A[31:0]: Memory 1 address (used in case of Double buffer mode)
+
+                        Base address of Memory area 1 from/to which the data are read/written.
+                        This register is used only for the Double buffer mode.
+                        These bits are write-protected. They can be written only if:
+
+                            ­ the stream is disabled (bit EN= '0' in the DMA_SxCR register) or
+
+                            ­ the stream is enabled (EN='1' in DMA_SxCR register) and bit CT = '0' in the
+                                   DMA_SxCR register.
+
+10.5.10 DMA stream x FIFO control register (DMA_SxFCR) (x = 0..7)
+
+            Address offset: 0x24 + 0x18 × stream number
+
+            Reset value: 0x0000 0021
+
+31      30  29  28  27    26          25  24  23         22  21  20       19  18     17                    16
+
+                                              Reserved
+
+15      14  13  12  11    10          9   8   7          6   5   4        3   2      1                     0
+
+                Reserved                      FEIE Reser         FS[2:0]      DMDIS  FTH[1:0]
+
+                                              rw        ved  r   r        r   rw     rw                    rw
+
+        Bits 31:8 Reserved, must be kept at reset value.
+
+             Bit 7 FEIE: FIFO error interrupt enable
+                        This bit is set and cleared by software.
+                        0: FE interrupt disabled
+                        1: FE interrupt enabled
+
+             Bit 6 Reserved, must be kept at reset value.
+
+         Bits 5:3 FS[2:0]: FIFO status
+                        These bits are read-only.
+                        000: 0 < fifo_level < 1/4
+                        001: 1/4  fifo_level < 1/2
+                        010: 1/2  fifo_level < 3/4
+                        011: 3/4  fifo_level < full
+                        100: FIFO is empty
+                        101: FIFO is full
+                        others: no meaning
+                        These bits are not relevant in the direct mode (DMDIS bit is zero).
+
+             Bit 2 DMDIS: Direct mode disable
+                        This bit is set and cleared by software. It can be set by hardware.
+                        0: Direct mode enabled
+                        1: Direct mode disabled
+                        This bit is protected and can be written only if EN is `0'.
+                        This bit is set by hardware if the memory-to-memory mode is selected (DIR bit in
+                        DMA_SxCR are "10") and the EN bit in the DMA_SxCR register is `1' because the direct
+                        mode is not allowed in the memory-to-memory configuration.
+
+                                          RM0090 Rev 23                                  335/1741
+
+                                                                                                                   340
+DMA controller (DMA)                                                                                     RM0090
+
+                 Bits 1:0 FTH[1:0]: FIFO threshold selection
+                                These bits are set and cleared by software.
+                                00: 1/4 full FIFO
+                                01: 1/2 full FIFO
+                                10: 3/4 full FIFO
+                                11: full FIFO
+                                These bits are not used in the direct mode when the DMIS value is zero.
+                                These bits are protected and can be written only if EN is `0'.
+
+336/1741  RM0090 Rev 23
+               0x002C                          0x0028               0x0024          0x0020                            0x001C                            0x0018                            0x0014                          0x0010                   DMA_HIFCR                 0x0008                            0x0004                 0x0000    Offset                                                 10.5.11                                 RM0090
+                                                                                                                                                                                                                                                0x000C
+                         Reset value           DMA_S1CR             DMA_S0FCR               DMA_S0M1AR                        DMA_S0M0AR                        DMA_S0PAR                           Reset value           DMA_S0CR                              Reset value            DMA_LIFCR  Reset value  DMA_HISR  Reset value  DMA_LISR  Register                                                   DMA register map
+                    DMA_S1NDTR                              Reset value             Reset value                       Reset value                       Reset value                            DMA_S0NDTR                               Reset value
+                                                                                                                                                                                                                                                                                                                                                                                                       Table 52 summarizes the DMA registers.
+               Reset value                                                                                                                                                                Reset value
+
+                                               Reserved                                     M1A[31:0]                         M0A[31:0]                         PA[31:0]                                                  Reserved              Reserved                     Reserved                          Reserved               Reserved  31
+                                                                                    00000000000000000000000000000000  00000000000000000000000000000000  00000000000000000000000000000000                                                0000
+                                                                                                                                                                                                                                                                                                                                                30
+
+                                                                                                                                                                                                                                                                                                                                                29
+
+                                                                                                                                                                                                                                                                                                                                                28        Table 52. DMA register map and reset values
+
+                      0000000                  CHSEL                                                                                                                                             0000000                                              CTCIF7    0000                   CTCIF3     0000         TCIF7     0000         TCIF3     27
+               Reserved                          [2:0]                                                                                                                                    Reserved
+                                                                                                                                                                                                                           CHSEL[2:0]                 CHTIF7                           CHTIF3                  HTIF7                  HTIF3     26
+
+                                                                                                                                                                                                                          MBURST[1:0]                 CTEIF7                           TEIF3                   TEIF7                  TEIF3     25
+
+                                               MBURST[1:]                                                                                                                                                                 PBURST[1:0]                 CDMEIF7                CDMEIF3                           DMEIF7                 DMEIF3 24
+                                                                                                                                                                                                                          Reserved
+                                                                                                                                                                                                                                        Reserved                Reserved                          Reserved Reserved                             23
+                                                                                                                                                                                                                                 CT
+RM0090 Rev 23                                  PBURST[1:0]                                                                                                                                                                      DBM     00000 - 0     CFEIF7    00000                  CFEIF3     00000        FEIF7     00000        FEIF3     22
+                                                                                                                                                                                                                              PL[1:0]
+                                               Reserved             Reserved                                                                                                                                                 PINCOS                   CTCIF6                           CTCIF2                  TCIF6                  TCIF2     21
+                                                      CT                                                                                                                                                                   MSIZE[1:0]
+                                                    DBM                                                                                                                                                                                               CHTIF6                           CHTIF2                  HTIF6                  HTIF2     20
+                                                                                                                                                                                                                            PSIZE[1:0]
+                         00000000000000000000      PL[1:0]                                                                                                                                          00000000000000000000       MINC                   CTEIF6                           CTEIF2                  TEIF6                  TEIF2     19
+                    NDT[15:.]                                                                                                                                                                  NDT[15:.]                       PINC
+                                                  PINCOS                                                                                                                                                                       CIRC                   CDMEIF6                CDMEIF2                           DMEIF6                 DMEIF2 18
+               0000000000000000                 MSIZE[1:0]                                                                                                                                0000000000000000
+                                                                                                                                                                                                                             DIR[1:0]                 -         Reserved Reserved Reserved Reserved                                             17
+                                                                                                                                                                                                                             PFCTRL
+                                                                                                                                                                                                                                                      CFEIF6    0                      CFEIF2     0            FEIF6     0            FEIF2     16
+                                                                                                                                                                                                                               TCIE
+                                                                                                                                                                                                                               HTIE                   Reserved               Reserved                          Reserved               Reserved  15
+                                                                                                                                                                                                                                TEIE
+                                                                                                                                                                                                                              DMEIE                                                                                                             14
+                                                                                                                                                                                                                                 EN
+                                                                                                                                                                                                                                                                                                                                                13
+
+                                               PSIZE[1:0]                                                                                                                                                                                                                                                                                       12
+
+                                                                                                                                                                                                                                        0000-00000-0  CTCIF5    0000                   CTCIF1     0000         TCIF5     0000         TCIF1     11
+
+                                                 MINC                                                                                                                                                                                                 CHTIF5                           CHTIF1                  HTIF5                  HTIF1 10
+                                                 PINC
+                                                 CIRC                                                                                                                                                                                                 CTEIF5                           CTEIF1                  TEIF5                  TEIF1     9
+
+                                               DIR[1:0]                                                                                                                                                                                               CDMEIF5                CDMEIF1                           DMEIF5                 DMEIF1 8                                                                                                 DMA controller (DMA)
+
+                                               PFCTRL       0          FEIE                                                                                                                                                                           -         Reserved Reserved Reserved Reserved                                             7
+                                                 TCIE             Reserved
+                                                 HTIE                                                                                                                                                                                                 CFEIF5    00000                  CFEIF1     00000        FEIF5     00000        FEIF1     6
+                                                 TEIE                 DMDIS
+                                                DMEIE       100001         FS[2:0]                                                                                                                                                                    CTCIF4                           CTCIF0                  TCIF4                  TCIF0     5
+                                                  EN
+                                                                                                                                                                                                                                                      CHTIF4                           CHTIF0                  HTIF4                  HTIF0     4
+
+    337/1741                                                                                                                                                                                                                                          CTEIF4                           CTEIF0                  TEIF4                  TEIF0     3
+
+340                                                                                                                                                                                                                                                   CDMEIF4                CDMEIF0                           DMEIF4                 DMEIF0 2
+
+                                                                       FTH                                                                                                                                                                            -         Reserved Reserved Reserved Reserved                                             1
+                                                                    [1:0]
+                                                                                                                                                                                                                                                      CFEIF4    0                      CFEIF0     0            FEIF4     0            FEIF0     0
+DMA controller (DMA)                                                                                                                                                                                                  RM0090
+
+                        Table 52. DMA register map and reset values (continued)
+
+Offset    Register      31  30  29  28  27  26          25  24           23  22           21  20        19  18   17       16  15      14          13  12          11  10    9     8     7     6         5       4     3     2      1      0
+
+0x0030    DMA_S1PAR                                                                              PA[31:0]
+           Reset value  00000000000000000000000000000000
+
+0x0034  DMA_S1M0AR                                                                              M0A[31:0]
+          Reset value   00000000000000000000000000000000
+
+0x0038  DMA_S1M1AR                                                                              M1A[31:0]
+          Reset value   00000000000000000000000000000000
+
+0x003C    DMA_S1FCR                                                                       Reserved                                                                                      FEIE  Reserved  FS[2:0]             DMDIS  FTH
+           Reset value                                                                                                                                                                                                             [1:0]
+
+                                                                                                                                                                                        0               100001
+
+0x0040    DMA_S2CR      Reserved        CHSEL  [2:0]        MBURST[1:0]      PBURST[1:0]      Reserved  CT  DBM  PL[1:0]      PINCOS  MSIZE[1:0]      PSIZE[1:0]      MINC  PINC  CIRC  DIR   [1:0]     PFCTRL  TCIE  HTIE  TEIE   DMEIE  EN
+
+0x0044    Reset value                   0000000                                                         00000000000000000000
+        DMA_S2NDTR                                 Reserved                                                                                                 NDT[15:.]
+
+          Reset value                                                                                                       0000000000000000
+
+0x0048    DMA_S2PAR                                                                              PA[31:0]
+           Reset value  00000000000000000000000000000000
+
+0x004C  DMA_S2M0AR                                                                              M0A[31:0]
+          Reset value   00000000000000000000000000000000
+
+0x0050  DMA_S2M1AR                                                                              M1A[31:0]
+          Reset value   00000000000000000000000000000000
+
+0x0054    DMA_S2FCR                                                                       Reserved                                                                                      FEIE            FS[2:0]                    FTH
+           Reset value                                                                                                                                                                       Reserved                              [1:0]
+
+                                                                                                                                                                                                                 DMDIS0
+                                                                                                                                                                                                        100001
+
+0x0058    DMA_S3CR      Reserved            CHSEL[2:0]      MBURST[1:0]      PBURST[1:0]                                                              PSIZE[1:0]
+                                                                                    Reserved                                                                 MINC
+                                                                                                                                                                  PINC
+                                                                                         CT                                                                            CIRC
+                                                                                              DBM
+                                                                                                      PL[1:0]                                                                  DIR[1:0]
+                                                                                                             PINCOS                                                                    PFCTRL
+                                                                                                                     MSIZE[1:0]
+                                                                                                                                                                                            TCIE
+                                                                                                                                                                                                 HTIE
+                                                                                                                                                                                                      TEIE
+                                                                                                                                                                                                           DMEIE
+                                                                                                                                                                                                                EN
+
+0x005C    Reset value                   0000000                                                         00000000000000000000
+        DMA_S3NDTR                                 Reserved                                                                                                 NDT[15:.]
+
+          Reset value                                                                                                       0000000000000000
+
+0x0060    DMA_S3PAR                                                                              PA[31:0]
+           Reset value  00000000000000000000000000000000
+
+0x0064  DMA_S3M0AR                                                                              M0A[31:0]
+          Reset value   00000000000000000000000000000000
+
+338/1741                                                                     RM0090 Rev 23
+RM0090                                                                                                                                                                           DMA controller (DMA)
+
+                       Table 52. DMA register map and reset values (continued)
+
+Offset  Register       31  30  29  28  27  26          25  24           23  22           21  20        19  18   17       16  15      14          13  12          11  10    9     8     7     6         5       4     3     2      1      0
+
+0x0068  DMA_S3M1AR                                                                             M1A[31:0]
+          Reset value  00000000000000000000000000000000
+
+0x006C  DMA_S3FCR                                                                        Reserved                                                                                      FEIE  Reserved  FS[2:0]             DMDIS  FTH
+         Reset value                                                                                                                                                                                                              [1:0]
+
+                                                                                                                                                                                       0               100001
+
+0x0070  DMA_S4CR       Reserved            CHSEL[2:0]      MBURST[1:0]      PBURST[1:0]      Reserved  CT  DBM  PL[1:0]      PINCOS  MSIZE[1:0]      PSIZE[1:0]      MINC  PINC  CIRC  DIR   [1:0]     PFCTRL  TCIE  HTIE  TEIE   DMEIE  EN
+
+          Reset value                  0000000                                                         00000000000000000000
+        DMA_S4NDTR
+0x0074                                                 Reserved                                                                                              NDT[15:.]
+0x0078    Reset value                                                                                                        0000000000000000
+0x007C   DMA_S4PAR
+0x0080    Reset value                                                                                               PA[31:0]
+        DMA_S4M0AR
+          Reset value  00000000000000000000000000000000
+        DMA_S4M1AR
+          Reset value                                                                                           M0A[31:0]
+
+                       00000000000000000000000000000000
+
+                                                                                                                M1A[31:0]
+
+                       00000000000000000000000000000000
+
+0x0084  DMA_S4FCR                                                                        Reserved                                                                                      FEIE            FS[2:0]                    FTH
+         Reset value                                                                                                                                                                        Reserved                              [1:0]
+
+                                                                                                                                                                                                                DMDIS
+                                                                                                                                                                                       0               100001
+
+0x0088  DMA_S5CR       Reserved            CHSEL[2:0]      MBURST[1:0]      PBURST[1:0]                                                              PSIZE[1:0]
+                                                                                   Reserved                                                                 MINC
+                                                                                                                                                                 PINC
+                                                                                        CT                                                                            CIRC
+                                                                                             DBM
+                                                                                                     PL[1:0]                                                                  DIR[1:0]
+                                                                                                            PINCOS                                                                    PFCTRL
+                                                                                                                    MSIZE[1:0]
+                                                                                                                                                                                           TCIE
+                                                                                                                                                                                                HTIE
+                                                                                                                                                                                                     TEIE
+                                                                                                                                                                                                          DMEIE
+                                                                                                                                                                                                               EN
+
+          Reset value                  0000000                                                         00000000000000000000
+        DMA_S5NDTR
+0x008C                                                 Reserved                                                                                              NDT[15:.]
+0x0090    Reset value                                                                                                        0000000000000000
+0x0094   DMA_S5PAR
+0x0098    Reset value                                                                                               PA[31:0]
+        DMA_S5M0AR
+          Reset value  00000000000000000000000000000000
+        DMA_S5M1AR
+          Reset value                                                                                           M0A[31:0]
+
+                       00000000000000000000000000000000
+
+                                                                                                                M1A[31:0]
+
+                       00000000000000000000000000000000
+
+0x009C  DMA_S5FCR                                                                        Reserved                                                                                      FEIE            FS[2:0]                    FTH
+         Reset value                                                                                                                                                                        Reserved                              [1:0]
+
+                                                                                                                                                                                                                DMDIS
+                                                                                                                                                                                       0               100001
+
+0x00A0  DMA_S6CR       Reserved            CHSEL[2:0]      MBURST[1:0]      PBURST[1:0]                                                              PSIZE[1:0]
+                                                                                   Reserved                                                                 MINC
+                                                                                                                                                                 PINC
+                                                                                        CT                                                                            CIRC
+                                                                                             DBM
+                                                                                                     PL[1:0]                                                                  DIR[1:0]
+                                                                                                            PINCOS                                                                    PFCTRL
+                                                                                                                    MSIZE[1:0]
+                                                                                                                                                                                           TCIE
+                                                                                                                                                                                                HTIE
+                                                                                                                                                                                                     TEIE
+                                                                                                                                                                                                          DMEIE
+                                                                                                                                                                                                               EN
+
+          Reset value                  0000000                                                         00000000000000000000
+        DMA_S6NDTR
+0x00A4                                                 Reserved                                                                                              NDT[15:.]
+0x00A8    Reset value                                                                                                        0000000000000000
+         DMA_S6PAR
+          Reset value                                                                                               PA[31:0]
+
+                       00000000000000000000000000000000
+
+                                                                            RM0090 Rev 23                                                                                                                            339/1741
+
+                                                                                                                                                                                                                                               340
+DMA controller (DMA)                                                                                                                                                                                                  RM0090
+
+                        Table 52. DMA register map and reset values (continued)
+
+Offset    Register      31  30  29  28  27  26          25  24           23  22           21  20        19  18   17       16  15      14          13  12          11  10    9     8     7         6     5       4     3     2      1      0
+
+0x00AC  DMA_S6M0AR      00      000000                                                                  M0A[31:0]                                                     00          000000                                    000
+0x00B0    Reset value   00      000000                                   0000000000000                                                                                00          000000                                    000
+
+        DMA_S6M1AR                                                                                      M1A[31:0]
+          Reset value                                                    0000000000000
+
+0x00B4    DMA_S6FCR                                                                       Reserved                                                                                      FEIE  Reserved  FS[2:0]             DMDIS  FTH
+           Reset value                                                                                                                                                                                                             [1:0]
+
+                                                                                                                                                                                        0               100001
+
+0x00B8    DMA_S7CR      Reserved            CHSEL[2:0]      MBURST[1:0]      PBURST[1:0]      Reserved  CT  DBM  PL[1:0]      PINCOS  MSIZE[1:0]      PSIZE[1:0]      MINC  PINC  CIRC  DIR[1:0]        PFCTRL  TCIE  HTIE  TEIE   DMEIE  EN
+
+          Reset value                   0000000                                                         0000 - 0000                                                   00000000000
+        DMA_S7NDTR                                                                                                                                                           NDT[15:.]
+0x00BC                                                  Reserved                                                              00000
+0x00C0    Reset value                                                                                                                                                 00000000000
+0x00C4   DMA_S7PAR                                                                                                   PA[31:0]
+0x00C8    Reset value                                                                                                                                                 00000000000
+        DMA_S7M0AR      00      0000000000000000000
+          Reset value   00                                                                                                                                            00000000000
+        DMA_S7M1AR      00                                                                                       M0A[31:0]
+          Reset value                                                                                                                                                 00000000000
+                                0000000000000000000
+
+                                                                                                                 M1A[31:0]
+
+                                0000000000000000000
+
+0x00CC    DMA_S7FCR                                                                       Reserved                                                                                      FEIE            FS[2:0]                    FTH
+           Reset value                                                                                                                                                                       Reserved                              [1:0]
+
+                                                                                                                                                                                                                 DMDIS0
+                                                                                                                                                                                                        100001
+
+          Refer to Section 2.3: Memory map for the register boundary addresses.
+
+340/1741                                                                     RM0090 Rev 23
+RM0090  Chrom-Art AcceleratorTM controller (DMA2D)
+
+11      Chrom-Art AcceleratorTM controller (DMA2D)
+
+11.1    DMA2D introduction
+
+        The Chrom-Art AcceleratorTM (DMA2D) is a specialized DMA dedicated to image
+        manipulation. It can perform the following operations:
+
+        · Filling a part or the whole of a destination image with a specific color
+        · Copying a part or the whole of a source image into a part or the whole of a destination
+
+              image
+
+        · Copying a part or the whole of a source image into a part or the whole of a destination
+              image with a pixel format conversion
+
+        · Blending a part and/or two complete source images with different pixel format and copy
+              the result into a part or the whole of a destination image with a different color format.
+
+        All the classical color coding schemes are supported from 4-bit up to 32-bit per pixel with
+        indexed or direct color mode. The DMA2D has its own dedicated memories for CLUTs (color
+        look-up tables).
+
+        RM0090 Rev 23                               341/1741
+
+                                                                              372
+Chrom-Art AcceleratorTM controller (DMA2D)  RM0090
+
+11.2      DMA2D main features
+
+          The main DMA2D features are:
+          · Single AHB master bus architecture.
+          · AHB slave programming interface supporting 8/16/32-bit accesses (except for CLUT
+
+                accesses which are 32-bit).
+          · User programmable working area size
+          · User programmable offset for sources and destination areas
+          · User programmable sources and destination addresses on the whole memory space
+          · Up to 2 sources with blending operation
+          · Alpha value can be modified (source value, fixed value or modulated value)
+          · User programmable source and destination color format
+          · Up to 11 color formats supported from 4-bit up to 32-bit per pixel with indirect or direct
+
+                color coding
+          · 2 internal memories for CLUT storage in indirect color mode
+          · Automatic CLUT loading or CLUT programming via the CPU
+          · User programmable CLUT size
+          · Internal timer to control AHB bandwidth
+          · 4 operating modes: register-to-memory, memory-to-memory, memory-to-memory with
+
+                pixel format conversion, and memory-to-memory with pixel format conversion and
+                blending
+          · Area filling with a fixed color
+          · Copy from an area to another
+          · Copy with pixel format conversion between source and destination images
+          · Copy from two sources with independent color format and blending
+          · Abort and suspend of DMA2D operations
+          · Watermark interrupt on a user programmable destination line
+          · Interrupt generation on bus error or access conflict
+          · Interrupt generation on process completion
+
+11.3      DMA2D functional description
+
+11.3.1    General description
+
+          The DMA2D controller performs direct memory transfer. As an AHB master, it can take the
+          control of the AHB bus matrix to initiate AHB transactions.
+          The DMA2D can operate in the following modes:
+          · Register-to-memory
+          · Memory-to-memory
+          · Memory-to-memory with Pixel Format Conversion
+          · Memory-to-memory with Pixel Format Conversion and Blending
+          The AHB slave port is used to program the DMA2D controller.
+          The block diagram of the DMA2D is shown in Figure 40: DMA2D block diagram.
+
+342/1741  RM0090 Rev 23
+RM0090                              Chrom-Art AcceleratorTM controller (DMA2D)
+
+                    Figure 40. DMA2D block diagram
+
+                                                    AHB MASTER
+
+        FG PFC       mode
+
+        Color mode  8-bit       32
+
+ FG                 32  8   X
+FIFO
+        Expander
+ BG
+FIFO                32 RGB          BLENDER              OUT PFC
+
+        CLUT itf                    32                    Color mode                     Color
+                                                    32
+        256x32-bit                             Red                                       OUT
+           RAM                      32 Green               Converter                     FIFO
+
+                                                                               32/24/16
+
+        BG PFC                             Blue
+
+                     mode
+
+        Color mode  8-bit       32
+
+                    32  8   X
+
+        Expander
+
+                    32 RGB
+
+        CLUT itf
+
+        256x32-bit                                  AHB SLAVE
+           RAM
+
+11.3.2                                                                                                                                                                                         MS30439V1
+11.3.3
+        DMA2D control
+
+        The DMA2D controller is configured through the DMA2D Control Register (DMA2D_CR)
+        which allows selecting:
+        The user application can perform the following operations:
+        · Select the operating mode
+        · Enable/disable the DMA2D interrupt
+        · Start/suspend/abort ongoing data transfers
+
+        DMA2D foreground and background FIFOs
+
+        The DMA2D foreground (FG) FG FIFO and background (BG) FIFO fetch the input data to
+        be copied and/or processed.
+        The FIFOs fetch the pixels according to the color format defined in their respective pixel
+        format converter (PFC).
+
+                            RM0090 Rev 23                                                343/1741
+
+                                                                                                                   372
+Chrom-Art AcceleratorTM controller (DMA2D)                   RM0090
+
+          They are programmed through a set of control registers:
+          · DMA2D foreground memory address register (DMA2D_FGMAR)
+          · DMA2D foreground offset register (DMA2D_FGOR)
+          · DMA2D background memory address register (DMA2D_BGMAR)
+          · DMA2D background offset register (DMA2D_BGBOR)
+          · DMA2D number of lines register (number of lines and pixel per lines) (DMA2D_NLR)
+
+          When the DMA2D operates in register-to-memory mode, none of the FIFOs is activated.
+
+          When the DMA2D operates in memory-to-memory mode (no pixel format conversion nor
+          blending operation), only the FG FIFO is activated and acts as a buffer.
+
+          When the DMA2D operates in memory-to-memory operation with pixel format conversion
+          (no blending operation), the BG FIFO is not activated.
+
+11.3.4    DMA2D foreground and background pixel format converter (PFC)
+
+          DMA2D foreground pixel format converter (PFC) and background pixel format converter
+          perform the pixel format conversion to generate a 32-bit per pixel value. The PFC can also
+          modify the alpha channel.
+
+          The first stage of the converter converts the color format. The original color format of the
+          foreground pixel and background pixels are configured through the CM[3:0] bits of the
+          DMA2D_FGPFCCR and DMA2D_BGPFCCR, respectively.
+
+          The supported input formats are given in Table 53: Supported color mode in input.
+
+                Table 53. Supported color mode in input
+
+                CM[3:0]                     Color mode
+
+          0000                              ARGB8888
+          0001
+          0010                               RGB888
+          0011                               RGB565
+          0100                              ARGB1555
+          0101                              ARGB4444
+          0110
+          0111                                           L8
+          1000
+          1001                              AL44
+          1010                              AL88
+
+                                             L4
+                                             A8
+
+                                            A4
+
+344/1741                 RM0090 Rev 23
+RM0090                           Chrom-Art AcceleratorTM controller (DMA2D)
+
+        The color format are coded as follows:
+        · Alpha value field: transparency
+
+              0xFF value corresponds to an opaque pixel and 0x00 to a transparent one.
+        · R field for Red
+        · G field for Green
+        · B field for Blue
+        · L field: luminance
+
+              This field is the index to a CLUT to retrieve the three/four RGB/ARGB components.
+
+        If the original format was direct color mode, then the extension to 8-bit per channel is
+        performed by copying the MSBs into the LSBs. This ensures a perfect linearity of the
+        conversion.
+
+        If the original format does not include an alpha channel, the alpha value is automatically set
+        to 0xFF (opaque).
+
+        If the original format is indirect color mode, a CLUT is required and each pixel format
+        converter is associated with a 256 entry 32-bit CLUT.
+
+        For the specific alpha mode A4 and A8, no color information is stored nor indexed. The color
+        to be used for the image generation is fixed and is defined in the DMA2D_FGCOLR for
+        foreground pixels and in the DMA2D_BGCOLR register for background pixels.
+
+        The order of the fields in the system memory is defined in Table 54: Data order in memory.
+
+            Table 54. Data order in memory
+
+Color Mode  @+3                  @+2             @+1                       @+0
+ARGB8888
+                    A0[7:0]          R0[7:0]             G0[7:0]          B0[7:0]
+  RGB888            B1[7:0]          R0[7:0]             G0[7:0]          B0[7:0]
+                    G2[7:0]          B2[7:0]             R1[7:0]          G1[7:0]
+  RGB565            R3[7:0]          G3[7:0]             B3[7:0]          R2[7:0]
+ARGB1555       R1[4:0]G1[5:3]    G1[2:0]B1[4:0]     R0[4:0]G0[5:3]    G0[2:0]B0[4:0]
+ARGB4444    A1[0]R1[4:0]G1[4:3]  G1[2:0]B1[4:0]  A0[0]R0[4:0]G0[4:3]  G0[2:0]B0[4:0]
+               A1[3:0]R1[3:0]    G1[3:0]B1[3:0]     A0[3:0]R0[3:0]    G0[3:0]B0[3:0]
+      L8            L3[7:0]          L2[7:0]             L1[7:0]          L0[7:0]
+    AL44       A3[3:0]L3[3:0]    A2[3:0]L2[3:0]     A1[3:0]L1[3:0]    A0[3:0]L0[3:0]
+    AL88            A1[7:0]          L1[7:0]             A0[7:0]          L0[7:0]
+               L7[3:0]L6[3:0]    L5[3:0]L4[3:0]     L3[3:0]L2[3:0]    L1[3:0]L0[3:0]
+      L4            A3[7:0]          A2[7:0]             A1[7:0]          A0[7:0]
+      A8       A7[3:0]A6[3:0]    A5[3:0]A4[3:0]     A3[3:0]A2[3:0]    A1[3:0]A0[3:0]
+      A4
+
+        The 24-bit RGB888 aligned on 32-bit is supported through the ARGB8888 mode.
+
+        Once the 32-bit value is generated, the alpha channel can be modified according to the
+        AM[1:0] field of the DMA2D_FGPFCCR/DMA2D_BGPFCCR registers as shown in
+        Table 55: Alpha mode configuration.
+
+                 RM0090 Rev 23                                        345/1741
+
+                                                                                                372
+

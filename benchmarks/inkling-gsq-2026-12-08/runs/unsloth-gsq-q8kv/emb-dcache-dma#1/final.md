@@ -1,0 +1,6 @@
+Done. The answer is in `answer.md`. Summary:
+
+- **Root cause**: the Cortex-M7's write-back D-cache holds CPU data separately from AXI SRAM, and the DMA does not snoop or maintain the cache — the two agents see different copies of the buffer.
+- **TX (transmits old data)**: CPU's writes sit dirty in cache; DMA reads stale SRAM. Fix: `SCB_CleanDCache_by_Addr((uint32_t)tx_buf, TX_BUF_SIZE)` before starting the TX DMA.
+- **RX (receives stale/old data)**: cache holds stale lines for the buffer after the DMA writes fresh data to SRAM; CPU reads from cache. Fix: `SCB_InvalidateDCache_by_Addr((uint32_t)rx_buf, RX_BUF_SIZE)` after the RX DMA completes (e.g. after DMA transfer-complete check).
+- **Buffer requirements**: base address aligned to the 32-byte Cortex-M7 cache line, length a multiple of 32 bytes (rounded up), and resident in DMA-accessible AXI SRAM — since maintenance operates on whole lines, partial-line buffers would flush/invalidate neighboring data. A non-cacheable MPU region is a valid alternative.

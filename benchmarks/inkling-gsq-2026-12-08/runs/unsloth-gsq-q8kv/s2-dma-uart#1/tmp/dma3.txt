@@ -1,0 +1,404 @@
+DMA controller (DMA)                                                                                    RM0090
+
+Peripheral  Stream 0        Table 43. DMA1 request mapping (continued)                     Stream 6     Stream 7
+requests                 Stream 1 Stream 2 Stream 3 Stream 4 Stream 5
+
+Channel 6   TIM5_CH3     TIM5_CH4    TIM5_CH1  TIM5_CH4          TIM5_CH2       -          TIM5_UP          -
+            TIM5_UP      TIM5_TRIG             TIM5_TRIG                                     DAC2
+                                                                              DAC1                      I2C2_TX
+Channel 7             -  TIM6_UP     I2C2_RX   I2C2_RX USART3_TX
+
+1. These requests are available on STM32F42xxx and STM32F43xxx only.
+
+                                     Table 44. DMA2 request mapping
+
+Peripheral  Stream 0     Stream 1    Stream 2  Stream 3          Stream 4     Stream 5     Stream 6     Stream 7
+requests
+
+Channel 0   ADC1         -SAI1_A(1)  TIM8_CH1  -SAI1_A(1)           ADC1      SAI1_B(1)-   TIM1_CH1       -
+Channel 1                   DCMI     TIM8_CH2     ADC2           SAI1_B(1)-   -SPI6_TX(1)  TIM1_CH2
+              -                      TIM8_CH3                                              TIM1_CH3     DCMI
+
+                                        ADC2                                               SPI6_RX(1)-
+
+Channel 2     ADC3       ADC3            -     SPI5_RX(1)-       -SPI5_TX(1)  CRYP_OUT     CRYP_IN      HASH_IN
+Channel 3   SPI1_RX                              SPI1_TX                        SPI1_TX
+                           -         SPI1_RX                          -                        -            -
+
+Channel 4   SPI4_RX(1)- -SPI4_TX(1) USART1_RX  SDIO                   -       USART1_RX    SDIO         USART1_TX
+
+Channel 5   -            USART6_RX USART6_RX SPI4_RX(1)- -SPI4_TX(1)          -            USART6_TX USART6_TX
+
+Channel 6   TIM1_TRIG TIM1_CH1       TIM1_CH2  TIM1_CH1          TIM1_CH4      TIM1_UP     TIM1_CH3          -
+                                                                 TIM1_TRIG    SPI5_RX(1)-  SPI5_TX(1)-
+                                                                 TIM1_COM                               TIM8_CH4
+                                                                                                        TIM8_TRIG
+Channel 7   -            TIM8_UP     TIM8_CH1  TIM8_CH2 TIM8_CH3                                        TIM8_COM
+
+1. These requests are available on STM32F42xxx and STM32F43xxx.
+
+10.3.4      Arbiter
+
+            An arbiter manages the 8 DMA stream requests based on their priority for each of the two
+            AHB master ports (memory and peripheral ports) and launches the peripheral/memory
+            access sequences.
+
+            Priorities are managed in two stages:
+            · Software: each stream priority can be configured in the DMA_SxCR register. There are
+
+                  four levels:
+                  ­ Very high priority
+                  ­ High priority
+                  ­ Medium priority
+                  ­ Low priority
+            · Hardware: If two requests have the same software priority level, the stream with the
+                  lower number takes priority over the stream with the higher number. For example,
+                  Stream 2 takes priority over Stream 4.
+
+310/1741                                       RM0090 Rev 23
+RM0090                                                          DMA controller (DMA)
+
+10.3.5  DMA streams
+10.3.6
+        Each of the 8 DMA controller streams provides a unidirectional transfer link between a
+        source and a destination.
+
+        Each stream can be configured to perform:
+
+        · Regular type transactions: memory-to-peripherals, peripherals-to-memory or memory-
+              to-memory transfers
+
+        · Double-buffer type transactions: double buffer transfers using two memory pointers for
+              the memory (while the DMA is reading/writing from/to a buffer, the application can
+              write/read to/from the other buffer).
+
+        The amount of data to be transferred (up to 65535) is programmable and related to the
+        source width of the peripheral that requests the DMA transfer connected to the peripheral
+        AHB port. The register that contains the amount of data items to be transferred is
+        decremented after each transaction.
+
+        Source, destination and transfer modes
+
+        Both source and destination transfers can address peripherals and memories in the entire
+        4 GB area, at addresses comprised between 0x0000 0000 and 0xFFFF FFFF.
+
+        The direction is configured using the DIR[1:0] bits in the DMA_SxCR register and offers
+        three possibilities: memory-to-peripheral, peripheral-to-memory or memory-to-memory
+        transfers. Table 45 describes the corresponding source and destination addresses.
+
+                              Table 45. Source and destination address
+
+        Bits DIR[1:0] of the  Direction             Source address Destination address
+        DMA_SxCR register
+                              Peripheral-to-memory  DMA_SxPAR   DMA_SxM0AR
+        00                    Memory-to-peripheral  DMA_SxM0AR  DMA_SxPAR
+        01                    Memory-to-memory      DMA_SxPAR   DMA_SxM0AR
+        10                    reserved              -           -
+        11
+
+        When the data width (programmed in the PSIZE or MSIZE bits in the DMA_SxCR register)
+        is a half-word or a word, respectively, the peripheral or memory address written into the
+        DMA_SxPAR or DMA_SxM0AR/M1AR registers has to be aligned on a word or half-word
+        address boundary, respectively.
+
+        Peripheral-to-memory mode
+
+        Figure 36 describes this mode.
+
+        When this mode is enabled (by setting the bit EN in the DMA_SxCR register), each time a
+        peripheral request occurs, the stream initiates a transfer from the source to fill the FIFO.
+
+        When the threshold level of the FIFO is reached, the contents of the FIFO are drained and
+        stored into the destination.
+
+        The transfer stops once the DMA_SxNDTR register reaches zero, when the peripheral
+        requests the end of transfers (in case of a peripheral flow controller) or when the EN bit in
+        the DMA_SxCR register is cleared by software.
+
+                              RM0090 Rev 23                                 311/1741
+
+                                                                                                     340
+DMA controller (DMA)                                                             RM0090
+
+          In direct mode (when the DMDIS value in the DMA_SxFCR register is `0'), the threshold
+          level of the FIFO is not used: after each single data transfer from the peripheral to the FIFO,
+          the corresponding data are immediately drained and stored into the destination.
+
+          The stream has access to the AHB source or destination port only if the arbitration of the
+          corresponding stream is won. This arbitration is performed using the priority defined for
+          each stream using the PL[1:0] bits in the DMA_SxCR register.
+
+                                           Figure 36. Peripheral-to-memory mode
+
+DMA controller                            DMA_SxM0AR
+                                          DMA_SxM1AR(1)
+
+                                                        AHB memory         Memory bus
+                                                             port
+                                                                                             Memory
+                                          FIFO                                              destination
+
+REQ_STREAMx Arbiter         FIFO
+                            level
+
+                                                           AHB peripheral  Peripheral bus
+                                                                 port
+                                                                                            Peripheral
+                                          DMA_SxPAR                                           source
+
+                                                         Peripheral DMA request
+
+                                                                                 MS47543V1
+
+1. For double-buffer mode.
+
+          Memory-to-peripheral mode
+
+          Figure 37 describes this mode.
+
+          When this mode is enabled (by setting the EN bit in the DMA_SxCR register), the stream
+          immediately initiates transfers from the source to entirely fill the FIFO.
+
+          Each time a peripheral request occurs, the contents of the FIFO are drained and stored into
+          the destination. When the level of the FIFO is lower than or equal to the predefined
+          threshold level, the FIFO is fully reloaded with data from the memory.
+
+          The transfer stops once the DMA_SxNDTR register reaches zero, when the peripheral
+          requests the end of transfers (in case of a peripheral flow controller) or when the EN bit in
+          the DMA_SxCR register is cleared by software.
+
+          In direct mode (when the DMDIS value in the DMA_SxFCR register is '0'), the threshold
+          level of the FIFO is not used. Once the stream is enabled, the DMA preloads the first data to
+          transfer into an internal FIFO. As soon as the peripheral requests a data transfer, the DMA
+          transfers the preloaded value into the configured destination. It then reloads again the
+
+312/1741                                  RM0090 Rev 23
+RM0090                                                              DMA controller (DMA)
+
+        empty internal FIFO with the next data to be transfer. The preloaded data size corresponds
+        to the value of the PSIZE bitfield in the DMA_SxCR register.
+
+        The stream has access to the AHB source or destination port only if the arbitration of the
+        corresponding stream is won. This arbitration is performed using the priority defined for
+        each stream using the PL[1:0] bits in the DMA_SxCR register.
+
+                                 Figure 37. Memory-to-peripheral mode
+
+        DMA controller                DMA_SxM0AR
+                                      DMA_SxM1AR(1)
+
+                                                   AHB memory       Memory bus
+                                                          port
+                                                                                      Memory
+                                      FIFO                                             source
+
+        REQ_STREAMx Arbiter  FIFO
+                             level
+
+                                                    AHB peripheral  Peripheral bus
+                                                            port
+                                                                                  Peripheral
+                                      DMA_SxPAR                                   destination
+
+                                      Peripheral DMA request
+
+                                                                                               ai15949
+
+1. For double-buffer mode.
+
+               Memory-to-memory mode
+
+Note:   The DMA channels can also work without being triggered by a request from a peripheral.
+        This is the memory-to-memory mode, described in Figure 38.
+
+        When the stream is enabled by setting the Enable bit (EN) in the DMA_SxCR register, the
+        stream immediately starts to fill the FIFO up to the threshold level. When the threshold level
+        is reached, the FIFO contents are drained and stored into the destination.
+
+        The transfer stops once the DMA_SxNDTR register reaches zero or when the EN bit in the
+        DMA_SxCR register is cleared by software.
+
+        The stream has access to the AHB source or destination port only if the arbitration of the
+        corresponding stream is won. This arbitration is performed using the priority defined for
+        each stream using the PL[1:0] bits in the DMA_SxCR register.
+
+        When memory-to-memory mode is used, the Circular and direct modes are not allowed.
+
+        Only the DMA2 controller is able to perform memory-to-memory transfers.
+
+                                      RM0090 Rev 23                                            313/1741
+
+                                                                                                                         340
+DMA controller (DMA)                                                        RM0090
+
+                            Figure 38. Memory-to-memory mode
+
+          DMA controller                      DMA_SxM0AR
+                                              DMA_SxM1AR(1)
+
+                                                           AHB memory       Memory bus
+                                                                  port
+                                                                                           Memory 2
+                                              FIFO                                          destination
+
+                              Arbiter  FIFO
+                                       level
+          Stream enable
+
+                                                            AHB peripheral  Peripheral bus
+                                                                    port
+                                                                                             Memory 1
+                                              DMA_SxPAR                                      source
+
+                                                                            ai15950
+
+1. For double-buffer mode.
+
+10.3.7    Pointer incrementation
+
+          Peripheral and memory pointers can optionally be automatically post-incremented or kept
+          constant after each transfer depending on the PINC and MINC bits in the DMA_SxCR
+          register.
+
+          Disabling the Increment mode is useful when the peripheral source or destination data are
+          accessed through a single register.
+
+          If the Increment mode is enabled, the address of the next transfer is the address of the
+          previous one incremented by 1 (for bytes), 2 (for half-words) or 4 (for words) depending on
+          the data width programmed in the PSIZE or MSIZE bits in the DMA_SxCR register.
+
+          In order to optimize the packing operation, it is possible to fix the increment offset size for
+          the peripheral address whatever the size of the data transferred on the AHB peripheral port.
+          The PINCOS bit in the DMA_SxCR register is used to align the increment offset size with
+          the data size on the peripheral AHB port, or on a 32-bit address (the address is then
+          incremented by 4). The PINCOS bit has an impact on the AHB peripheral port only.
+
+          If PINCOS bit is set, the address of the next transfer is the address of the previous one
+          incremented by 4 (automatically aligned on a 32-bit address) whatever the PSIZE value.
+          The AHB memory port, however, is not impacted by this operation.
+
+314/1741                               RM0090 Rev 23
+RM0090                 DMA controller (DMA)
+
+10.3.8  Circular mode
+
+Note:   The Circular mode is available to handle circular buffers and continuous data flows (e.g.
+        ADC scan mode). This feature can be enabled using the CIRC bit in the DMA_SxCR
+10.3.9  register.
+
+Note:   When the circular mode is activated, the number of data items to be transferred is
+        automatically reloaded with the initial value programmed during the stream configuration
+        phase, and the DMA requests continue to be served.
+
+        In the circular mode, it is mandatory to respect the following rule in case of a burst mode
+        configured for memory:
+
+                    DMA_SxNDTR = Multiple of ((Mburst beat) × (Msize)/(Psize)), where:
+              ­ (Mburst beat) = 4, 8 or 16 (depending on the MBURST bits in the DMA_SxCR
+
+                    register)
+              ­ ((Msize)/(Psize)) = 1, 2, 4, 1/2 or 1/4 (Msize and Psize represent the MSIZE and
+
+                    PSIZE bits in the DMA_SxCR register. They are byte dependent)
+              ­ DMA_SxNDTR = Number of data items to transfer on the AHB peripheral port
+
+        For example: Mburst beat = 8 (INCR8), MSIZE = `00' (byte) and PSIZE = `01' (half-word), in
+        this case: DMA_SxNDTR must be a multiple of (8 × 1/2 = 4).
+
+        If this formula is not respected, the DMA behavior and data integrity are not guaranteed.
+
+        NDTR must also be a multiple of the Peripheral burst size multiplied by the peripheral data
+        size, otherwise this could result in a bad DMA behavior.
+
+        Double buffer mode
+
+        This mode is available for all the DMA1 and DMA2 streams.
+
+        The Double buffer mode is enabled by setting the DBM bit in the DMA_SxCR register.
+
+        A double-buffer stream works as a regular (single buffer) stream with the difference that it
+        has two memory pointers. When the Double buffer mode is enabled, the Circular mode is
+        automatically enabled (CIRC bit in DMA_SxCR is don't care) and at each end of transaction,
+        the memory pointers are swapped.
+
+        In this mode, the DMA controller swaps from one memory target to another at each end of
+        transaction. This allows the software to process one memory area while the second is being
+        filled/used by the DMA transfer. The double-buffer stream can work in both directions (the
+        memory can be either the source or the destination) as described in Table 46.
+
+        In Double buffer mode, it is possible to update the base address for the AHB memory port
+        on-the-fly (DMA_SxM0AR or DMA_SxM1AR) when the stream is enabled, by respecting the
+        following conditions:
+        · When the CT bit is `0' in the DMA_SxCR register, the DMA_SxM1AR register can be
+
+              written. Attempting to write to this register while CT = '1' sets an error flag (TEIF) and
+              the stream is automatically disabled.
+        · When the CT bit is `1' in the DMA_SxCR register, the DMA_SxM0AR register can be
+              written. Attempting to write to this register while CT = '0', sets an error flag (TEIF) and
+              the stream is automatically disabled.
+
+        To avoid any error condition, it is advised to change the base address as soon as the TCIF
+        flag is asserted because, at this point, the targeted memory must have changed from
+        memory 0 to 1 (or from 1 to 0) depending on the value of CT in the DMA_SxCR register in
+        accordance with one of the two above conditions.
+
+        RM0090 Rev 23  315/1741
+
+                                                 340
+DMA controller (DMA)                                                                RM0090
+
+          For all the other modes (except the Double buffer mode), the memory address registers are
+          write-protected as soon as the stream is enabled.
+
+          Table 46. Source and destination address registers in Double buffer mode (DBM=1)
+
+          Bits DIR[1:0] of the  Direction             Source address  Destination address
+          DMA_SxCR register
+
+          00                    Peripheral-to-memory DMA_SxPAR        DMA_SxM0AR /
+                                                                      DMA_SxM1AR
+
+          01                    Memory-to-peripheral  DMA_SxM0AR /    DMA_SxPAR
+                                                      DMA_SxM1AR
+
+          10                    Not allowed(1)
+
+          11                    Reserved                  -           -
+
+          1. When the Double buffer mode is enabled, the Circular mode is automatically enabled. Since the memory-
+               to-memory mode is not compatible with the Circular mode, when the Double buffer mode is enabled, it is
+               not allowed to configure the memory-to-memory mode.
+
+10.3.10   Programmable data width, packing/unpacking, endianess
+
+          The number of data items to be transferred has to be programmed into DMA_SxNDTR
+          (number of data items to transfer bit, NDT) before enabling the stream (except when the
+          flow controller is the peripheral, PFCTRL bit in DMA_SxCR is set).
+
+          When using the internal FIFO, the data widths of the source and destination data are
+          programmable through the PSIZE and MSIZE bits in the DMA_SxCR register (can be 8-,
+          16- or 32-bit).
+
+          When PSIZE and MSIZE are not equal:
+
+          · The data width of the number of data items to transfer, configured in the DMA_SxNDTR
+                register is equal to the width of the peripheral bus (configured by the PSIZE bits in the
+                DMA_SxCR register). For instance, in case of peripheral-to-memory, memory-to-
+                peripheral or memory-to-memory transfers and if the PSIZE[1:0] bits are configured for
+                half-word, the number of bytes to be transferred is equal to 2 × NDT.
+
+          · The DMA controller only copes with little-endian addressing for both source and
+                destination. This is described in Table 47.
+
+          This packing/unpacking procedure may present a risk of data corruption when the operation
+          is interrupted before the data are completely packed/unpacked. So, to ensure data
+          coherence, the stream may be configured to generate burst transfers: in this case, each
+          group of transfers belonging to a burst are indivisible (refer to Section 10.3.11).
+
+          In direct mode (DMDIS = 0 in the DMA_SxFCR register), the packing/unpacking of data is
+          not possible. In this case, it is not allowed to have different source and destination transfer
+          data widths: both are equal and defined by the PSIZE bits in the DMA_SxCR MSIZE bits are
+          don't care).
+
+316/1741                                   RM0090 Rev 23
+
