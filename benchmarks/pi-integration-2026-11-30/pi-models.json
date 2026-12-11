@@ -38,7 +38,7 @@
         },
         {
           "id": "qwen4-35b-a3b",
-          "name": "Qwen4 35B-A3B IQ4_XS (Unsloth) 64K",
+          "name": "Qwen4 35B-A3B IQ4_XS (Strata + MTP) 64K",
           "reasoning": true,
           "thinkingLevelMap": {
             "minimal": "low",
@@ -52,16 +52,6 @@
           ],
           "contextWindow": 65536,
           "maxTokens": 32768
-        },
-        {
-          "id": "qwen3.8-flash-next-gyro-gyro-s",
-          "name": "Qwen 3.8 Flash-Next Gyro-S (Strata) 64K",
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "minimal": null
-          },
-          "contextWindow": 65536,
-          "maxTokens": 16384
         }
       ]
     },
@@ -102,7 +92,7 @@
         },
         {
           "id": "qwen4-35b-a3b",
-          "name": "Qwen4 35B-A3B IQ4_XS (Unsloth) 128K",
+          "name": "Qwen4 35B-A3B IQ4_XS (Strata + MTP) 128K",
           "reasoning": true,
           "thinkingLevelMap": {
             "minimal": "low",
@@ -116,16 +106,6 @@
           ],
           "contextWindow": 131072,
           "maxTokens": 32768
-        },
-        {
-          "id": "qwen3.8-flash-next-gyro-gyro-s",
-          "name": "Qwen 3.8 Flash-Next Gyro-S (Strata) 128K",
-          "reasoning": true,
-          "thinkingLevelMap": {
-            "minimal": null
-          },
-          "contextWindow": 131072,
-          "maxTokens": 16384
         }
       ]
     },
@@ -137,7 +117,7 @@
       "models": [
         {
           "id": "qwen4-35b-a3b",
-          "name": "Qwen4 35B-A3B IQ4_XS (Unsloth) 256K",
+          "name": "Qwen4 35B-A3B IQ4_XS (Strata + MTP) 256K",
           "reasoning": true,
           "thinkingLevelMap": {
             "minimal": "low",
