@@ -34,8 +34,8 @@
         "strataMtp": true,
         "strataVision": true,
         "strataExtraArgs": ["--kv-grow", "--vram-reserve-mib", "256", "--no-coupled-draft"],
-        // "" = mtp-rt-UD-IQ4_XS until the 1207 drafter is built here (qwen4_mtp_rt.py on the 7 Dec part 1).
-        "strataMtpDrafter": "",
+        // Built from the 7 Dec MTP update (~6% faster).
+        "strataMtpDrafter": "mtp-rt-UD-IQ4_XS-1207",
         "strataRamKeepGib": 0
       }
     },
